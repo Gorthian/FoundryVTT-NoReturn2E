@@ -540,6 +540,8 @@ export class NRActor extends foundry.documents.Actor {
 
   /** Direkter Schaden ohne Widerstand (z. B. Gift, PSI-Fehlschlag). */
   async applyDirectDamage(zone, amount) {
+    // Fahrzeuge haben keine Körperzonen: Schaden geht direkt auf die Struktur
+    if (this.type === "vehicle") return this.update({ "system.hp.value": Math.max(0, this.system.hp.value - amount) });
     const cur = this.system.zones[zone].damage;
     await this.update({ [`system.zones.${zone}.damage`]: Math.max(0, cur + amount) });
   }

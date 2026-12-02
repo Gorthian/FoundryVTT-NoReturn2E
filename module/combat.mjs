@@ -401,6 +401,8 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
   const actor = tokenDoc?.actor;
   if (!actor) return;
   if (!actor.isOwner) return ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
+  // Fahrzeuge haben keine Verteidigungsaktionen: der Angriff gilt als ungeblockt
+  if (actor.type === "vehicle") none = true;
 
   let defTotal = 0;
   let defLabel = game.i18n.localize("NR.Combat.NoDefense");
@@ -797,6 +799,11 @@ export async function manualDamageDialog(actor) {
   else if (res.zoneMode === "random") zones = [(await rollHitZone()).zone];
   else zones = [res.zone];
   if (res.direct) {
+    // Fahrzeuge haben keine Körperzonen: einmal direkt auf die Struktur
+    if (actor.type === "vehicle") {
+      await actor.applyDirectDamage(null, res.amount);
+      return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: actor.name, amount: res.amount, zones: actor.name })}</p></div>` });
+    }
     for (const z of zones) await actor.applyDirectDamage(z, res.amount);
     return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: actor.name, amount: res.amount, zones: zones.map(z => NR.zones[z].label).join(", ") })}</p></div>` });
   }
