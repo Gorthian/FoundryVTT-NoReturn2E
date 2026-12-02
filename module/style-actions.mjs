@@ -191,7 +191,7 @@ export async function breakClinch(actor) {
   if (!mine) return null;
   const bonus = holder.styleLevel("ringen") >= 2 ? 3 : 0;
   // Über rollCheck, damit Leiden, körperliche Maluswürfel und temporäre Bonuswürfel des Halters einfließen
-  const theirs = await holder.rollCheck({ label: game.i18n.localize("NR.Style.ClinchHold"), dice: holder.system.attr.st.total, attrKey: "st", skipDialog: true, mw: 0, extraBonus: bonus });
+  const theirs = await holder.rollCheck({ label: game.i18n.localize("NR.Style.ClinchHold"), dice: holder.system.attr.st.total, attrKey: "st", skipDialog: true, mw: 0, extraBonus: bonus, useOverdrive: false });
   if (mine.total > theirs.total) return endClinch(actor, "NR.Style.ClinchBrokenFree");
   return note(actor, esc(game.i18n.format("NR.Style.ClinchHeld", { a: actor.name, b: holder.name })));
 }

@@ -221,7 +221,7 @@ export class NRActor extends foundry.documents.Actor {
    */
   async rollCheck({ label, dice, attrKey = null, subtitle = "", mw = 10, hazard = true, allowPass = true,
     skipDialog = false, resist = false, psi = false, extraBonus = 0, extraPoints = 0, altAttr = null,
-    skillValue = null, untrained = false, flags = {}, extraHtml = "", skillKey = null, support = false } = {}) {
+    skillValue = null, untrained = false, flags = {}, extraHtml = "", skillKey = null, support = false, useOverdrive = true } = {}) {
 
     const malus = this.getMalus({ resist, psi, boosted: [skillKey, attrKey && `attr.${attrKey}`].filter(Boolean) });
     const effects = skillStyleEffects(this, skillKey);
@@ -288,7 +288,7 @@ export class NRActor extends foundry.documents.Actor {
 
     // Robotik-Overdrive (S. 217): gespeicherte Bonuspunkte auf die nächste Stärke-Aktion
     let overdrive = 0;
-    if (attrUsed === "st" && this.system.combat?.overdrive > 0) {
+    if (useOverdrive && this.isOwner && attrUsed === "st" && this.system.combat?.overdrive > 0) {
       overdrive = this.system.combat.overdrive;
       opts.points += overdrive;
       await this.update({ "system.combat.overdrive": 0 });
