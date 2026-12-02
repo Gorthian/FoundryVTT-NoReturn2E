@@ -355,7 +355,6 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const gp = { attributes: 0, skills: 0, psi: 0, languages: 0, special: 0, items: 0, money: p.gpMoney };
     const foreignLanguages = [];
     const bioPaid = sys.awakened || sys.speciesItem?.name === "Mutant";
-    const hasFlightDesign = actor.items.some(i => i.type === "augment" && i.name.includes("Flugtauglich"));
     for (const key of Object.keys(NR.attributes)) {
       // Erwachte: Körperattribute (GE, ST, KO, BE, WA) werden nur über Upgrades gesteigert
       if (sys.awakened && (key in NR.awakened.physical || key === "wa")) continue;
@@ -387,8 +386,12 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
           }
           else if (s.category === "elite") gp.special += s.value * 4;
           else if (s.category === "fertigkeit") gp.special += s.value * 2;
-          // Besondere Fertigkeit: 2 GP je Stufe; „Fliegen 3“ liefert die Konstruktionsoption „Flugtauglich“ kostenlos
-          else if (s.category === "besondere") gp.special += Math.max(0, s.value - (item.name === "Fliegen" && hasFlightDesign ? 3 : 0)) * 2;
+          // Besondere Fertigkeiten haben feste Startwerte (kostenlos) und werden sonst per EP gesteigert;
+          // nur diese Eigenschaften sind bei der Erschaffung wie normale Fertigkeiten steigerbar (2 GP je Zusatzstufe)
+          else if (s.category === "besondere") {
+            const start = Object.entries(NR.besondereGpStart).find(([n]) => item.name.startsWith(n))?.[1];
+            if (start !== undefined) gp.special += Math.max(0, s.value - start) * 2;
+          }
           break;
       }
     }
