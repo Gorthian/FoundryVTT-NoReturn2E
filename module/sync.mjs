@@ -14,7 +14,8 @@ const TEMPLATE = "systems/noreturn/templates/apps/compendium-sync.hbs";
 /** Alle Item-Kompendien des Systems, die als Katalog dienen. */
 export const CATALOG_PACKS = [
   "spezies", "abnormitaeten", "bio-eigenschaften", "vor-nachteile", "merkmale", "style-skills", "fertigkeiten",
-  "psi-kraefte", "psi-apps", "waffen", "ruestungen", "ausruestung", "munition", "augmentierung"
+  "psi-kraefte", "psi-apps", "waffen", "ruestungen", "ausruestung", "munition", "augmentierung",
+  "krankheiten", "flora"
 ];
 
 const L = key => game.i18n.localize(key);
@@ -154,13 +155,13 @@ async function applyDocEntry(e) {
 /** Plan anwenden: nur ausgewählte Updates und Löschungen. */
 async function applyPlan(plan, { updateIds, deleteIds }) {
   const result = { actor: plan.actor, updated: 0, deleted: 0, skipped: 0, errors: [] };
-  const chosen = plan.entries.filter(e => updateIds.has(e.item.id));
+  const chosen = plan.entries.filter(e => updateIds.has(`${plan.actor.id}:${e.item.id}`));
   result.skipped = plan.entries.length - chosen.length;
   try {
     if (plan.docs) {
       for (const e of chosen) await applyDocEntry(e);
       result.updated = chosen.length;
-      const del = plan.orphans.filter(d => deleteIds.has(d.id));
+      const del = plan.orphans.filter(d => deleteIds.has(`${plan.actor.id}:${d.id}`));
       for (const d of del) await d.delete();
       result.deleted = del.length;
       return result;
@@ -172,7 +173,7 @@ async function applyPlan(plan, { updateIds, deleteIds }) {
       if (e.fx.update.length) await e.item.updateEmbeddedDocuments("ActiveEffect", e.fx.update);
     }
     result.updated = chosen.length;
-    const del = plan.orphans.filter(i => deleteIds.has(i.id)).map(i => i.id);
+    const del = plan.orphans.filter(i => deleteIds.has(`${plan.actor.id}:${i.id}`)).map(i => i.id);
     if (del.length) await plan.actor.deleteEmbeddedDocuments("Item", del);
     result.deleted = del.length;
   } catch (err) {
@@ -332,7 +333,7 @@ export class NRCompendiumSync extends HandlebarsApplicationMixin(ApplicationV2) 
   static #onClose() { return this.close(); }
 
   static async #onApply() {
-    const checked = sel => new Set([...this.element.querySelectorAll(sel)].filter(b => b.checked).map(b => b.dataset.item));
+    const checked = sel => new Set([...this.element.querySelectorAll(sel)].filter(b => b.checked).map(b => `${b.dataset.actor}:${b.dataset.item}`));
     const updateIds = checked("input[data-sel='update']");
     const deleteIds = checked("input[data-sel='orphan']");
     if (!updateIds.size && !deleteIds.size) return ui.notifications.warn(L("NR.Sync.NothingSelected"));

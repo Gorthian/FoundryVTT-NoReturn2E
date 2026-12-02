@@ -21,6 +21,7 @@ import { supportAction } from "./module/dice/support.mjs";
 import { castPsiApp, collectPower, rollPsiFail, registerPsiHooks } from "./module/psi.mjs";
 import { NRCharacterGenerator, openCharacterGenerator } from "./module/apps/character-generator.mjs";
 import { registerNoticeSettings, showStartupNotice } from "./module/notice.mjs";
+import { registerMigrationSettings, runMigrations } from "./module/migrate.mjs";
 import { registerSyncSettings, checkSyncAfterUpdate, openCompendiumSync } from "./module/sync.mjs";
 import { importMannifest, exportMannifest, promptImport } from "./module/apps/mannifest.mjs";
 import { NRTimeHud } from "./module/apps/time-hud.mjs";
@@ -94,6 +95,7 @@ Hooks.once("init", () => {
   initTime();
   registerNoticeSettings();
   registerSyncSettings();
+  registerMigrationSettings();
   registerChatHooks();
   registerCombatHooks();
   registerTimeHooks();
@@ -217,6 +219,7 @@ Hooks.once("ready", async () => {
   });
   NRTimeHud.refresh();
   showStartupNotice();
+  runMigrations().catch(err => console.error("NoReturn 2E | Migration", err));
   checkSyncAfterUpdate().catch(err => console.error("NoReturn 2E | Kompendium-Abgleich", err));
   console.log("NoReturn 2E | Bereit. Nicht umdrehen – es gibt kein Zurück.");
 });

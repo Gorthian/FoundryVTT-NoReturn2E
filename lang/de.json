@@ -757,6 +757,14 @@
       "TimedDamage": "Schaden über Zeit im Kampf",
       "TimedDamageHint": "Effekte mit Schaden je Kampfrunde (z. B. Entzünden, Siedepunkt) richten ihn zu Beginn jeder neuen Runde automatisch an."
     },
+    "Migrate": {
+      "Title": "NoReturn 2E: Temperatur-/Krankheitsmalus korrigieren",
+      "Fixed": "{n} Effekte auf das neue Malus-Feld umgestellt.",
+      "Prompt": "Temperatur- und Krankheitseffekte haben ihren Malus bisher dauerhaft in das Feld „Temporärer Malus“ eingebrannt. Diese Actors haben einen eingetragenen Wert: {list}. Sollen die Werte auf 0 zurückgesetzt werden? (Effekte wirken weiterhin; bewusst von Hand eingetragene Werte gehen verloren.)",
+      "Reset": "Auf 0 zurücksetzen",
+      "Keep": "Behalten",
+      "Done": "{n} Actors zurückgesetzt."
+    },
     "Sync": {
       "Title": "Aus Kompendium aktualisieren",
       "TitleActor": "Aus Kompendium aktualisieren: {name}",

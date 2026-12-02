@@ -171,7 +171,6 @@ export async function attackWithWeapon(actor, weapon) {
   const groups = strikeGroups(weapon, { limb: opts.limb, zpc: opts.zpc, multi: opts.multi, gunFuMelee });
   const maxMulti = maxMultiAttacks(actor, weapon, { gunFuMelee });
   const styleNotes = [];
-  let skillBonusExtra = 0;
   if (opts.multi > maxMulti) styleNotes.push(game.i18n.format("NR.Style.MultiExceeded", { n: maxMulti }));
 
   const mode = opts.mode ? NR.fireModes[opts.mode] : null;
@@ -198,6 +197,14 @@ export async function attackWithWeapon(actor, weapon) {
   const tempBonus = actor.system.bonusDice ?? 0;
   bonus += skillSit + styleAttack + tempBonus;
   if (tempBonus) styleNotes.push(game.i18n.format("NR.Style.TempBonus", { n: tempBonus }));
+  // Ringen 3: Im Clinch +2W auf Nahkampf und Schaden gegen den Clinch-Partner
+  const clinch = actor.getFlag("noreturn", "clinch");
+  if (clinch?.holder && targets.length && !targets.some(t => t.actorUuid === clinch.partnerUuid)) styleNotes.push(game.i18n.localize("NR.Style.ClinchOtherTarget"));
+  const clinchBonus = !!(clinch?.holder && actor.styleLevel("ringen") >= 3 && melee && targets.some(t => t.actorUuid === clinch.partnerUuid));
+  if (clinchBonus) {
+    bonus += 2;
+    styleNotes.push(game.i18n.localize("NR.Style.ClinchBonus"));
+  }
   if (skillSit + styleAttack) styleNotes.push(game.i18n.format("NR.Style.AttackBonus", { n: skillSit + styleAttack }));
   if (opts.triggerFinger && opts.mode === "HM") bonus += 2;
   if (opts.useAdrenalin && opts.multi === 1 && await actor.spendAdrenalin()) bonus += actor.system.adrenalinBonus;
@@ -245,17 +252,10 @@ export async function attackWithWeapon(actor, weapon) {
   // Zusatztätigkeit neben konzentrationsintensiver Handlung bzw. Rennen + andere Aktion: −2W (S. 88)
   const sideMalus = opts.sideTask ? 2 : 0;
   if (sideMalus) styleNotes.push(game.i18n.localize("NR.Roll.SideTaskNote"));
-  const malus = actor.getMalus({ boosted: [skillKey, skill?.attr && `attr.${skill.attr}`].filter(Boolean) }) + opts.malusDice + opts.disadvantages * 2 + sideMalus + aimMalus + recoilMalus + strengthMalusDice + physMalus - skillBonusExtra;
+  const malus = actor.getMalus({ boosted: [skillKey, skill?.attr && `attr.${skill.attr}`].filter(Boolean) }) + opts.malusDice + opts.disadvantages * 2 + sideMalus + aimMalus + recoilMalus + strengthMalusDice + physMalus;
   // Schadenswürfel aus Style-Skills (Bonuswürfel auf die Schadensprobe, nie Hazard-Di)
   let styleDamageDice = styleDice(actor, "damage", groups);
-  // Ringen 3: Im Clinch +2W auf Nahkampf und Schaden gegen den Clinch-Partner
-  const clinch = actor.getFlag("noreturn", "clinch");
-  if (clinch?.holder && targets.length && !targets.some(t => t.actorUuid === clinch.partnerUuid)) styleNotes.push(game.i18n.localize("NR.Style.ClinchOtherTarget"));
-  if (clinch?.holder && actor.styleLevel("ringen") >= 3 && melee && targets.some(t => t.actorUuid === clinch.partnerUuid)) {
-    styleDamageDice += 2;
-    skillBonusExtra = 2;
-    styleNotes.push(game.i18n.localize("NR.Style.ClinchBonus"));
-  }
+  if (clinchBonus) styleDamageDice += 2;
   if (styleDamageDice) styleNotes.push(game.i18n.format("NR.Style.DamageBonus", { n: styleDamageDice }));
   const dice = skill.pool;
   const subtitle = `${attr.abbr} ${attr.total}${skill.trained ? ` + ${skill.label} ${skill.value}` : " − 2 (ungeübt)"}`;
@@ -300,14 +300,6 @@ export async function attackWithWeapon(actor, weapon) {
   };
 
   if (attackData.twoHits) styleNotes.push(game.i18n.localize("NR.Style.TwoHits"));
-  const extra = await renderTemplate("systems/noreturn/templates/chat/attack-extra.hbs", {
-    weapon, attackData, mode: mode?.label, aimLabel: NR.aiming[aim]?.label,
-    zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
-    halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
-    ammoLeft: sys.hasAmmo ? sys.ammo.value - shots : null, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
-    distance, targets: attackData.targets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
-  });
-
   const result = await rollPool({
     actor, label: `${game.i18n.localize("NR.Combat.Attack")}: ${weapon.name}`, subtitle,
     dice, bonusDice: bonus, malusDice: malus, points: opts.points, mw: attackData.rangeMw || null,
@@ -320,6 +312,15 @@ export async function attackWithWeapon(actor, weapon) {
   attackData.total = result.total;
   attackData.rangeFail = rangeFail && !explosiveNear;
   attackData.explosiveNear = explosiveNear;
+
+  // Erst jetzt rendern: Das Template braucht attackData.rangeFail
+  const extra = await renderTemplate("systems/noreturn/templates/chat/attack-extra.hbs", {
+    weapon, attackData, mode: mode?.label, aimLabel: NR.aiming[aim]?.label,
+    zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
+    halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
+    ammoLeft: sys.hasAmmo ? sys.ammo.value - shots : null, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
+    distance, targets: attackData.targets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
+  });
 
   result.options.extraHtml = extra + (rangeFail ? `<p class="nr-bad">${game.i18n.localize(explosiveNear ? "NR.Combat.ExplosiveNear" : "NR.Combat.RangeFail")}</p>` : "");
   result.options.flags = { noreturn: { attack: attackData } };
@@ -400,6 +401,8 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
   const actor = tokenDoc?.actor;
   if (!actor) return;
   if (!actor.isOwner) return ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
+  // Fahrzeuge haben keine Verteidigungsaktionen: der Angriff gilt als ungeblockt
+  if (actor.type === "vehicle") none = true;
 
   let defTotal = 0;
   let defLabel = game.i18n.localize("NR.Combat.NoDefense");
@@ -796,6 +799,11 @@ export async function manualDamageDialog(actor) {
   else if (res.zoneMode === "random") zones = [(await rollHitZone()).zone];
   else zones = [res.zone];
   if (res.direct) {
+    // Fahrzeuge haben keine Körperzonen: einmal direkt auf die Struktur
+    if (actor.type === "vehicle") {
+      await actor.applyDirectDamage(null, res.amount);
+      return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: actor.name, amount: res.amount, zones: actor.name })}</p></div>` });
+    }
     for (const z of zones) await actor.applyDirectDamage(z, res.amount);
     return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: actor.name, amount: res.amount, zones: zones.map(z => NR.zones[z].label).join(", ") })}</p></div>` });
   }
