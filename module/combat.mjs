@@ -407,6 +407,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
   let defTotal = 0;
   let defLabel = game.i18n.localize("NR.Combat.NoDefense");
   let defRoll = null;
+  let leidenInfo = {};
   let blocked = false;
   let skillKey = null;
   let parryGear = null;
@@ -454,11 +455,13 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     let dice = 0;
     let bonus = opts.bonusDice;
     let isBlock = false;
+    let defAttr = null;      // Attribut der Probe für Körpermalus (nur Fertigkeiten/Custom)
+    let leidenAttr = null;   // Attribut, dessen Leiden die Probe trifft
     const [type, key] = opts.choice.split(":");
     const mods = actor.system.mods ?? {};
     if (type === "skill") {
       const s = actor.system.skillList[key];
-      dice = s.pool; defLabel = s.label; skillKey = key;
+      dice = s.pool; defLabel = s.label; skillKey = key; defAttr = leidenAttr = s.attr;
       isBlock = key === "blocken";
       // Escrima 2: Nahkampf und Waffenkampf sind austauschbar – der bessere Wert zählt
       if (actor.styleLevel("escrima") >= 2 && ["nahkampf", "waffenkampf"].includes(key)) {
@@ -468,13 +471,17 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     } else if (type === "block") {
       // Krav Maga 1: Nahkampf statt Blocken
       const s = actor.system.skillList[key];
-      dice = s.pool; defLabel = `${game.i18n.localize("NR.Combat.Block")} (${s.label})`; skillKey = key; isBlock = true;
+      dice = s.pool; defLabel = `${game.i18n.localize("NR.Combat.Block")} (${s.label})`; skillKey = key; isBlock = true; defAttr = leidenAttr = s.attr;
     } else if (type === "custom") {
       const it = actor.items.get(key);
+      if (!it) return ui.notifications.warn(game.i18n.localize("NR.Combat.DefenseGone"));
+      defAttr = leidenAttr = it.system.attribute || null;
       const a = it.system.attribute ? actor.system.attr[it.system.attribute].total : 0;
       dice = a + it.system.value; defLabel = it.name;
     } else if (type === "psi") {
       const app = actor.items.get(key);
+      if (!app) return ui.notifications.warn(game.i18n.localize("NR.Combat.DefenseGone"));
+      leidenAttr = actor.system.skillList.reaktion.attr;
       const power = actor.items.find(i => i.type === "psiPower" && i.system.key === app.system.power);
       dice = (power?.system.value ?? 0) + actor.system.skillList.reaktion.value;
       defLabel = `${app.name} (PSI + Reaktion)`;
@@ -494,8 +501,9 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
       if (app.system.defense === "block" && app.system.effect) styleNotes.push(resolveKsText(app.system.effect, appKs).replace(/<[^>]+>/g, ""));
     }
     const g = opts.gearId ? actor.items.get(opts.gearId) : null;
-    if (g) bonus += (isBlock ? g.system.blockDice : g.system.parryDice) || 0;
     const isParry = !isBlock && ["nahkampf", "waffenkampf"].includes(skillKey);
+    // Waffenbonus nur beim Blocken bzw. Parieren, nicht beim Ausweichen/Akrobatik/PSI
+    if (g && (isBlock || isParry)) bonus += (isBlock ? g.system.blockDice : g.system.parryDice) || 0;
 
     // Style-Skills/Kampfkünste: situative Bonuswürfel auf die Verteidigung
     let styleBonus = skillKey ? (mods[`dice.${skillKey}`] ?? 0) : 0;
@@ -532,7 +540,8 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     }
 
     // Steigender Malus je weiterer Defensivaktion – ohne 1-Würfel-Regel
-    const physMalus = skillKey ? actor.physicalMalus(actor.system.skillList[skillKey]?.attr) : 0;
+    // Clinch-Malus gilt für jede Verteidigung, auch Custom/PSI (dort ohne Attribut: nur Clinch)
+    const physMalus = actor.physicalMalus(defAttr);
     if (physMalus) styleNotes.push(game.i18n.format("NR.Style.PhysicalMalus", { n: physMalus }));
     const malus = actor.getMalus({ boosted: [skillKey, skillKey && actor.system.skillList[skillKey]?.attr && `attr.${actor.system.skillList[skillKey].attr}`, type === "psi" ? "psi" : null].filter(Boolean) }) + opts.malusDice + actionMalus + extraMalus + physMalus;
     const effective = dice + bonus - malus;
@@ -541,9 +550,10 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
       defTotal = 0;
       defLabel += ` – ${game.i18n.localize("NR.Combat.NoDiceLeft")}`;
     } else {
-      const res = await rollPool({ actor, label: defLabel, dice, bonusDice: bonus, malusDice: malus, chat: false, oneDieRule: false });
+      const res = await rollPool({ actor, label: defLabel, dice, bonusDice: bonus, malusDice: malus, chat: false, oneDieRule: false, leiden: leidenAttr ? (actor.system.attr[leidenAttr]?.leiden ?? 0) : 0 });
       defTotal = res.total;
       defRoll = res.roll;
+      if (res.options.leiden > 0) leidenInfo = { leiden: res.options.leiden, leidenValue: res.leidenRoll?.total, leidenTriggered: res.leidenTriggered };
     }
     blocked = isBlock;
   }
@@ -567,10 +577,10 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     attack,
     defender: { tokenUuid, actorUuid: actor.uuid, name: tokenDoc.name },
     defTotal, defLabel, hit, diff, goodHits, blocked: blocked && !hit, blockedAll, damageAllowed,
-    canClinch: hit && attack.melee && (await fromUuid(attack.actorUuid))?.styleLevel?.("ringen") >= 1
+    canClinch: hit && attack.melee && actor.type !== "vehicle" && (await fromUuid(attack.actorUuid))?.styleLevel?.("ringen") >= 1
   };
   const content = await renderTemplate("systems/noreturn/templates/chat/defense-card.hbs", {
-    ...outcome, blockNote, attackTotal: attack.total, weaponName: attack.weaponName,
+    ...outcome, ...leidenInfo, blockNote, attackTotal: attack.total, weaponName: attack.weaponName,
     dice: defRoll ? diceSummary(defRoll) : [], styleNotes, multiLabel: attack.multi > 1 ? `${index}/${attack.multi}` : null
   });
   const msgData = { speaker: ChatMessage.getSpeaker({ actor }), content, flags: { noreturn: { defense: outcome } } };

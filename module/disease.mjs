@@ -8,8 +8,18 @@ import { addChange, controlledActors } from "./util.mjs";
 
 const L = key => game.i18n.localize(key);
 
+/** Läufe je Krankheit hintereinander ausführen, damit Hook und direkter Aufruf keine doppelten Effekte anlegen. */
+const syncQueue = new Map();
+
 /** Krankheits-Effekt am Actor neu aufbauen (oder entfernen, wenn inaktiv). */
-async function syncEffect(actor, item) {
+function syncEffect(actor, item) {
+  const run = (syncQueue.get(item.uuid) ?? Promise.resolve()).catch(() => {}).then(() => doSyncEffect(actor, item));
+  syncQueue.set(item.uuid, run);
+  run.finally(() => { if (syncQueue.get(item.uuid) === run) syncQueue.delete(item.uuid); }).catch(() => {});
+  return run;
+}
+
+async function doSyncEffect(actor, item) {
   const old = actor.effects.filter(e => e.getFlag("noreturn", "disease") === item.id).map(e => e.id);
   if (old.length) await actor.deleteEmbeddedDocuments("ActiveEffect", old);
   if (!item.system.active) return;
@@ -21,8 +31,13 @@ async function syncEffect(actor, item) {
   await actor.createEmbeddedDocuments("ActiveEffect", [data]);
 }
 
-/** Hooks: Beim Löschen einer Krankheit den verknüpften Zustand „Erkrankt“ entfernen. */
+/** Hooks: Beim Löschen einer Krankheit den Zustand „Erkrankt“ entfernen; bei Änderungen am Item-Bogen ihn abgleichen. */
 export function registerDiseaseHooks() {
+  Hooks.on("updateItem", (item, changes, options, userId) => {
+    if (userId !== game.user.id || item.type !== "disease" || !item.actor) return;
+    if (!foundry.utils.hasProperty(changes, "system.active") && !foundry.utils.hasProperty(changes, "system.malusDice")) return;
+    syncEffect(item.actor, item).catch(err => console.error("NoReturn 2E | Krankheits-Effekt:", err));
+  });
   Hooks.on("deleteItem", (item, options, userId) => {
     if (userId !== game.user.id || item.type !== "disease" || !item.actor) return;
     const ids = item.actor.effects.filter(e => e.getFlag("noreturn", "disease") === item.id).map(e => e.id);
@@ -83,7 +98,7 @@ async function applyStep(actor, item) {
   if (psy) { updates["system.psyche.loss"] = actor.system.psyche.loss + psy; lines.push(game.i18n.format("NR.Disease.PsycheLoss", { v: psy })); }
   if (s.stepDamage) {
     const { zone } = await rollHitZone();
-    updates[`system.zones.${zone}.damage`] = actor.system.zones[zone].damage + s.stepDamage;
+    updates[`system.zones.${zone}.chronic`] = actor.system.zones[zone].chronic + s.stepDamage;
     lines.push(game.i18n.format("NR.Disease.ZoneDamage", { v: s.stepDamage, zone: CONFIG.NR.zones[zone].label }));
   }
   if (Object.keys(updates).length) await actor.update(updates);

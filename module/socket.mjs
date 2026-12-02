@@ -45,7 +45,7 @@ export async function applyDamageTo(targetUuid, payload) {
 export async function applyBuffTo(targetUuid, payload) {
   const doc = await fromUuid(targetUuid);
   const actor = doc?.actor ?? doc;
-  if (!actor) return "unavailable";
+  if (!actor || actor.type === "vehicle") return "unavailable";
   if (actor.isOwner) {
     await applyBuff(actor, payload);
     return "applied";

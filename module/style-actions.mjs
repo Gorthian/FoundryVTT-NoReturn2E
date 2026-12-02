@@ -150,9 +150,11 @@ const note = (actor, html) => {
 
 /** Clinch ansetzen (Ringen 1): Statt Schaden hält der Angreifer das Ziel; ein Clinch je Ringer. */
 export async function startClinch(defense) {
+  if (!defense?.attack || !defense?.defender) return null;
   const holder = await fromUuid(defense.attack.actorUuid);
   const target = (await fromUuid(defense.defender.tokenUuid))?.actor ?? await fromUuid(defense.defender.actorUuid);
-  if (!holder || !target) return null;
+  if (!holder || !target || holder.type === "vehicle" || target.type === "vehicle") return null;
+  if (!holder.isOwner && !game.user.isGM) return ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
   if (holder.getFlag("noreturn", "clinch") || target.getFlag("noreturn", "clinch")) {
     return ui.notifications.warn(game.i18n.localize("NR.Style.ClinchBusy"));
   }

@@ -194,21 +194,38 @@ export async function castPsiApp(actor, app) {
  */
 async function applyAppTiming(actor, app, ks, timing) {
   const spec = appEffectSpec(app, ks, timing);
-  const targets = timing.target === "self" ? [actor] : Array.from(game.user.targets).map(t => t.actor).filter(Boolean);
+  const targets = timing.target === "self" ? [actor]
+    : Array.from(game.user.targets).map(t => t.actor).filter((a, i, all) => a && all.findIndex(o => o?.uuid === a.uuid) === i);
   const parts = [];
   if (timing.value != null) parts.push(game.i18n.format("NR.Timed.DurationText", { text: durationText(timing.value, timing.unit) }));
   if (timing.tick) parts.push(game.i18n.format(timing.tick.cumulative ? "NR.Timed.TickCumulative" : "NR.Timed.Tick", { n: timing.tick.amount }));
   let note;
   if (!targets.length) note = game.i18n.localize("NR.Timed.NoTargets");
   else {
-    const done = [], failed = [];
+    const done = [], failed = [], blockedNotes = [];
     for (const t of targets) {
-      const result = await applyBuffTo(t.uuid, { kind: "timed", spec });
+      // Immunität/Resistenz gegen Kat.-A-Apps gilt auch für Dauer- und Zeitschaden (S. 148–161)
+      let useSpec = spec;
+      if (timing.target !== "self") {
+        const mod = psiTargetModifier(t, app.system.power, ks, ks);
+        if (mod.blocked) {
+          const key = mod.blocked === "immune" ? "NR.Psi.Immune" : "NR.Psi.Resisted";
+          blockedNotes.push(game.i18n.format(key, { name: foundry.utils.escapeHTML(t.name), app: foundry.utils.escapeHTML(app.name) }));
+          continue;
+        }
+        if (mod.amount !== ks) {
+          const reduced = appTiming(app, mod.amount);
+          if (!reduced) { blockedNotes.push(game.i18n.format("NR.Psi.Resisted", { name: foundry.utils.escapeHTML(t.name), app: foundry.utils.escapeHTML(app.name) })); continue; }
+          useSpec = appEffectSpec(app, mod.amount, reduced);
+        }
+      }
+      const result = await applyBuffTo(t.uuid, { kind: "timed", spec: useSpec });
       (result === "unavailable" ? failed : done).push(foundry.utils.escapeHTML(t.name));
     }
     const notes = [];
     if (done.length) notes.push(game.i18n.format("NR.Timed.AppliedTo", { names: done.join(", ") }));
     if (failed.length) notes.push(game.i18n.format("NR.Timed.AppUnavailable", { names: failed.join(", ") }));
+    notes.push(...blockedNotes);
     note = notes.join("; ");
   }
   return `<p class="nr-hint"><i class="fa-solid fa-hourglass-half"></i> ${parts.join(" · ")} — ${note}</p>`;

@@ -135,6 +135,11 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
 
     // Biologische Eigenschaften
     const mutations = s.abnormalities.filter(u => d.byId.get(u)?.name === "Tierische Mutation").length;
+    // Abhängige Auswahlen verwerfen, sobald ihre Voraussetzung entfällt (sonst bleiben sie unsichtbar bestehen)
+    if (!s.abnormalities.some(u => d.byId.get(u)?.name.startsWith("HMO"))) s.hmoPowers = [];
+    if (!isMutant && !awakened && !mutations) { s.bioTraits = {}; s.retractable = []; }
+    else s.retractable = s.retractable.filter(u => (s.bioTraits[u] ?? 0) > 0);
+    if (!this._has(s.advantages, "Extrem talentiert")) s.butterfly.choice2 = "";
     let bioTotal = 0, hiddenTotal = 0, covers = 0;
     for (const [u, lvl] of Object.entries(s.bioTraits)) {
       const t = d.byId.get(u);
@@ -485,7 +490,10 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     const t = ev.currentTarget;
     const field = t.dataset.field;
     let value = t.type === "checkbox" ? t.checked : t.value;
-    if (t.type === "number") value = Number(value) || 0;
+    if (t.type === "number") {
+      value = Number(value) || 0;
+      if (t.min !== "" && Number.isFinite(Number(t.min))) value = Math.max(Number(t.min), value);
+    }
     if (field.startsWith("lang.")) {
       const [, idx, key] = field.split(".");
       this.gen.languages[Number(idx)][key] = key === "value" ? Math.max(1, value) : value;

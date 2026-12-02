@@ -92,6 +92,10 @@
     <label>{{localize "NR.Psi.Level"}}</label><input type="number" name="system.value" value="{{system.value}}">
     <label>{{localize "NR.Psi.FreeLevels"}}</label><input type="number" name="system.free" value="{{system.free}}">
     <label>{{localize "NR.Psi.Show"}}</label><input type="text" name="system.show" value="{{system.show}}">
+    <label data-tooltip="{{localize 'NR.Psi.ActiveHint'}}">{{localize "NR.Psi.Active"}}</label><input type="checkbox" name="system.active" {{checked system.active}}>
+    <label>{{localize "NR.Psi.BloodAction"}}</label><select name="system.bloodAction">{{selectOptions options.bloodActions selected=system.bloodAction}}</select>
+    <label>{{localize "NR.Psi.BloodCost"}}</label><input type="number" name="system.bloodCost" value="{{system.bloodCost}}" min="0">
+    <label>{{localize "NR.Psi.BloodValue"}}</label><input type="number" name="system.bloodValue" value="{{system.bloodValue}}" min="0">
   </div>
   <p class="nr-hint">{{localize "NR.Psi.PowerHint"}}</p>
 {{/if}}
@@ -103,6 +107,10 @@
     <label>{{localize "NR.Psi.Range"}}</label><span><input type="number" name="system.min" value="{{system.min}}"> – <input type="number" name="system.max" value="{{system.max}}"></span>
     <label>{{localize "NR.Psi.Hold"}}</label><span><input type="number" name="system.hold" value="{{system.hold}}"> <label><input type="checkbox" name="system.held" {{checked system.held}}> {{localize "NR.Psi.Held"}}</label></span>
     <label>{{localize "NR.Sheet.Defensive"}}</label><input type="checkbox" name="system.defensive" {{checked system.defensive}}>
+    <label>{{localize "NR.Psi.DefenseKindField"}}</label><select name="system.defense">{{selectOptions options.psiDefenseKinds selected=system.defense}}</select>
+    <label data-tooltip="{{localize 'NR.Timed.FormulaHint'}}">{{localize "NR.Psi.DefenseBonusField"}}</label><input type="text" name="system.defenseBonus" value="{{system.defenseBonus}}" placeholder="KS*2">
+    <label data-tooltip="{{localize 'NR.Psi.BoostsHint'}}">{{localize "NR.Psi.Boosts"}}</label><input type="text" name="boostsText" value="{{boostsText}}" placeholder="psi, attr.st">
+    <label>{{localize "NR.Psi.Actions"}}</label><input type="number" name="system.actions" value="{{system.actions}}" min="0">
     <label>{{localize "NR.Psi.Resist"}}</label><input type="text" name="system.resist" value="{{system.resist}}">
     <label>{{localize "NR.Psi.DamageMult"}}</label><span>KS × <input type="number" name="system.damageMult" value="{{system.damageMult}}"> <label><input type="checkbox" name="system.allZones" {{checked system.allZones}}> {{localize "NR.Psi.AllZones"}}</label></span>
     <label>{{localize "NR.Weapon.Pierce"}}</label><select name="system.pierce">{{selectOptions options.pierce selected=system.pierce}}</select>

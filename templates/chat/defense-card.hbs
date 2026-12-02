@@ -5,8 +5,13 @@
   </header>
   {{#if styleNotes.length}}<div class="nr-attack-tags">{{#each styleNotes as |n|}}<span class="nr-chip good"><i class="fa-solid fa-star"></i> {{n}}</span>{{/each}}</div>{{/if}}
   {{#if dice.length}}
-  <div class="nr-dice-row">
+  <div class="nr-dice-row nr-dice-toggle" data-tooltip="{{localize 'NR.Roll.DiceToggle'}}">
     {{#each dice as |d|}}<span class="nr-die {{d.kind}} {{#if d.max}}max{{/if}}" {{#if d.chain}}data-tooltip="Hazard-Di: {{d.chain}}"{{/if}}>{{d.value}}</span>{{/each}}
+  </div>
+  {{/if}}
+  {{#if leiden}}
+  <div class="nr-leiden-line {{#if leidenTriggered}}bad{{/if}}">
+    {{localize "NR.Roll.Leiden"}} L{{leiden}}: W6 = {{leidenValue}}{{#if leidenTriggered}} → {{localize "NR.Roll.LeidenHalved"}}{{/if}}
   </div>
   {{/if}}
   <div class="nr-versus">
