@@ -171,7 +171,6 @@ export async function attackWithWeapon(actor, weapon) {
   const groups = strikeGroups(weapon, { limb: opts.limb, zpc: opts.zpc, multi: opts.multi, gunFuMelee });
   const maxMulti = maxMultiAttacks(actor, weapon, { gunFuMelee });
   const styleNotes = [];
-  let skillBonusExtra = 0;
   if (opts.multi > maxMulti) styleNotes.push(game.i18n.format("NR.Style.MultiExceeded", { n: maxMulti }));
 
   const mode = opts.mode ? NR.fireModes[opts.mode] : null;
@@ -198,6 +197,14 @@ export async function attackWithWeapon(actor, weapon) {
   const tempBonus = actor.system.bonusDice ?? 0;
   bonus += skillSit + styleAttack + tempBonus;
   if (tempBonus) styleNotes.push(game.i18n.format("NR.Style.TempBonus", { n: tempBonus }));
+  // Ringen 3: Im Clinch +2W auf Nahkampf und Schaden gegen den Clinch-Partner
+  const clinch = actor.getFlag("noreturn", "clinch");
+  if (clinch?.holder && targets.length && !targets.some(t => t.actorUuid === clinch.partnerUuid)) styleNotes.push(game.i18n.localize("NR.Style.ClinchOtherTarget"));
+  const clinchBonus = !!(clinch?.holder && actor.styleLevel("ringen") >= 3 && melee && targets.some(t => t.actorUuid === clinch.partnerUuid));
+  if (clinchBonus) {
+    bonus += 2;
+    styleNotes.push(game.i18n.localize("NR.Style.ClinchBonus"));
+  }
   if (skillSit + styleAttack) styleNotes.push(game.i18n.format("NR.Style.AttackBonus", { n: skillSit + styleAttack }));
   if (opts.triggerFinger && opts.mode === "HM") bonus += 2;
   if (opts.useAdrenalin && opts.multi === 1 && await actor.spendAdrenalin()) bonus += actor.system.adrenalinBonus;
@@ -245,17 +252,10 @@ export async function attackWithWeapon(actor, weapon) {
   // Zusatztätigkeit neben konzentrationsintensiver Handlung bzw. Rennen + andere Aktion: −2W (S. 88)
   const sideMalus = opts.sideTask ? 2 : 0;
   if (sideMalus) styleNotes.push(game.i18n.localize("NR.Roll.SideTaskNote"));
-  const malus = actor.getMalus({ boosted: [skillKey, skill?.attr && `attr.${skill.attr}`].filter(Boolean) }) + opts.malusDice + opts.disadvantages * 2 + sideMalus + aimMalus + recoilMalus + strengthMalusDice + physMalus - skillBonusExtra;
+  const malus = actor.getMalus({ boosted: [skillKey, skill?.attr && `attr.${skill.attr}`].filter(Boolean) }) + opts.malusDice + opts.disadvantages * 2 + sideMalus + aimMalus + recoilMalus + strengthMalusDice + physMalus;
   // Schadenswürfel aus Style-Skills (Bonuswürfel auf die Schadensprobe, nie Hazard-Di)
   let styleDamageDice = styleDice(actor, "damage", groups);
-  // Ringen 3: Im Clinch +2W auf Nahkampf und Schaden gegen den Clinch-Partner
-  const clinch = actor.getFlag("noreturn", "clinch");
-  if (clinch?.holder && targets.length && !targets.some(t => t.actorUuid === clinch.partnerUuid)) styleNotes.push(game.i18n.localize("NR.Style.ClinchOtherTarget"));
-  if (clinch?.holder && actor.styleLevel("ringen") >= 3 && melee && targets.some(t => t.actorUuid === clinch.partnerUuid)) {
-    styleDamageDice += 2;
-    skillBonusExtra = 2;
-    styleNotes.push(game.i18n.localize("NR.Style.ClinchBonus"));
-  }
+  if (clinchBonus) styleDamageDice += 2;
   if (styleDamageDice) styleNotes.push(game.i18n.format("NR.Style.DamageBonus", { n: styleDamageDice }));
   const dice = skill.pool;
   const subtitle = `${attr.abbr} ${attr.total}${skill.trained ? ` + ${skill.label} ${skill.value}` : " − 2 (ungeübt)"}`;
