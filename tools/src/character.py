@@ -95,7 +95,11 @@ def abnormalities():
     A.append(ab("PSI-Resistenz", 25, "Fremde PSI-Apps der Kategorie A wirken um 2 KS schwächer (nach erfolgreichem Wirken).", 159, her="23 %"))
     A.append(ab("Psionische Abartigkeit", 40, "Kann kein PSI wirken und keine Kategorie-A-Kräfte erwerben; Kategorie-A-Kräfte wirken nicht auf den Charakter.", 159, her="24 %"))
     A.append(ab("Psionische Transzendenz", 60, "Immunität gegen PSI der Kategorie A; mit Adrenalin je 1 Minute aufhebbar. Wird von Flair/Insight nicht erkannt.", 159, her="65 %"))
-    A.append(ab("Psionische Maskierung", 25, "Tarnt psionische Begabung (siehe GP-Übersicht S. 136).", 136))
+    maskierung = ab("Psionische Maskierung", 25, "Wird von Flair/Insight nicht als PSI-begabt erkannt.", None)
+    maskierung["system"]["description"] = ("<p>Wird von Flair/Insight nicht als PSI-begabt erkannt. "
+                                           '<em class="nr-ref">(Appendix-Regel des Autors; im Grundregelwerk nicht beschrieben, '
+                                           "nur in der GP-Übersicht S. 136 gelistet)</em></p>")
+    A.append(maskierung)
     A.append(ab("Resin-Gen", 10, "Organismus heilbar: 1 EP = 5 Organismus (max. 100); bei Erschaffung 1 GP = 5 Organismus. Hebt Meta-Schwann-Nachteil auf.", 159, her="7 %"))
     A.append(ab("Solaris", 40, "UV-Licht 1 Min.–2 h: +1W, über 2 h: +2W auf GE, ST, KO, BE für die gleiche Dauer. Kein Sonnenbrand.", 160, her="55 %"))
     A.append(ab("Soulmate (AA–ZZ)", 10, "Code-Kombination AA–ZZ: gleiche Soulmates spüren einander auf WI × 100 m, +2W Charisma untereinander. Wirkungslos unter Psyche 25.", 160, her="50/100 %"))
