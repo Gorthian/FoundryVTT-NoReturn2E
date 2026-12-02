@@ -56,6 +56,7 @@
     <label>{{localize "NR.Combat.RangeMw"}}</label>
     <select name="rangeMw">
       <option value="0">≤ 1 m / {{localize "NR.Combat.NoRangeMw"}}</option>
+      {{#if (eq band.key "out")}}<option value="999" selected>{{localize "NR.Combat.OutOfRange"}} (MW 999)</option>{{/if}}
       {{#each rangeBands as |b|}}<option value="{{b.mw}}" {{#if (eq ../band.mw b.mw)}}selected{{/if}}>{{b.label}} (MW {{b.mw}})</option>{{/each}}
     </select>
   </div>

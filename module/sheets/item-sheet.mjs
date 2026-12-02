@@ -42,7 +42,7 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   };
 
   /** Typen mit Modifikator-Reiter. */
-  static MODIFIER_TYPES = ["armor", "gear", "styleSkill", "species", "abnormality", "bioTrait", "advantage", "augment"];
+  static MODIFIER_TYPES = ["armor", "gear", "styleSkill", "species", "abnormality", "bioTrait", "advantage", "augment", "psiPower"];
 
   /** @override */
   _configureRenderParts(options) {
@@ -70,6 +70,7 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       item, system: s,
       fields: s.schema.fields, isType: Object.fromEntries([[item.type, true]]),
       typeLabel: game.i18n.localize(`TYPES.Item.${item.type}`),
+      boostsText: (s.boosts ?? []).join(", "),
       enrichedHint: await TE.enrichHTML(s.hint ?? "", { relativeTo: item, secrets: item.isOwner }),
       enrichedDescription: await TE.enrichHTML(s.description ?? "", { relativeTo: item, secrets: item.isOwner }),
       options: {
@@ -79,6 +80,8 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         weaponCategories: opts(NR.weaponCategories),
         damageTypes: NR.damageTypes,
         pierce: NR.armorPiercing,
+        bloodActions: { "": "–", heal: game.i18n.localize("NR.Psi.BloodHeal"), pain: game.i18n.localize("NR.Psi.BloodPain") },
+        psiDefenseKinds: { "": "–", dodge: game.i18n.localize("NR.Psi.DefenseDodge"), block: game.i18n.localize("NR.Psi.DefenseBlock") },
         timedUnits: Object.fromEntries(["round", "minute", "hour", "day"].map(k => [k, game.i18n.localize(`NR.Timed.UnitName.${k}`)])),
         timedTargets: { self: game.i18n.localize("NR.Timed.TargetSelf"), target: game.i18n.localize("NR.Timed.TargetMarked") },
         tickZones: { random: game.i18n.localize("NR.Timed.ZonesRandom"), all: game.i18n.localize("NR.Timed.ZonesAll") },
@@ -121,6 +124,10 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     for (const [k, v] of Object.entries(data)) {
       if (k.startsWith("mode.")) { if (v) modes.push(k.slice(5)); delete data[k]; }
       if (k.startsWith("zone.")) { if (v) zones.push(Number(k.slice(5))); delete data[k]; }
+    }
+    if ("boostsText" in data) {
+      data["system.boosts"] = String(data.boostsText).split(",").map(b => b.trim()).filter(Boolean);
+      delete data.boostsText;
     }
     if (this.item.type === "weapon") data["system.modes"] = modes;
     if (this.item.type === "armor") data["system.zones"] = zones;
