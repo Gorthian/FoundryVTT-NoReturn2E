@@ -138,7 +138,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     let bioTotal = 0, hiddenTotal = 0, covers = 0;
     for (const [u, lvl] of Object.entries(s.bioTraits)) {
       const t = d.byId.get(u);
-      if (!t) continue;
+      if (!t || !(lvl > 0)) continue;
       // „Einziehbar“ (S. 165): +5 GP, sichtbare Eigenschaft bis 15 GP wird verborgen
       const retract = s.retractable.includes(u) && t.system.kind === "sichtbar" && t.system.gp <= 15;
       const cost = (t.system.perLevel ? t.system.gp * lvl : t.system.gp) + (retract ? 5 : 0);
@@ -529,8 +529,10 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       if (!this.species?.system.psi) { s.psi = {}; s.psiApps = []; }
       if (!(this.species?.system.bioGp > 0) && !this.species?.system.awakened) s.bioTraits = {};
     } else if (list === "bioTraits") {
-      s.bioTraits[id] = (s.bioTraits[id] ?? 0) > 0 ? 0 : 1;
-      if (!s.bioTraits[id]) s.retractable = s.retractable.filter(u => u !== id);
+      if ((s.bioTraits[id] ?? 0) > 0) {
+        delete s.bioTraits[id];
+        s.retractable = s.retractable.filter(u => u !== id);
+      } else s.bioTraits[id] = 1;
     } else if (list === "styleSkills") {
       s.styleSkills[id] = (s.styleSkills[id] ?? 0) > 0 ? 0 : 1;
     } else {
@@ -574,7 +576,12 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
   static #onLevel(event, target) {
     const { list, uuid, delta, max } = target.dataset;
     const cur = this.gen[list][uuid] ?? 0;
-    this.gen[list][uuid] = Math.max(0, Math.min(Number(max) || 3, cur + Number(delta)));
+    const next = Math.max(0, Math.min(Number(max) || 3, cur + Number(delta)));
+    this.gen[list][uuid] = next;
+    if (list === "bioTraits" && next <= 0) {
+      delete this.gen.bioTraits[uuid];
+      this.gen.retractable = this.gen.retractable.filter(u => u !== uuid);
+    }
     this.render({ parts: ["main"] });
   }
 
