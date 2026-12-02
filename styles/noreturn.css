@@ -696,19 +696,19 @@
 .nr-gen-summary h3 { margin: 0; font-family: var(--font-display); font-size: 1.6em; }
 #actors .nr-gen-open, #actors .nr-mannifest-import { flex: 1 1 45%; margin-top: 2px; }
 .noreturn.nr-generator input[type="text"], .noreturn.nr-generator input[type="number"], .noreturn.nr-generator select, .noreturn.nr-generator textarea {
-  background: rgba(0, 0, 0, 0.35); color: var(--ink); border: 1px solid var(--parchment-500);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--parchment-500);
 }
-.noreturn.nr-generator .nr-section-title, .noreturn.nr-generator h2, .noreturn.nr-generator h3, .noreturn.nr-generator h4 { background: none; }
-.nr-gen-step { color: #b5aa98; }
+.noreturn.nr-generator .nr-section-title, .noreturn.nr-generator h2, .noreturn.nr-generator h3, .noreturn.nr-generator h4 { background: none; color: var(--accent); }
+.nr-gen-step { color: var(--ink-dim); }
 .nr-gen-step span:not(.nr-gen-badge) { line-height: 1.1; }
 .noreturn.nr-generator .window-content, .noreturn.nr-generator .nr-gen-card, .noreturn.nr-generator .nr-gen-row, .noreturn.nr-generator label, .noreturn.nr-generator td { color: var(--ink); }
 .noreturn.nr-generator .nr-gen-card .nr-hint, .noreturn.nr-generator .nr-gen-desc { color: var(--ink-dim); }
 .noreturn.nr-generator .nr-gen-card .nr-good, .noreturn.nr-generator .nr-good { color: #2f6b3a; }
-.noreturn.nr-generator .nr-bad { color: #ff7a6e; }
-.noreturn.nr-generator .nr-gen-card strong { color: #f1e6d4; }
-.noreturn.nr-generator a.nr-gen-step { color: #c9bfae; }
+.noreturn.nr-generator .nr-bad { color: var(--accent); }
+.noreturn.nr-generator .nr-gen-card strong { color: var(--ink); }
+.noreturn.nr-generator a.nr-gen-step { color: var(--ink-dim); }
 .noreturn.nr-generator a.nr-gen-step.active { color: var(--ink); }
-.noreturn .nr-cap { font-size: 0.85em; color: #8fb7d9; margin-left: auto; }
+.noreturn .nr-cap { font-size: 0.85em; color: var(--ink-dim); margin-left: auto; }
 .noreturn.nr-generator .nr-derived { color: var(--accent); }
 
 /* Generator: Bonusmarker an Fertigkeiten, Einziehbar */

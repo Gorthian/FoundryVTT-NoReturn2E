@@ -19,9 +19,17 @@ function fixedChanges(effect) {
   return src.map(c => (c.key === "system.tempMalus" ? { ...foundry.utils.deepClone(c), key: "system.timedMalus" } : foundry.utils.deepClone(c)));
 }
 
+/** Welt-Actors plus Token-Actors aller Szenen (ohne Verknüpfung). */
+function migrationActors() {
+  const set = new Set(game.actors.contents);
+  for (const scene of game.scenes) for (const t of scene.tokens) if (t.actor && !t.actorLink) set.add(t.actor);
+  return [...set];
+}
+
 async function migrateTempMalus() {
   let fixed = 0;
-  for (const actor of game.actors) {
+  const actors = migrationActors();
+  for (const actor of actors) {
     const updates = [];
     for (const e of actor.effects) {
       const changes = fixedChanges(e);
@@ -40,9 +48,9 @@ async function migrateTempMalus() {
   if (fixed) ui.notifications.info(F("NR.Migrate.Fixed", { n: fixed }));
 
   // Eingebrannte Werte: Actors mit eingetragenem „Temporärer Malus“ anzeigen und auf Wunsch zurücksetzen
-  const dirty = game.actors.filter(a => a._source.system?.tempMalus);
+  const dirty = actors.filter(a => a._source.system?.tempMalus);
   if (!dirty.length) return;
-  const list = dirty.map(a => `${a.name} (${a._source.system.tempMalus})`).join(", ");
+  const list = dirty.map(a => `${foundry.utils.escapeHTML(a.name)} (${a._source.system.tempMalus})`).join(", ");
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: L("NR.Migrate.Title") },
     content: `<p>${F("NR.Migrate.Prompt", { list })}</p>`,
