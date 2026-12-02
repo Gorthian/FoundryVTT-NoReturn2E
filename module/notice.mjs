@@ -2,6 +2,8 @@
  * Hinweisdialog beim Start einer Welt: KI-generiert, frühe Beta, Fan-Projekt, Rechte.
  * Kann pro Client bis zur nächsten Systemversion ausgeblendet werden.
  */
+import { esc } from "./util.mjs";
+
 const { DialogV2 } = foundry.applications.api;
 
 const SYSTEM_ID = "noreturn";
@@ -18,11 +20,10 @@ export async function showStartupNotice({ force = false } = {}) {
   if (!force && game.settings.get(SYSTEM_ID, "noticeDismissedVersion") === version) return;
 
   const i18n = game.i18n;
-  const e = foundry.utils.escapeHTML ?? (s => s);
   const points = ["Ai", "Beta", "Risk", "Backup", "Bugs", "Unofficial", "Rights"]
     .map(k => `<li>${i18n.format(`NR.Notice.${k}`, {
-      version: e(version),
-      foundry: e(game.system.compatibility?.verified ?? ""),
+      version: esc(version),
+      foundry: esc(game.system.compatibility?.verified ?? ""),
       url: MANNIFEST_URL,
       issues: game.system.bugs ?? ""
     })}</li>`).join("");

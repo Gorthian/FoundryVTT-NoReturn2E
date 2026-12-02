@@ -4,7 +4,7 @@
  * Zustand „Erkrankt“ (ActiveEffect) je Krankheit, der Maluswürfel als temporären Malus liefert.
  */
 import { rollPool, rollHitZone } from "./dice/pool.mjs";
-import { addTempMalus } from "./status.mjs";
+import { addChange, controlledActors } from "./util.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -17,7 +17,7 @@ async function syncEffect(actor, item) {
   data.name = `${L("NR.Condition.nrDisease")}: ${item.name}`;
   data.origin = item.uuid;
   foundry.utils.setProperty(data, "flags.noreturn.disease", item.id);
-  if (item.system.malusDice) data.changes = [addTempMalus(item.system.malusDice)];
+  if (item.system.malusDice) data.changes = [addChange("system.timedMalus", item.system.malusDice)];
   await actor.createEmbeddedDocuments("ActiveEffect", [data]);
 }
 
@@ -120,7 +120,7 @@ export async function cure(actor, item) {
 /** SL-Dialog: Krankheit aus dem Compendium auf markierte Tokens übertragen (mit Infektionsprobe). */
 export async function infectDialog() {
   if (!game.user.isGM) return ui.notifications.warn(L("NR.Hazard.GMOnly"));
-  const actors = [...new Map((canvas.tokens?.controlled ?? []).filter(t => t.actor).map(t => [t.actor.uuid, t.actor])).values()];
+  const actors = controlledActors();
   if (!actors.length) return ui.notifications.warn(L("NR.Hazard.NoTokens"));
   const pack = game.packs.get("noreturn.krankheiten");
   const docs = pack ? await pack.getDocuments() : [];

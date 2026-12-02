@@ -229,7 +229,7 @@ export class NRActor extends foundry.documents.Actor {
     if (!skipDialog) {
       opts = await poolDialog({
         title: label, actor: this, dice, woundMalus: malus, mw, allowPass, resist,
-        attrKey, altAttr, skillValue, untrained, extraBonus, extraPoints, extraContent: styleDialogContent(effects), support
+        attrKey, altAttr, extraBonus, extraPoints, extraContent: styleDialogContent(effects), support
       });
       if (!opts) return null;
     }
@@ -518,7 +518,7 @@ export class NRActor extends foundry.documents.Actor {
     const pierceRank = attack.pierce === "all" ? 99 : (NR.mkRank[attack.pierce] ?? 0);
     const armor = (NR.mkRank[s.mk] ?? 0) <= pierceRank ? 0 : s.armor;
     const effAmount = attack.structure ? amount * 250 : amount;
-    const roll = await new Roll(`${Math.max(0, s.stability - 1)}d6 + 1d6x`).evaluate();
+    const roll = await new Roll(buildFormula({ dice: Math.max(1, s.stability), hazard: true }).formula).evaluate();
     const resist = roll.total + armor;
     const through = Math.max(0, effAmount - resist);
     if (through > 0) await this.update({ "system.hp.value": Math.max(0, s.hp.value - through) });

@@ -242,15 +242,7 @@ function registerSettings() {
 function registerHandlebarsHelpers() {
   Handlebars.registerHelper("nrAdd", (a, b) => Number(a) + Number(b));
   Handlebars.registerHelper("nrSigned", v => (Number(v) > 0 ? `+${v}` : `${v}`));
-  Handlebars.registerHelper("nrTimes", (n, block) => {
-    let out = "";
-    for (let i = 0; i < n; i++) out += block.fn(i);
-    return out;
-  });
-  Handlebars.registerHelper("nrZone", z => NR.zones[z]?.label ?? z);
   Handlebars.registerHelper("nrMoney", v => `${Number(v || 0).toLocaleString("de-DE")} N$`);
-  Handlebars.registerHelper("nrTs", v => NR.techLevels[v] ?? "");
-  Handlebars.registerHelper("nrIncludes", (arr, v) => Array.isArray(arr) && arr.includes(v));
   Handlebars.registerHelper("nrPct", (a, b) => (b ? Math.max(0, Math.min(100, Math.round((a / b) * 100))) : 0));
   Handlebars.registerHelper("nrLookup", (obj, key, prop) => {
     const v = obj?.[key];

@@ -114,7 +114,6 @@ NR.zones = {
   3: { label: "Bein unten rechts", short: "U.-Bein re.", lethal: false, halves: ["unten", "rechts"] },
   2: { label: "Becken", short: "Becken", lethal: true, halves: ["unten"] }
 };
-NR.zoneKeys = ["12", "9", "8", "7", "6", "5", "2", "10", "4", "11", "3"];
 
 /** Zielen (S. 90): Malus-Würfel Nah/Fern. */
 NR.aiming = {
@@ -329,9 +328,6 @@ NR.reputation = {
   9: "9 – Ikone (MW 5)",
   10: "10 – Legendär (kein Wurf)"
 };
-
-/** Sprachstufen (S. 112). */
-NR.languageLevels = { 1: "A1", 2: "A2", 3: "B1", 4: "B2", 5: "C1", 6: "C2" };
 
 /** Kategorien selbst angelegter Fertigkeiten. */
 NR.customSkillCategories = {

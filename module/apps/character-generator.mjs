@@ -1,5 +1,5 @@
 import { NR } from "../config.mjs";
-import { makeCatalog, findCatalogDoc } from "../sync-diff.mjs";
+import { makeCatalog, findCatalogDoc, SKILL_MOD_NAMES } from "../sync-diff.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 
@@ -262,6 +262,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     if (cartCost > money) warn(8, game.i18n.format("NR.Gen.Issue.Money", { n: cartCost - money }));
     if (s.traits.length !== 3) warn(9, game.i18n.format("NR.Gen.Issue.Traits", { n: s.traits.length }));
     if (!s.butterfly.choice) warn(9, game.i18n.localize("NR.Gen.Issue.Butterfly"));
+    const capacity = awakened ? this._awakenedCapacity() : 0;
     if (awakened) {
       for (const u of s.abnormalities) if (!d.byId.get(u)?.name.startsWith("Mysteriöses Implantat")) warn(2, game.i18n.format("NR.Gen.Issue.AwakenedAbnormal", { n: d.byId.get(u)?.name }));
       for (const [u, lvl] of Object.entries(s.bioTraits)) {
@@ -270,15 +271,14 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       }
       const fin = this._finalAttributes();
       for (const [k, max] of Object.entries(NR.awakened.maxima)) if (fin[k] > max) warn(8, game.i18n.format("NR.Gen.Issue.AttrMax", { a: NR.attributes[k].label, max }));
-      const cap = this._awakenedCapacity();
-      if (cap > NR.awakened.capacity) warn(8, game.i18n.format("NR.Gen.Issue.Capacity", { n: cap, max: NR.awakened.capacity }));
+      if (capacity > NR.awakened.capacity) warn(8, game.i18n.format("NR.Gen.Issue.Capacity", { n: capacity, max: NR.awakened.capacity }));
     }
 
     const nativeLevel = (s.attributes.wi <= 1 || analphabet) ? 2 : 5;
     return {
       gp, spent, available, left: available - spent, level, extraGp, money, cartCost, moneyLeft: money - cartCost, restricted,
       markersGained, markersSpent, disadvantages, bioTotal, bioBudget, hiddenTotal, covers, isMutant, awakened, psiAllowed, freePowers,
-      capacity: awakened ? this._awakenedCapacity() : 0,
+      capacity,
       capacityParts: awakened ? this._awakenedCapacityParts() : [],
       hasN2, hasImplant, hasMastery, hasMeditation, hmo: !!hmoDoc, hmoVariant: hmoDoc?.system.variant ?? "",
       tiers, hierarchyOk, issues, attrMax, attrCostOf, nativeLevel, extraTalented: advDocs.some(a => a.name.startsWith("Extrem talentiert"))
@@ -422,8 +422,8 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     const allButterfly = Object.entries(NR.butterflyEffects).filter(([k]) => k).map(([k, v]) => ({ key: k, label: v.label, skills: v.skills.map(x => NR.skills[x].label).join(", "), rolled: butterflyOptions.includes(k), selected: b.choice === k, selected2: b.choice2 === k }));
 
     Object.assign(ctx, {
-      isEdit: !!this.actor, unmanaged: this._baseline?.unmanaged ?? [], s, c, d, sp, steps, step: s.step, stepId: stepDef[s.step].id, isFirst: s.step === 0, isLast: s.step === stepDef.length - 1,
-      config: NR, powerLevels: Object.entries(NR.powerLevels).map(([k, v]) => ({ key: k, ...v, selected: s.powerLevel === k })),
+      isEdit: !!this.actor, unmanaged: this._baseline?.unmanaged ?? [], s, c, sp, steps, step: s.step, stepId: stepDef[s.step].id, isFirst: s.step === 0, isLast: s.step === stepDef.length - 1,
+      powerLevels: Object.entries(NR.powerLevels).map(([k, v]) => ({ key: k, ...v, selected: s.powerLevel === k })),
       species: d.species.map(x => ({ doc: x, uuid: x.uuid, selected: x.uuid === s.speciesId, mods: (x.system.modifiers ?? []).map(m => `${NR.modifierTargets[m.target] ?? m.target} ${m.value > 0 ? "+" : ""}${m.value}`).join(", ") })),
       attrChoices: Object.entries(NR.attributes).map(([k, a]) => ({ key: k, label: a.label, selected: s.mutantAttrs.includes(k), weak: s.weakAttrs.includes(k) })),
       abnormalities: d.abnormalities.map(x => ({ doc: x, uuid: x.uuid, selected: has(s.abnormalities, x.uuid) })),
@@ -446,13 +446,12 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       justice: d.traits.filter(x => x.system.kind === "justice").map(x => ({ doc: x, uuid: x.uuid, selected: has(s.traits, x.uuid) })),
       chaos: d.traits.filter(x => x.system.kind === "chaos").map(x => ({ doc: x, uuid: x.uuid, selected: has(s.traits, x.uuid) })),
       butterflyOptions: allButterfly,
-      summary: s.step === stepDef.length - 1 ? this._summary(finalAttr) : null,
-      canCreate: c.issues.length === 0
+      summary: s.step === stepDef.length - 1 ? this._summary(finalAttr, c) : null
     });
     return ctx;
   }
 
-  _summary(finalAttr) {
+  _summary(finalAttr, c) {
     const d = this.data;
     const s = this.gen;
     const names = list => list.map(u => d.byId.get(u)?.name).filter(Boolean).join(", ") || "–";
@@ -467,7 +466,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       advantages: names(s.advantages),
       traits: names(s.traits),
       butterfly: [s.butterfly.choice, s.butterfly.choice2].filter(Boolean).map(k => NR.butterflyEffects[k]?.label).join(" + ") || "–",
-      languages: [`${s.nativeName} ${this._compute().nativeLevel}`, ...s.languages.map(l => `${l.name} ${l.value}`)].join(", ")
+      languages: [`${s.nativeName} ${c.nativeLevel}`, ...s.languages.map(l => `${l.name} ${l.value}`)].join(", ")
     };
   }
 
@@ -796,10 +795,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     // Spezies nur bei Wechsel ersetzen (das Item überträgt dabei die Startwerte)
     if (sp && sp.uuid !== this._baseline.speciesId) {
       const old = a.items.filter(i => i.type === "species").map(i => i.id);
-      const o = sp.toObject();
-      delete o._id;
-      foundry.utils.setProperty(o, "_stats.compendiumSource", sp.uuid);
-      await a.createEmbeddedDocuments("Item", [o]);
+      await a.createEmbeddedDocuments("Item", [NR.cloneFromCompendium(sp)]);
       if (old.length) await a.deleteEmbeddedDocuments("Item", old.filter(id => a.items.has(id)));
     }
 
@@ -832,7 +828,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       if (["bioTrait", "styleSkill"].includes(o.type) && o.system.level !== hit.system.level) patch["system.level"] = o.system.level;
       if (["psiPower", "skill"].includes(o.type) && o.system.value !== hit.system.value) patch["system.value"] = o.system.value;
       if (o.type === "advantage" && o.system.markers !== hit.system.markers) patch["system.markers"] = o.system.markers;
-      if (/^(N²|Mysteriöses Implantat|Meisterschaft)/.test(o.name) && !same(o.system.modifiers, hit.system.modifiers)) patch["system.modifiers"] = o.system.modifiers;
+      if (SKILL_MOD_NAMES.test(o.name) && !same(o.system.modifiers, hit.system.modifiers)) patch["system.modifiers"] = o.system.modifiers;
       if (Object.keys(patch).length) toUpdate.push({ _id: hit.id, ...patch });
     }
     const toDelete = [...pool.values()].flat().map(i => i.id);
@@ -877,7 +873,6 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
 
   async createActor(c) {
     const s = this.gen;
-    const d = this.data;
     const sp = this.species;
     const attrs = {};
     for (const k of Object.keys(NR.attributes)) attrs[k] = { value: s.attributes[k], bonus: s.mutantAttrs.includes(k) ? 1 : 0, leiden: 0 };
@@ -907,12 +902,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     const items = this._buildItems(c);
     if (!items.some(i => i.type === "weapon" && i.name === "Waffenloser Angriff")) {
       const fist = (await game.packs.get("noreturn.waffen")?.getDocuments())?.find(w => w.name === "Waffenloser Angriff");
-      if (fist) {
-        const o = fist.toObject();
-        delete o._id;
-        foundry.utils.setProperty(o, "_stats.compendiumSource", fist.uuid);
-        items.push(o);
-      }
+      if (fist) items.push(NR.cloneFromCompendium(fist));
     }
     await actor.createEmbeddedDocuments("Item", items);
     return actor;
@@ -922,15 +912,9 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
   _buildItems(c) {
     const s = this.gen;
     const d = this.data;
-    const sp = this.species;
     const items = [];
     const add = (doc, patch = {}) => {
-      if (!doc) return;
-      const obj = doc.toObject();
-      delete obj._id;
-      foundry.utils.mergeObject(obj, patch);
-      foundry.utils.setProperty(obj, "_stats.compendiumSource", doc.uuid);
-      items.push(obj);
+      if (doc) items.push(NR.cloneFromCompendium(doc, patch));
     };
     const skillMods = keys => keys.map(k => ({ target: `skills.${k}`, value: 1 }));
     for (const u of s.abnormalities) {

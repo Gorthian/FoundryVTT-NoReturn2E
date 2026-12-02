@@ -4,7 +4,7 @@
     <div class="nr-card-sub">{{actor.name}}: KO {{localize "NR.Roll.Roll"}} {{rollTotal}}{{#if resistMalus}} (−{{resistMalus}}W {{localize "NR.Damage.Continuous"}}){{/if}}{{#if usedAdrenalin}} · Adrenalin{{/if}}</div>
   </header>
   <table class="nr-damage-table">
-    <tr><th>Zone</th><th>Schaden</th><th>Wid.</th><th>Durch</th></tr>
+    <tr><th>{{localize "NR.Zone.Zone"}}</th><th>{{localize "NR.Combat.Damage"}}</th><th>{{localize "NR.Combat.Resist"}}</th><th>{{localize "NR.Combat.Through"}}</th></tr>
     {{#each results as |r|}}
     <tr class="{{#if r.through}}hit{{/if}} {{#if r.lethal}}lethal{{/if}}">
       <td>{{r.zone}} {{r.label}}</td>

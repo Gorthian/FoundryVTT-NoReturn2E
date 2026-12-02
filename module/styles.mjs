@@ -1,4 +1,5 @@
 import { NR } from "./config.mjs";
+import { esc } from "./util.mjs";
 
 /**
  * Hilfsfunktionen für die Wirkung von Style-Skills und Kampfkünsten (Corebook S. 179–191).
@@ -113,23 +114,21 @@ export function nahkampfParryVia(actor) {
 /*  Fertigkeitsproben                            */
 /* -------------------------------------------- */
 
-const esc = s => foundry.utils.escapeHTML?.(String(s)) ?? String(s);
 
 /**
  * Wirkung von Style-Skills auf eine Fertigkeitsprobe (Probendialog).
  * @param {Actor} actor
  * @param {string|null} skillKey  Schlüssel aus NR.skills (null bei Sonderfertigkeiten)
- * @returns {{hints: string[], fields: {name: string, label: string, value: number, min: number, max: number}[], autoBelow: number|null, crafting: boolean}}
+ * @returns {{hints: string[], fields: {name: string, label: string, value: number, min: number, max: number}[], autoBelow: number|null}}
  */
 export function skillStyleEffects(actor, skillKey) {
-  const out = { hints: [], fields: [], autoBelow: null, crafting: false };
+  const out = { hints: [], fields: [], autoBelow: null };
   if (!skillKey || !actor?.styleLevel) return out;
   const L = key => actor.styleLevel(key);
   const t = key => game.i18n.localize(`NR.Style.Skill.${key}`);
   const cfg = NR.skills[skillKey];
   const social = cfg?.attr === "ch";
   const crafting = cfg?.attr === "ha";
-  out.crafting = crafting;
 
   if (skillKey === "computer") {
     if (L("anonymous")) out.hints.push(t("anonymous"));

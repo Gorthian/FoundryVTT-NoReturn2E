@@ -67,7 +67,7 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const L = key => game.i18n.localize(`NR.Txt.Opt.${key}`);
     const opts = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, typeof v === "string" ? v : v.label]));
     Object.assign(context, {
-      item, system: s, source: item._source.system, config: NR, editable: this.isEditable,
+      item, system: s,
       fields: s.schema.fields, isType: Object.fromEntries([[item.type, true]]),
       typeLabel: game.i18n.localize(`TYPES.Item.${item.type}`),
       enrichedHint: await TE.enrichHTML(s.hint ?? "", { relativeTo: item, secrets: item.isOwner }),

@@ -7,8 +7,9 @@
 import { advanceDisease } from "./disease.mjs";
 import { radiationEffect } from "./status.mjs";
 import { allActors } from "./timed.mjs";
+import { TIME } from "./time.mjs";
+import { controlledActors } from "./util.mjs";
 
-const DAYS_PER_ZONAT = 20;
 const L = key => game.i18n.localize(key);
 
 /** Strahlungswirkung für einen Actor; liefert Textzeilen. */
@@ -75,7 +76,7 @@ export function registerElapsedHook() {
 /** Makro „Zeit vergeht“: Tage/Zonate direkt auf markierte Tokens anwenden (unabhängig von der Weltzeit). */
 export async function elapsedDialog() {
   if (!game.user.isGM) return ui.notifications.warn(L("NR.Hazard.GMOnly"));
-  const actors = [...new Map((canvas.tokens?.controlled ?? []).filter(t => t.actor).map(t => [t.actor.uuid, t.actor])).values()];
+  const actors = controlledActors();
   if (!actors.length) return ui.notifications.warn(L("NR.Hazard.NoTokens"));
   const result = await foundry.applications.api.DialogV2.input({
     window: { title: L("NR.Elapsed.Title"), icon: "fa-solid fa-hourglass-half" },
@@ -87,7 +88,7 @@ export async function elapsedDialog() {
   }).catch(() => null);
   if (!result) return null;
   const zonats = Math.max(0, Number(result.zonats) || 0);
-  const days = Math.max(0, Number(result.days) || 0) + zonats * DAYS_PER_ZONAT;
+  const days = Math.max(0, Number(result.days) || 0) + zonats * TIME.daysPerZonat;
   await applyElapsed(actors, { days, zonats });
   return { days, zonats, actors };
 }

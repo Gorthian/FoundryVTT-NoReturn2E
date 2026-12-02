@@ -7,7 +7,7 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @returns {Promise<object|null>}
  */
 export async function poolDialog({ title, actor, dice, woundMalus = 0, mw = 10, allowPass = true, resist = false,
-  attrKey = null, altAttr = null, skillValue = null, untrained = false, extraBonus = 0, extraPoints = 0, extraContent = "", support = false }) {
+  attrKey = null, altAttr = null, extraBonus = 0, extraPoints = 0, extraContent = "", support = false }) {
 
   const sys = actor?.system ?? {};
   const attrChoices = (attrKey && altAttr) ? {
@@ -52,8 +52,7 @@ export async function poolDialog({ title, actor, dice, woundMalus = 0, mw = 10, 
           sideTask: f.sideTask?.checked ?? false,
           attr: f.attr?.value ?? attrKey,
           // Zusatzfelder aus Style-Skills (z. B. Fast Talk, Trusty Engineer)
-          styleFields: Object.fromEntries([...button.form.querySelectorAll("[data-style-field]")].map(el => [el.name, Number(el.value) || 0])),
-          form: button.form
+          styleFields: Object.fromEntries([...button.form.querySelectorAll("[data-style-field]")].map(el => [el.name, Number(el.value) || 0]))
         };
       }
     }, {

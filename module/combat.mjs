@@ -6,6 +6,7 @@ import {
 } from "./styles.mjs";
 import { resolveKsText } from "./psi.mjs";
 import { evalFormula } from "./timed.mjs";
+import { esc } from "./util.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 const { DialogV2 } = foundry.applications.api;
@@ -93,8 +94,7 @@ function targetList() {
  */
 export async function attackWithWeapon(actor, weapon) {
   const sys = weapon.system;
-  const cat = NR.weaponCategories[sys.category] ?? {};
-  const melee = !!cat.melee;
+  const melee = isMeleeWeapon(weapon);
   const skillOptions = attackSkillOptions(actor, weapon);
   const unarmed = isUnarmed(weapon);
   const zpcAvailable = actor.styleLevel("zpc") >= 1 && melee;
@@ -114,7 +114,7 @@ export async function attackWithWeapon(actor, weapon) {
     aiming: NR.aiming, zones: NR.zones, targets, distance, band, rangeBands: NR.rangeBands,
     hasRange: !melee && sys.range !== "none", ammoItems, hasAmmo: sys.hasAmmo, ammo: sys.ammo,
     woundMalus: actor.getMalus({ boosted: [bestSkill, bestAttr && `attr.${bestAttr}`].filter(Boolean) }), adrenalinLeft: actor.system.adrenalinLeft, adrenalinBonus: actor.system.adrenalinBonus,
-    meditationLeft: actor.system.meditationLeft, zeitpoolLeft: actor.system.combat.zeitpool, zeitpoolBonus: actor.system.zeitpoolBonus, recoilMastery: actor.styleLevel("recoilMastery") > 0, triggerFinger: actor.styleLevel("triggerFinger") > 0,
+    meditationLeft: actor.system.meditationLeft, zeitpoolLeft: actor.system.combat.zeitpool, zeitpoolBonus: actor.system.zeitpoolBonus, triggerFinger: actor.styleLevel("triggerFinger") > 0,
     skillOptions: skillOptions.map(o => ({ key: o.key, label: `${actor.system.skillList[o.key].label} (${actor.system.skillList[o.key].pool}W)${o.via ? ` – ${game.i18n.localize(`NR.Style.Via.${o.via}`)}` : ""}` })),
     skillChoice: skillOptions.length > 1, bestSkill,
     limbs: unarmed ? Object.entries(NR.strikeLimbs).map(([key, l]) => ({ key, label: l.label, selected: key === defaultLimb(weapon) })) : null,
@@ -346,12 +346,11 @@ async function coupDeGrace(actor, weapon, targets) {
     }
     await weapon.update({ "system.ammo.value": sys.ammo.value - 1 });
   }
-  const t = s => foundry.utils.escapeHTML(String(s));
-  const rows = targets.map(tg => `<div class="nr-target"><span class="nr-target-name"><i class="fa-solid fa-skull"></i> ${t(game.i18n.format("NR.Combat.CoupText", { name: tg.name }))}</span>`
-    + `<button type="button" data-nr-action="coup" data-token-uuid="${t(tg.uuid)}"><i class="fa-solid fa-skull-crossbones"></i> ${game.i18n.localize("NR.Combat.CoupApply")}</button></div>`).join("");
+  const rows = targets.map(tg => `<div class="nr-target"><span class="nr-target-name"><i class="fa-solid fa-skull"></i> ${esc(game.i18n.format("NR.Combat.CoupText", { name: tg.name }))}</span>`
+    + `<button type="button" data-nr-action="coup" data-token-uuid="${esc(tg.uuid)}"><i class="fa-solid fa-skull-crossbones"></i> ${game.i18n.localize("NR.Combat.CoupApply")}</button></div>`).join("");
   const msgData = {
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="nr-card"><header class="nr-card-head"><h3>${game.i18n.localize("NR.Combat.CoupTitle")}: ${t(weapon.name)}</h3></header>`
+    content: `<div class="nr-card"><header class="nr-card-head"><h3>${game.i18n.localize("NR.Combat.CoupTitle")}: ${esc(weapon.name)}</h3></header>`
       + `<div class="nr-targets">${rows}</div><p class="nr-warn"><i class="fa-solid fa-biohazard"></i> ${game.i18n.localize("NR.Combat.CoupChaos")}</p></div>`,
     flags: { noreturn: { coup: true } }
   };
@@ -429,7 +428,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     const content = await renderTemplate("systems/noreturn/templates/dialog/defense-dialog.hbs", {
       actor, attack, skills, custom, psiApps, gear, count, defenseMalus: count, blockAsNahkampf,
       woundMalus: actor.getMalus(), adrenalinLeft: actor.system.adrenalinLeft, adrenalinBonus: actor.system.adrenalinBonus,
-      suggested: attack.melee ? "ausweichen" : "ausweichen",
+      suggested: "ausweichen",
       multiInfo: attack.multi > 1 ? game.i18n.format("NR.Style.DefendMulti", { i: index, n: attack.multi }) : null,
       parryVia: parryVia.join(", "), nahkampfNeedsStyle: !parryVia.length
     });
@@ -635,10 +634,15 @@ async function postRetaliation(defender, attack, { label, dmg }) {
     target: { tokenUuid: attack.tokenUuid, actorUuid: attacker.uuid, name: attacker.name },
     weaponName: `${label} (${game.i18n.localize("NR.Combat.Retaliation")})`, blocked: false
   };
+  return postDamageCard({ actor: defender, payload, roll, label: text });
+}
+
+/** Schadenskarte (Chat) zu einem Schadenswurf; `actor` ist der Sprecher der Nachricht. */
+async function postDamageCard({ actor, payload, roll, label, describe = "" }) {
   const content = await renderTemplate("systems/noreturn/templates/chat/damage-card.hbs", {
-    ...payload, label: text, zoneLabels: zones.map(z => NR.zones[z].label).join(", "), dice: diceSummary(roll), describe: ""
+    ...payload, label, zoneLabels: payload.zones.map(z => NR.zones[z].label).join(", "), dice: diceSummary(roll), describe
   });
-  const msgData = { speaker: ChatMessage.getSpeaker({ actor: defender }), content, rolls: [roll], flags: { noreturn: { damage: payload } } };
+  const msgData = { speaker: ChatMessage.getSpeaker({ actor }), content, rolls: [roll], flags: { noreturn: { damage: payload } } };
   applyChatMode(msgData);
   return ChatMessage.create(msgData);
 }
@@ -707,13 +711,7 @@ async function rollDamageOnce(defense, attacker, hit) {
     },
     target: defense.defender, weaponName: attack.weaponName, blocked: defense.blocked
   };
-  const content = await renderTemplate("systems/noreturn/templates/chat/damage-card.hbs", {
-    ...payload, label, zoneLabels: zones.map(z => NR.zones[z].label).join(", "),
-    dice: diceSummary(roll), describe: describeDamage(dmg)
-  });
-  const msgData = { speaker: ChatMessage.getSpeaker({ actor: attacker }), content, rolls: [roll], flags: { noreturn: { damage: payload } } };
-  applyChatMode(msgData);
-  return ChatMessage.create(msgData);
+  return postDamageCard({ actor: attacker, payload, roll, label, describe: describeDamage(dmg) });
 }
 
 /**
@@ -738,25 +736,18 @@ async function spikeRetaliation(defense, attacker) {
     target: { tokenUuid: attack.tokenUuid, actorUuid: attacker.uuid, name: attacker.name },
     weaponName: `${spikes.name} (${game.i18n.localize("NR.Combat.Retaliation")})`, blocked: false
   };
-  const content = await renderTemplate("systems/noreturn/templates/chat/damage-card.hbs", {
-    ...payload, label: `KO ${ko} + 15p.`, zoneLabels: zones.map(z => NR.zones[z].label).join(", "),
-    dice: diceSummary(roll), describe: ""
-  });
-  const msgData = { speaker: ChatMessage.getSpeaker({ actor: defender }), content, rolls: [roll], flags: { noreturn: { damage: payload } } };
-  applyChatMode(msgData);
-  return ChatMessage.create(msgData);
+  return postDamageCard({ actor: defender, payload, roll, label: `KO ${ko} + 15p.` });
 }
 
 /** Widerstand + Anwendung durch den Verteidiger. */
-export async function resistFromMessage(message, zoneOverride = null) {
+export async function resistFromMessage(message) {
   const payload = message.flags.noreturn?.damage;
   if (!payload) return;
   let target;
   if (payload.target) {
-    const actor = (await fromUuid(payload.target.actorUuid)) ?? (await fromUuid(payload.target.tokenUuid))?.actor;
     // Bei unverlinkten Tokens den Token-Actor verwenden
     const tokenDoc = payload.target.tokenUuid ? await fromUuid(payload.target.tokenUuid) : null;
-    target = tokenDoc?.actor ?? actor;
+    target = tokenDoc?.actor ?? await fromUuid(payload.target.actorUuid);
   } else {
     // Schaden ohne festes Ziel: markierte, sonst ausgewählte Tokens (erstes Token)
     const tokens = game.user.targets.size ? Array.from(game.user.targets) : (canvas.tokens?.controlled ?? []);
@@ -767,7 +758,7 @@ export async function resistFromMessage(message, zoneOverride = null) {
   if (!target) return;
   if (!target.isOwner) return ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
   return target.resistDamage({
-    amount: payload.amount, zones: zoneOverride ? [zoneOverride] : payload.zones, attack: payload.attack,
+    amount: payload.amount, zones: payload.zones, attack: payload.attack,
     label: `${game.i18n.localize("NR.Chat.DamageResistance")}: ${payload.weaponName}`
   });
 }
@@ -857,7 +848,7 @@ export function registerCombatHooks() {
     if ("round" in changed) {
       for (const c of combat.combatants) {
         const a = c.actor;
-        if (a && a.type !== "vehicle" && (a.system.combat.defenses || a.system.combat.psiCollected)) {
+        if (a && a.type !== "vehicle" && a.system.combat.defenses) {
           await a.update({ "system.combat.defenses": 0 });
         }
       }
