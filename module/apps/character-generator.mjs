@@ -405,7 +405,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     const bioRows = d.bioTraits.map(t => ({ doc: t, uuid: t.uuid, level: s.bioTraits[t.uuid] ?? 0, selected: (s.bioTraits[t.uuid] ?? 0) > 0 }));
 
     // Shop
-    const shopKeys = { waffen: "Waffen", ruestungen: "Schutzkleidung", ausruestung: "Ausrüstung", munition: "Munition", augmentierung: "Augmentierung" };
+    const shopKeys = Object.fromEntries(["waffen", "ruestungen", "ausruestung", "munition", "augmentierung"].map(k => [k, game.i18n.localize(`NR.Gen.Shop${k[0].toUpperCase()}${k.slice(1)}`)]));
     const search = s.shopSearch.toLowerCase();
     const shop = (d.shop[s.shopFilter] ?? [])
       .filter(i => !search || i.name.toLowerCase().includes(search))

@@ -180,6 +180,7 @@
       "Destroyed": "Zone zerstört"
     },
     "Roll": {
+      "Hidden": "VERDECKT",
       "Roll": "Würfeln",
       "BonusDice": "Bonuswürfel",
       "MalusDice": "Maluswürfel",
@@ -219,6 +220,14 @@
       "UseAdrenalin": "Adrenalin (+{n}W, noch {left})"
     },
     "Combat": {
+      "HalfTop": "oben",
+      "HalfBottom": "unten",
+      "HalfLeft": "links",
+      "HalfRight": "rechts",
+      "BracedUnder": "Unterlaufgriff (+1 RD)",
+      "BracedBipod": "Zweibein (+2 RD)",
+      "BracedTripod": "Dreibein (+3 RD)",
+      "TriggerFinger": "Trigger Finger (+2W, +2 Rückstoß, +1 Schuss)",
       "Attack": "Angriff",
       "Defend": "Verteidigen",
       "Defense": "Verteidigung",
@@ -324,6 +333,19 @@
       "SituationalDice": "+{n}W situativ (Eigenschaft)"
     },
     "Psi": {
+      "Fail": {
+        "2": "Echo: Würfle {ks}× auf dieser Tabelle, alle Ergebnisse gelten nacheinander.",
+        "3": "Der eigene Arsch: Der Charakter wird selbst Ziel der PSI-App (bei Overload neu würfeln).",
+        "4": "Weit gefehlt: {ks} zufällige andere Ziele werden auf Kraftstufe 1 betroffen (bei Overload neu würfeln).",
+        "5": "Fremde Welt: Tagtraum für {ks2} Kampfrunden, handlungsunfähig. Die App wirkt nicht.",
+        "6": "Lähmende Gedanken: {ks} Runden handlungsunfähig, nimmt aber alles wahr. Die App wirkt nicht.",
+        "7": "BÄM: {ks2} m weit geschleudert, {ks5} Schadenspunkte an zwei zufälligen Körperzonen. Die App wirkt nicht.",
+        "8": "Psionische Lähmung: {ks} Runden keine PSI-Kräfte, gehaltene Apps enden. Die App wirkt nicht.",
+        "9": "Schmerz: {ks10} Schadenspunkte am Kopf. Die App wirkt nicht.",
+        "10": "Seelische Narbe: Verlust von {ks} Punkten Psyche. Die App wirkt nicht.",
+        "11": "Bleibende Schäden: Verlust von {ks} Punkten Organismus. Die App wirkt nicht.",
+        "12": "Weißes Licht: Der Charakter und alles im Radius von {ks2} m erleidet {ks30} Schadenspunkte an allen Körperzonen. Die App wirkt nicht."
+      },
       "Tier": "Ebene {n}",
       "Cast": "PSI-App wirken",
       "Collect": "Kraft sammeln",
@@ -856,6 +878,11 @@
       "NoSyncHint": "Schließt dieses Item vom Abgleich aus (z. B. bei Hausregeln)."
     },
     "Gen": {
+      "ShopWaffen": "Waffen",
+      "ShopRuestungen": "Schutzkleidung",
+      "ShopAusruestung": "Ausrüstung",
+      "ShopMunition": "Munition",
+      "ShopAugmentierung": "Augmentierung",
       "Edit": "Im Charaktergenerator umbauen",
       "EditTitle": "Charaktergenerator: {name} umbauen",
       "Apply": "Änderungen übernehmen",

@@ -259,21 +259,6 @@ NR.psiPowers = {
   kategorieB: { label: "Kategorie B (HMO)", tier: 0 }
 };
 
-/** PSI-Fehlschlagtabelle 2W6 (S. 196). {ks} wird durch die Kraftstufe ersetzt. */
-NR.psiFailTable = {
-  2: "Echo: Würfle {ks}× auf dieser Tabelle, alle Ergebnisse gelten nacheinander.",
-  3: "Der eigene Arsch: Der Charakter wird selbst Ziel der PSI-App (bei Overload neu würfeln).",
-  4: "Weit gefehlt: {ks} zufällige andere Ziele werden auf Kraftstufe 1 betroffen (bei Overload neu würfeln).",
-  5: "Fremde Welt: Tagtraum für {ks2} Kampfrunden, handlungsunfähig. Die App wirkt nicht.",
-  6: "Lähmende Gedanken: {ks} Runden handlungsunfähig, nimmt aber alles wahr. Die App wirkt nicht.",
-  7: "BÄM: {ks2} m weit geschleudert, {ks5} Schadenspunkte an zwei zufälligen Körperzonen. Die App wirkt nicht.",
-  8: "Psionische Lähmung: {ks} Runden keine PSI-Kräfte, gehaltene Apps enden. Die App wirkt nicht.",
-  9: "Schmerz: {ks10} Schadenspunkte am Kopf. Die App wirkt nicht.",
-  10: "Seelische Narbe: Verlust von {ks} Punkten Psyche. Die App wirkt nicht.",
-  11: "Bleibende Schäden: Verlust von {ks} Punkten Organismus. Die App wirkt nicht.",
-  12: "Weißes Licht: Der Charakter und alles im Radius von {ks2} m erleidet {ks30} Schadenspunkte an allen Körperzonen. Die App wirkt nicht."
-};
-
 /** Organismus-Schwellenwerte & Degenerationstabellen (S. 115). */
 NR.organismThresholds = [
   { min: 76, max: 100, label: "Gesund", a: 0, b: 0 },

@@ -48,7 +48,7 @@
   </div>
   <div class="form-group">
     <label>{{localize "NR.Combat.Half"}}</label>
-    <select name="half"><option value="oben">oben</option><option value="unten">unten</option><option value="links">links</option><option value="rechts">rechts</option></select>
+    <select name="half"><option value="oben">{{localize "NR.Combat.HalfTop"}}</option><option value="unten">{{localize "NR.Combat.HalfBottom"}}</option><option value="links">{{localize "NR.Combat.HalfLeft"}}</option><option value="rechts">{{localize "NR.Combat.HalfRight"}}</option></select>
   </div>
 
   {{#if hasRange}}
@@ -74,9 +74,9 @@
   {{#unless melee}}
   <div class="form-group">
     <label data-tooltip="{{localize 'NR.Combat.BracedHint'}}">{{localize "NR.Combat.Braced"}}</label>
-    <select name="braced"><option value="0">–</option><option value="1">Unterlaufgriff (+1 RD)</option><option value="2">Zweibein (+2 RD)</option><option value="3">Dreibein (+3 RD)</option></select>
+    <select name="braced"><option value="0">–</option><option value="1">{{localize "NR.Combat.BracedUnder"}}</option><option value="2">{{localize "NR.Combat.BracedBipod"}}</option><option value="3">{{localize "NR.Combat.BracedTripod"}}</option></select>
   </div>
-  {{#if triggerFinger}}<div class="form-group"><label>Trigger Finger (+2W, +2 Rückstoß, +1 Schuss)</label><input type="checkbox" name="triggerFinger"></div>{{/if}}
+  {{#if triggerFinger}}<div class="form-group"><label>{{localize "NR.Combat.TriggerFinger"}}</label><input type="checkbox" name="triggerFinger"></div>{{/if}}
   {{/unless}}
 
   <div class="form-group">

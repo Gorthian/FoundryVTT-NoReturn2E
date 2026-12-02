@@ -375,7 +375,7 @@ export async function rollPsiFail(ks, { post = true, actor = null, depth = 0, ov
     r = await new Roll("2d6").evaluate();
     rolls.push(r);
   }
-  const text = NR.psiFailTable[r.total]
+  const text = game.i18n.localize(`NR.Psi.Fail.${r.total}`)
     .replace("{ks2}", ks * 2).replace("{ks5}", ks * 5).replace("{ks10}", ks * 10).replace("{ks30}", ks * 30).replaceAll("{ks}", ks);
   results.push({ roll: r.total, text });
   if (r.total === 2 && depth < 3) {
@@ -534,7 +534,7 @@ export async function collectPower(actor) {
   const mw = 20 + collected * 10 - (concentration ? 5 : 0);
   const wk = actor.system.skillList.willenskraft;
   const res = await rollPool({
-    actor, label: game.i18n.localize("NR.Psi.Collect"), subtitle: `${actor.system.attr.wi.abbr} ${actor.system.attr.wi.total} + Willenskraft ${wk.value}`,
+    actor, label: game.i18n.localize("NR.Psi.Collect"), subtitle: `${actor.system.attr.wi.abbr} ${actor.system.attr.wi.total} + ${wk.label} ${wk.value}`,
     dice: wk.pool, malusDice: actor.getMalus({ psi: true }), mw, chat: false, leiden: actor.system.attr.wi.leiden
   });
   if (res.success) {

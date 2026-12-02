@@ -180,6 +180,7 @@
       "Destroyed": "Zone destroyed"
     },
     "Roll": {
+      "Hidden": "HIDDEN",
       "Roll": "Roll",
       "BonusDice": "Bonus dice",
       "MalusDice": "Penalty dice",
@@ -219,6 +220,14 @@
       "UseAdrenalin": "Adrenaline (+{n} dice, {left} left)"
     },
     "Combat": {
+      "HalfTop": "top",
+      "HalfBottom": "bottom",
+      "HalfLeft": "left",
+      "HalfRight": "right",
+      "BracedUnder": "Underbarrel grip (+1 RD)",
+      "BracedBipod": "Bipod (+2 RD)",
+      "BracedTripod": "Tripod (+3 RD)",
+      "TriggerFinger": "Trigger Finger (+2D, +2 recoil, +1 shot)",
       "Attack": "Attack",
       "Defend": "Defend",
       "Defense": "Defense",
@@ -324,6 +333,19 @@
       "SituationalDice": "+{n}d situational (trait)"
     },
     "Psi": {
+      "Fail": {
+        "2": "Echo: Roll {ks}× on this table; all results apply in order.",
+        "3": "Your own ass: The character becomes the target of the PSI app themselves (reroll on Overload).",
+        "4": "Way off: {ks} random other targets are affected at power level 1 (reroll on Overload).",
+        "5": "Strange world: Daydreaming for {ks2} combat rounds, incapacitated. The app has no effect.",
+        "6": "Paralyzing thoughts: Incapacitated for {ks} rounds but perceives everything. The app has no effect.",
+        "7": "BAM: Thrown {ks2} m, {ks5} damage to two random body zones. The app has no effect.",
+        "8": "Psionic paralysis: No PSI powers for {ks} rounds, held apps end. The app has no effect.",
+        "9": "Pain: {ks10} damage to the head. The app has no effect.",
+        "10": "Mental scar: Lose {ks} points of Psyche. The app has no effect.",
+        "11": "Lasting damage: Lose {ks} points of Organism. The app has no effect.",
+        "12": "White light: The character and everything within {ks2} m takes {ks30} damage to all body zones. The app has no effect."
+      },
       "Tier": "Tier {n}",
       "Cast": "Cast PSI app",
       "Collect": "Gather power",
@@ -856,6 +878,11 @@
       "NoSyncHint": "Excludes this item from the comparison (e.g. for house rules)."
     },
     "Gen": {
+      "ShopWaffen": "Weapons",
+      "ShopRuestungen": "Protective clothing",
+      "ShopAusruestung": "Gear",
+      "ShopMunition": "Ammunition",
+      "ShopAugmentierung": "Augmentation",
       "Edit": "Rebuild in character generator",
       "EditTitle": "Character Generator: rebuild {name}",
       "Apply": "Apply changes",

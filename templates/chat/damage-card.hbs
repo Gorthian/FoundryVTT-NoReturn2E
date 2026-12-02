@@ -3,7 +3,7 @@
     <h3>{{localize "NR.Combat.Damage"}}: {{weaponName}}</h3>
     <div class="nr-card-sub">{{label}} · {{describe}}</div>
   </header>
-  <div class="nr-dice-row nr-dice-toggle" data-tooltip="{{localize 'NR.Roll.DiceToggle'}}">
+  <div class="nr-dice-row nr-dice-toggle" data-hidden="{{localize 'NR.Roll.Hidden'}}" data-tooltip="{{localize 'NR.Roll.DiceToggle'}}">
     {{#each dice as |d|}}<span class="nr-die {{d.kind}} {{#if d.max}}max{{/if}}" {{#if d.chain}}data-tooltip="Hazard-Di: {{d.chain}}"{{/if}}>{{d.value}}</span>{{/each}}
   </div>
   <div class="nr-total">

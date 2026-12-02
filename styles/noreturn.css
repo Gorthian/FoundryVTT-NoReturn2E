@@ -536,7 +536,7 @@
 .nr-card .nr-card-pool { margin-top: 2px; margin-bottom: 2px; }
 .nr-card .nr-dice-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: var(--space-1); margin-bottom: var(--space-1); cursor: pointer; }
 .nr-hide-dice .nr-card:not(.nr-show-dice) .nr-dice-row .nr-die { display: none; }
-.nr-hide-dice .nr-card:not(.nr-show-dice) .nr-dice-row::after { content: "VERDECKT"; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--ink); padding: 0 6px; }
+.nr-hide-dice .nr-card:not(.nr-show-dice) .nr-dice-row::after { content: attr(data-hidden); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); border: 1px dashed var(--ink); padding: 0 6px; }
 .nr-card .nr-die { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 3px; border-radius: var(--radius-none); background: var(--surface); color: var(--ink); font-weight: 800; border: 2px solid var(--ink); }
 .nr-card .nr-die.hazard { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .nr-card .nr-die.hazard.max { outline: 2px solid var(--ink); outline-offset: 1px; }
