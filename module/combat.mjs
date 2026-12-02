@@ -300,14 +300,6 @@ export async function attackWithWeapon(actor, weapon) {
   };
 
   if (attackData.twoHits) styleNotes.push(game.i18n.localize("NR.Style.TwoHits"));
-  const extra = await renderTemplate("systems/noreturn/templates/chat/attack-extra.hbs", {
-    weapon, attackData, mode: mode?.label, aimLabel: NR.aiming[aim]?.label,
-    zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
-    halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
-    ammoLeft: sys.hasAmmo ? sys.ammo.value - shots : null, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
-    distance, targets: attackData.targets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
-  });
-
   const result = await rollPool({
     actor, label: `${game.i18n.localize("NR.Combat.Attack")}: ${weapon.name}`, subtitle,
     dice, bonusDice: bonus, malusDice: malus, points: opts.points, mw: attackData.rangeMw || null,
@@ -320,6 +312,15 @@ export async function attackWithWeapon(actor, weapon) {
   attackData.total = result.total;
   attackData.rangeFail = rangeFail && !explosiveNear;
   attackData.explosiveNear = explosiveNear;
+
+  // Erst jetzt rendern: Das Template braucht attackData.rangeFail
+  const extra = await renderTemplate("systems/noreturn/templates/chat/attack-extra.hbs", {
+    weapon, attackData, mode: mode?.label, aimLabel: NR.aiming[aim]?.label,
+    zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
+    halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
+    ammoLeft: sys.hasAmmo ? sys.ammo.value - shots : null, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
+    distance, targets: attackData.targets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
+  });
 
   result.options.extraHtml = extra + (rangeFail ? `<p class="nr-bad">${game.i18n.localize(explosiveNear ? "NR.Combat.ExplosiveNear" : "NR.Combat.RangeFail")}</p>` : "");
   result.options.flags = { noreturn: { attack: attackData } };

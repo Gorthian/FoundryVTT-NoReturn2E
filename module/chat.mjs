@@ -66,7 +66,7 @@ async function onAction(message, btn) {
       return rollDamage(f.defense);
     case "damageNoTarget":
       // Schaden ohne Ziel/Verteidigung (Objekte, vergessene Markierung, Flächenschaden): Treffer ohne Gute Treffer
-      if (!f.attack) return;
+      if (!f.attack || f.attack.rangeFail) return;
       return rollDamage({ attack: f.attack, defender: null, goodHits: 0, blocked: false, hit: true });
     case "coup":
       return applyCoupDeGrace(btn.dataset.tokenUuid);
