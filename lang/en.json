@@ -757,6 +757,14 @@
       "TimedDamage": "Damage over time in combat",
       "TimedDamageHint": "Effects with damage per combat round (e.g. Ignite, Boiling Point) deal it automatically at the start of every new round."
     },
+    "Migrate": {
+      "Title": "NoReturn 2E: Fix temperature/disease malus",
+      "Fixed": "{n} effects moved to the new malus field.",
+      "Prompt": "Temperature and disease effects used to be permanently baked into the “Temporary malus” field. These actors have a value entered: {list}. Reset the values to 0? (Effects keep working; values entered by hand on purpose are lost.)",
+      "Reset": "Reset to 0",
+      "Keep": "Keep",
+      "Done": "{n} actors reset."
+    },
     "Sync": {
       "Title": "Update from compendium",
       "TitleActor": "Update from compendium: {name}",

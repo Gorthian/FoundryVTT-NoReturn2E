@@ -6,9 +6,12 @@
 
 const ICON = "icons/svg/";
 
-/** Änderung „addiere n auf system.tempMalus“ (v13: mode, v14: type). */
+/**
+ * Änderung „addiere n auf system.timedMalus“ (v13: mode, v14: type). Bewusst nicht tempMalus: Das Bogenfeld
+ * system.tempMalus ist eine Eingabe; ein abgeleiteter Wert würde beim Speichern dauerhaft hineingeschrieben.
+ */
 export function addTempMalus(n) {
-  const base = { key: "system.tempMalus", value: String(n) };
+  const base = { key: "system.timedMalus", value: String(n) };
   return game.release?.generation >= 14 ? { ...base, type: "add" } : { ...base, mode: CONST.ACTIVE_EFFECT_MODES.ADD };
 }
 
