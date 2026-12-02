@@ -804,10 +804,10 @@ export async function manualDamageDialog(actor) {
     // Fahrzeuge haben keine Körperzonen: einmal direkt auf die Struktur
     if (actor.type === "vehicle") {
       await actor.applyDirectDamage(null, res.amount);
-      return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: actor.name, amount: res.amount, zones: actor.name })}</p></div>` });
+      return postDirectDamage(actor, res.amount, game.i18n.localize("NR.Chat.DirectDamageStructure"));
     }
     for (const z of zones) await actor.applyDirectDamage(z, res.amount);
-    return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: actor.name, amount: res.amount, zones: zones.map(z => NR.zones[z].label).join(", ") })}</p></div>` });
+    return postDirectDamage(actor, res.amount, zones.map(z => NR.zones[z].label).join(", "));
   }
   return actor.resistDamage({
     amount: res.amount, zones, resistMalus: res.resistMalus, skipDialog: false,
@@ -819,7 +819,17 @@ export async function manualDamageDialog(actor) {
 /*  Initiative & Rundenwechsel                   */
 /* -------------------------------------------- */
 
-export class NRCombatant extends Combatant {
+/** Chatkarte für direkten Schaden (Namen escaped, Sichtbarkeit nach Chat-Modus). */
+function postDirectDamage(actor, amount, zones) {
+  const msgData = {
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: esc(actor.name), amount, zones: esc(zones) })}</p></div>`
+  };
+  applyChatMode(msgData);
+  return ChatMessage.create(msgData);
+}
+
+export class NRCombatant extends foundry.documents.Combatant {
   /** @override – Mexican Standoff: Reaktion (S. 88). */
   getInitiativeRoll(formula) {
     const actor = this.actor;

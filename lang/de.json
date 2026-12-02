@@ -102,6 +102,11 @@
       "LethalZone": "Letale Körperzone zerstört – der Charakter ist in der Regel tot!"
     },
     "Sheet": {
+      "KomfortMove": "→ −{n}W Bewegung",
+      "ZoneLethal": "letal",
+      "ZoneHp": "TP",
+      "ZoneArmor": "Rüstung",
+      "ZoneCapacity": "Kapazität",
       "Character": "NoReturn Charakterbogen",
       "Vehicle": "NoReturn Fahrzeugbogen",
       "Item": "NoReturn Itembogen",
@@ -315,9 +320,11 @@
       "DegenerationTable": "Degeneration – Tabelle {table}",
       "LeidenMax": "Maximum erreicht – erneut würfeln (SL).",
       "DirectDamage": "{name} erleidet {amount} direkten Schaden an {zones}.",
+      "DirectDamageStructure": "Struktur",
       "SituationalDice": "+{n}W situativ (Eigenschaft)"
     },
     "Psi": {
+      "Tier": "Ebene {n}",
       "Cast": "PSI-App wirken",
       "Collect": "Kraft sammeln",
       "CollectHint": "Willenskraft gegen MW 20 (+10 je gesammelter KS)",
@@ -424,6 +431,7 @@
       "WeaponCount": "Anzahl Waffen",
       "WeaponCountHint": "0 = die App erzeugt keine Waffe. Die Waffen verschwinden, sobald die App nicht mehr gehalten wird.",
       "WeaponName": "Name der Waffe",
+      "FormulaHint": "Formel mit KS, z. B. KS*2 oder 30-KS.",
       "WeaponDice": "Bonuswürfel (Formel)",
       "WeaponAttackShort": "Angriff",
       "WeaponParryShort": "Parade",
@@ -472,6 +480,9 @@
       "Left": "übrig"
     },
     "Weapon": {
+      "ParryBonus": "Parade +{n}W",
+      "BlockBonus": "Blocken +{n}W",
+      "GearOption": "{name} (Parade +{p}W / Block +{b}W)",
       "Category": "Kategorie",
       "Skill": "Fertigkeit",
       "DamageType": "Schadensart",
@@ -702,6 +713,11 @@
       "FromLevel": "Gilt ab Stufe (nur Kampfkünste; 0 = immer)"
     },
     "Vehicle": {
+      "ManeuverSub": "Manöver {v}W",
+      "CatBoden": "Bodenfahrzeug",
+      "CatWasser": "Wasserfahrzeug",
+      "CatLuft": "Fluggerät",
+      "CatRaum": "Raumfahrzeug",
       "Category": "Art",
       "HP": "Trefferpunkte",
       "Profile": "Fahrzeugprofil",

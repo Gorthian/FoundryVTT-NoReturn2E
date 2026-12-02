@@ -419,7 +419,7 @@ NR.cloneFromCompendium = (doc, patch = null) => {
   const o = doc.toObject();
   delete o._id;
   if (patch) foundry.utils.mergeObject(o, patch);
-  if (doc.uuid) foundry.utils.setProperty(o, "_stats.compendiumSource", doc.uuid);
+  if (doc.pack && doc.uuid) foundry.utils.setProperty(o, "_stats.compendiumSource", doc.uuid);
   return o;
 };
 

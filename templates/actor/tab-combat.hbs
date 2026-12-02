@@ -55,7 +55,7 @@
         {{#if system.timedMalus}}<label>{{localize "NR.Timed.MalusActive"}}</label><span class="nr-derived nr-bad">−{{system.timedMalus}}W</span>{{/if}}
         <label>{{localize "NR.Combat.Defenses"}}</label><span><span class="nr-derived">{{system.combat.defenses}}</span> <a data-action="resetDefenses" data-tooltip="{{localize 'NR.Combat.ResetDefenses'}}"><i class="fa-solid fa-rotate-left"></i></a></span>
         <label>{{localize "NR.Status.Movement"}}</label><span class="nr-derived">{{system.movement}} m ({{localize "NR.Sheet.RunHint"}})</span>
-        <label>{{localize "NR.Sheet.Komfort"}}</label><span class="nr-derived {{#if komfortMalus}}nr-bad{{/if}}">{{komfort}}{{#if komfortMalus}} → −{{komfortMalus}}W Bewegung{{/if}}</span>
+        <label>{{localize "NR.Sheet.Komfort"}}</label><span class="nr-derived {{#if komfortMalus}}nr-bad{{/if}}">{{komfort}}{{#if komfortMalus}} {{localize "NR.Sheet.KomfortMove" n=komfortMalus}}{{/if}}</span>
         {{#if system.hasRegeneration}}
         <label>{{localize "NR.Sheet.Regeneration"}}</label>{{> "systems/noreturn/templates/actor/parts/regeneration.hbs"}}
         {{/if}}
@@ -93,8 +93,8 @@
           <div class="nr-item-details">
             <span>{{w.category}}</span> · <span>{{w.skill.label}}</span>
             {{#if w.modes}} · <span>{{localize "NR.Weapon.Modes"}}: {{w.modes}}</span> · <span>RD {{w.item.system.rd}}</span>{{/if}}
-            {{#if w.item.system.parryDice}} · <span>Parade +{{w.item.system.parryDice}}W</span>{{/if}}
-            {{#if w.item.system.blockDice}} · <span>Blocken +{{w.item.system.blockDice}}W</span>{{/if}}
+            {{#if w.item.system.parryDice}} · <span>{{localize "NR.Weapon.ParryBonus" n=w.item.system.parryDice}}</span>{{/if}}
+            {{#if w.item.system.blockDice}} · <span>{{localize "NR.Weapon.BlockBonus" n=w.item.system.blockDice}}</span>{{/if}}
             {{#if w.item.system.features}}<div>{{w.item.system.features}}</div>{{/if}}
           </div>
         </li>

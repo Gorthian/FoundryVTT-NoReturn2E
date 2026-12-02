@@ -67,6 +67,7 @@ async function onAction(message, btn) {
     case "noDefense":
       return defendAgainst(message, btn.dataset.tokenUuid, true, Number(btn.dataset.index) || 1);
     case "damage":
+      if (!f.defense) return;
       return rollDamage(f.defense);
     case "damageNoTarget":
       // Schaden ohne Ziel/Verteidigung (Objekte, vergessene Markierung, Flächenschaden): Treffer ohne Gute Treffer
@@ -75,6 +76,7 @@ async function onAction(message, btn) {
     case "coup":
       return applyCoupDeGrace(btn.dataset.tokenUuid);
     case "clinch":
+      if (!f.defense) return;
       return startClinch(f.defense);
     case "resist":
       return resistFromMessage(message);

@@ -4,7 +4,7 @@
  * Zeiträume des Regelwerks (alle 10 min, je Stunde, je Tag) werden nur als Hinweis ausgegeben.
  */
 
-import { addChange, controlledActors } from "./util.mjs";
+import { addChange, controlledActors, esc } from "./util.mjs";
 
 const ICON = "icons/svg/";
 
@@ -185,7 +185,7 @@ export async function hazardDialog() {
   const lines = [];
   for (const actor of actors) {
     const notes = await applyHazard(actor, result.hazard, cat, { protectedGear: !!result.protected });
-    lines.push(notes.length ? `${actor.name} (${notes.join("; ")})` : actor.name);
+    lines.push(notes.length ? `${esc(actor.name)} (${notes.join("; ")})` : esc(actor.name));
   }
 
   const name = game.i18n.localize(`NR.Hazard.${result.hazard}.name`) + (h.cat ? ` (${game.i18n.localize("NR.Hazard.CategoryShort")} ${cat})` : "");

@@ -35,7 +35,7 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     Object.assign(context, {
       actor: this.actor, system: this.actor.system,
       fields: this.actor.system.schema.fields,
-      categories: { boden: "Bodenfahrzeug", wasser: "Wasserfahrzeug", luft: "Fluggerät", raum: "Raumfahrzeug" },
+      categories: { boden: "NR.Vehicle.CatBoden", wasser: "NR.Vehicle.CatWasser", luft: "NR.Vehicle.CatLuft", raum: "NR.Vehicle.CatRaum" },
       mkOptions: NR.materialCategories, tsOptions: NR.techLevels,
       weapons: this.actor.items.filter(i => i.type === "weapon"),
       otherItems: this.actor.items.filter(i => i.type !== "weapon"),
@@ -65,8 +65,8 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const sk = driver.system.skillList[key];
     return driver.rollCheck({
       label: `${game.i18n.localize("NR.Vehicle.Drive")}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
-      subtitle: `${sk.label} ${sk.value} · Manöver ${s.effManeuver >= 0 ? "+" : ""}${s.effManeuver}W`,
-      mw: s.effHandling, extraBonus: s.effManeuver, skillValue: sk.value, untrained: !sk.trained
+      subtitle: `${sk.label} ${sk.value} · ${game.i18n.format("NR.Vehicle.ManeuverSub", { v: `${s.effManeuver >= 0 ? "+" : ""}${s.effManeuver}` })}`,
+      mw: s.effHandling, extraBonus: s.effManeuver, skillValue: sk.value, untrained: !sk.trained, skillKey: key
     });
   }
 
@@ -77,10 +77,11 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const r1 = await driver.rollSkill("reaktion");
     if (!r1 || !r1.success) return;
     const s = this.actor.system;
-    const sk = driver.system.skillList[this._skillKey()];
+    const key = this._skillKey();
+    const sk = driver.system.skillList[key];
     return driver.rollCheck({
       label: `${game.i18n.localize("NR.Vehicle.Crash")}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
-      mw: s.effHandling, extraBonus: s.effManeuver, skillValue: sk.value, untrained: !sk.trained
+      mw: s.effHandling, extraBonus: s.effManeuver, skillValue: sk.value, untrained: !sk.trained, skillKey: key
     });
   }
 
@@ -89,11 +90,12 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const driver = this._driver();
     if (!driver) return;
     const s = this.actor.system;
-    const sk = driver.system.skillList[this._skillKey()];
+    const key = this._skillKey();
+    const sk = driver.system.skillList[key];
     const drift = driver.styleLevel("driftKing") > 0;
     return driver.rollCheck({
       label: `${game.i18n.localize("NR.Vehicle.Stunt")}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
-      mw: 20, extraBonus: s.effManeuver, extraPoints: drift ? 10 : 0, skillValue: sk.value, untrained: !sk.trained
+      mw: 20, extraBonus: s.effManeuver, extraPoints: drift ? 10 : 0, skillValue: sk.value, untrained: !sk.trained, skillKey: key
     });
   }
 

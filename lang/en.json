@@ -102,6 +102,11 @@
       "LethalZone": "Lethal body zone destroyed – the character is usually dead!"
     },
     "Sheet": {
+      "KomfortMove": "→ −{n}D movement",
+      "ZoneLethal": "lethal",
+      "ZoneHp": "HP",
+      "ZoneArmor": "Armor",
+      "ZoneCapacity": "Capacity",
       "Character": "NoReturn Character Sheet",
       "Vehicle": "NoReturn Vehicle Sheet",
       "Item": "NoReturn Item Sheet",
@@ -315,9 +320,11 @@
       "DegenerationTable": "Degeneration – table {table}",
       "LeidenMax": "Maximum reached – reroll (GM).",
       "DirectDamage": "{name} takes {amount} direct damage to {zones}.",
+      "DirectDamageStructure": "structure",
       "SituationalDice": "+{n}d situational (trait)"
     },
     "Psi": {
+      "Tier": "Tier {n}",
       "Cast": "Cast PSI app",
       "Collect": "Gather power",
       "CollectHint": "Willpower vs TN 20 (+10 per gathered PL)",
@@ -424,6 +431,7 @@
       "WeaponCount": "Number of weapons",
       "WeaponCountHint": "0 = the app creates no weapon. The weapons disappear as soon as the app is no longer held.",
       "WeaponName": "Weapon name",
+      "FormulaHint": "Formula using KS, e.g. KS*2 or 30-KS.",
       "WeaponDice": "Bonus dice (formula)",
       "WeaponAttackShort": "Attack",
       "WeaponParryShort": "Parry",
@@ -472,6 +480,9 @@
       "Left": "left"
     },
     "Weapon": {
+      "ParryBonus": "Parry +{n}D",
+      "BlockBonus": "Block +{n}D",
+      "GearOption": "{name} (Parry +{p}D / Block +{b}D)",
       "Category": "Category",
       "Skill": "Skill",
       "DamageType": "Damage type",
@@ -702,6 +713,11 @@
       "FromLevel": "Applies from level (martial arts only; 0 = always)"
     },
     "Vehicle": {
+      "ManeuverSub": "Maneuver {v}D",
+      "CatBoden": "Ground vehicle",
+      "CatWasser": "Watercraft",
+      "CatLuft": "Aircraft",
+      "CatRaum": "Spacecraft",
       "Category": "Type",
       "HP": "Hit points",
       "Profile": "Vehicle profile",

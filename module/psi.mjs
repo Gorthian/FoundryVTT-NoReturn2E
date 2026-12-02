@@ -388,7 +388,9 @@ export async function rollPsiFail(ks, { post = true, actor = null, depth = 0, ov
   const out = { results, rolls, ks };
   if (post) {
     const content = await renderTemplate("systems/noreturn/templates/chat/psi-fail.hbs", out);
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content, rolls });
+    const msgData = { speaker: ChatMessage.getSpeaker({ actor }), content, rolls };
+    applyChatMode(msgData);
+    await ChatMessage.create(msgData);
   }
   return out;
 }
@@ -545,6 +547,7 @@ export async function collectPower(actor) {
     res.options.extraHtml = `<p class="nr-bad">${game.i18n.localize("NR.Psi.Overload")}</p>` +
       (fail ? await renderTemplate("systems/noreturn/templates/chat/psi-fail.hbs", fail) : "");
   }
+  res.extraRolls = fail?.rolls ?? [];
   return postPoolMessage(res);
 }
 

@@ -28,9 +28,7 @@ export class NRActor extends foundry.documents.Actor {
       const entry = index.find(w => w.name === n);
       const doc = entry ? await pack.getDocument(entry._id) : null;
       if (doc) {
-        const o = doc.toObject();
-        delete o._id;
-        toCreate.push(o);
+        toCreate.push(NR.cloneFromCompendium(doc));
       }
     }
     if (toCreate.length) await this.createEmbeddedDocuments("Item", toCreate, { nrSkipGrants: true });
@@ -361,7 +359,7 @@ export class NRActor extends foundry.documents.Actor {
     const a = s.attribute ? this.system.attr[s.attribute] : null;
     const dice = a ? (s.value > 0 ? a.total + s.value : Math.max(1, a.total - 2)) : s.value;
     const subtitle = a ? `${a.abbr} ${a.total} + ${item.name} ${s.value}` : `${item.name} ${s.value}`;
-    return this.rollCheck({ label: item.name, dice, attrKey: s.attribute || null, subtitle, skillValue: s.value, ...options });
+    return this.rollCheck({ label: item.name, dice, attrKey: s.attribute || null, subtitle, skillValue: s.value, untrained: !!a && s.value === 0, ...options });
   }
 
   /** Infektionsresistenz gegen Intensität (ohne Hazard-Di). */
@@ -581,7 +579,7 @@ export class NRActor extends foundry.documents.Actor {
       if (budget <= 0) break;
       const h = Math.min(budget, z.damage);
       updates[`system.zones.${z.key}.damage`] = z.damage - h;
-      if (z.damage - h < z.max) updates[`system.zones.${z.key}.destroyed`] = false;
+      if (z.damage - h + z.chronic < z.max) updates[`system.zones.${z.key}.destroyed`] = false;
       budget -= h;
       used += h;
     }
@@ -641,6 +639,7 @@ export class NRActor extends foundry.documents.Actor {
 
   /** Würfle auf Degenerationstabelle A oder B (S. 115) und wende das Ergebnis an. */
   async rollDegeneration(table = "A") {
+    if (this.system.awakened) return ui.notifications.info(game.i18n.localize("NR.Awakened.NoOrganism"));
     const cfg = table === "A" ? NR.degenerationA : NR.degenerationB;
     const roll = await new Roll("1d6").evaluate();
     let entry = cfg[roll.total];

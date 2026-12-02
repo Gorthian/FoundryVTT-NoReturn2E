@@ -3,8 +3,9 @@
  * Aktive Krankheiten liegen als Item (`disease`, system.active) am Actor; zusätzlich trägt der Actor einen
  * Zustand „Erkrankt“ (ActiveEffect) je Krankheit, der Maluswürfel als temporären Malus liefert.
  */
+import { NR } from "./config.mjs";
 import { rollPool, rollHitZone } from "./dice/pool.mjs";
-import { addChange, controlledActors } from "./util.mjs";
+import { addChange, controlledActors, esc } from "./util.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -49,8 +50,7 @@ export function registerDiseaseHooks() {
 export async function contract(actor, source) {
   let item = source.parent === actor ? source : actor.items.find(i => i.type === "disease" && i.name === source.name);
   if (!item) {
-    const data = source.toObject();
-    delete data._id;
+    const data = NR.cloneFromCompendium(source);
     try {
       [item] = await actor.createEmbeddedDocuments("Item", [data]);
     } catch (err) {
@@ -81,7 +81,7 @@ export async function infect(actor, source, { skipRoll = false, useAlt = false }
   if (!item) return { infected: false, failed: true };
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="nr-card"><h3>${source.name}</h3><p class="nr-bad">${game.i18n.format("NR.Disease.Infected", { name: actor.name })}</p><p>${L("NR.Disease.Incubation")}: ${item.system.incubation || "–"}</p></div>`
+    content: `<div class="nr-card"><h3>${esc(source.name)}</h3><p class="nr-bad">${game.i18n.format("NR.Disease.Infected", { name: esc(actor.name) })}</p><p>${L("NR.Disease.Incubation")}: ${esc(item.system.incubation || "–")}</p></div>`
   });
   return { infected: true, item };
 }
@@ -120,7 +120,7 @@ export async function advanceDisease(actor, item, days = 1) {
   if (lines.length) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="nr-card"><h3>${item.name}</h3><p>${L("NR.Disease.Progress")}</p><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul></div>`
+      content: `<div class="nr-card"><h3>${esc(item.name)}</h3><p>${L("NR.Disease.Progress")}</p><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul></div>`
     });
   }
   return { steps, lines };
