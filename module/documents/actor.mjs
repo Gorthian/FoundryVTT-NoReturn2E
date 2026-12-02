@@ -679,7 +679,7 @@ export class NRActor extends foundry.documents.Actor {
     if (type === "custom" && item) factor = item.system.category === "sprache" || item.system.category === "elite" ? 4 : 2;
     if (type === "attribute" && skillKey) {
       // Nachteil „Schwaches Attribut“ verdoppelt, X-trem Gen macht Stärke zur Elite-Fertigkeit
-      const weak = this.items.some(i => i.type === "advantage" && i.system.kind === "nachteil" && i.name.toLowerCase().includes("schwaches attribut") && i.name.toLowerCase().includes(NR.attributes[skillKey].label.toLowerCase()));
+      const weak = this.items.some(i => i.type === "advantage" && i.system.kind === "nachteil" && i.name.toLowerCase().includes("schwaches attribut") && i.name.toLowerCase().includes(String(NR.attributes[skillKey].labelDe ?? NR.attributes[skillKey].label).toLowerCase()));
       if (skillKey === "st" && this.items.some(i => i.type === "abnormality" && i.name.toLowerCase().includes("x-trem"))) factor = 4;
       if (weak) factor *= 2;
     }
@@ -700,7 +700,9 @@ export class NRActor extends foundry.documents.Actor {
     if (type === "attribute") { path = `system.attributes.${key}.value`; current = this.system.attributes[key].value; label = NR.attributes[key].label; }
     else if (type === "skill") { path = `system.skills.${key}.value`; current = this.system.skills[key].value; label = NR.skills[key].label; }
     else if (type === "special") { path = `system.special.${key}.value`; current = this.system.special[key].value; label = key === "schmerztoleranz" ? "Schmerztoleranz" : key === "adrenalin" ? "Adrenalin" : "Meditation"; }
-    else if (type === "custom" || type === "psi") { item = this.items.get(key); path = "system.value"; current = item.system.value; label = item.name; }
+    else if (type === "custom" || type === "psi") { item = this.items.get(key); if (!item) return; path = "system.value"; current = item.system.value; label = item.name; }
+    else return;
+    if (type === "special" && key === "schmerztoleranz" && current >= 10) return ui.notifications.warn(game.i18n.localize("NR.Advance.Max"));
     if (type === "attribute" && this.system.awakened && (key in NR.awakened.physical || key === "wa")) {
       return ui.notifications.warn(game.i18n.localize("NR.Awakened.UpgradeOnly"));
     }

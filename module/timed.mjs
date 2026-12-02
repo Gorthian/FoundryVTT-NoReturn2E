@@ -397,7 +397,7 @@ export function appTiming(app, ks) {
   // Keine (gültige) Dauer und kein Schaden: sonst entstünde ein unbegrenzter bzw. sofort ablaufender Effekt
   if ((value == null || value <= 0) && !amount) return null;
   return {
-    value, unit: d.unit, target: d.target,
+    value: value > 0 ? value : null, unit: d.unit, target: d.target,
     tick: amount ? { amount, cumulative: d.tick.cumulative, damageType: d.tick.damageType, zones: d.tick.zones, pierce: d.tick.pierce } : null
   };
 }

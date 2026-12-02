@@ -80,7 +80,7 @@
           <div class="nr-item-main">
             <img src="{{w.item.img}}" alt="">
             <a class="nr-item-name" data-action="toggleDescription">{{w.item.name}}</a>
-            <a class="nr-btn tiny attack" data-action="useItem" data-tooltip="{{localize 'NR.Combat.Attack'}}"><i class="fa-solid fa-crosshairs"></i> {{w.skill.pool}}W{{#if w.item.system.attackDice}}+{{w.item.system.attackDice}}{{/if}}</a>
+            <a class="nr-btn tiny attack" data-action="useItem" data-tooltip="{{localize 'NR.Combat.Attack'}}"><i class="fa-solid fa-crosshairs"></i> {{w.skill.pool}}W{{#if w.item.system.attackDice}}{{nrSigned w.item.system.attackDice}}{{/if}}</a>
             <span class="nr-item-stat">{{w.damage}}</span>
             {{#if w.item.system.ammo.max}}
             <span class="nr-item-stat ammo"><input type="number" data-item-field="system.ammo.value" value="{{w.item.system.ammo.value}}" min="0">/{{w.item.system.ammo.max}}

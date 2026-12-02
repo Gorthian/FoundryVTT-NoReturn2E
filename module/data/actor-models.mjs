@@ -258,7 +258,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
         if (a.system.zones.includes(Number(z))) layers.push({ rw: a.system.rw, mk: a.system.mk, name: a.name });
       }
       const up = (robo || awakened) ? zoneUpgrades[z] : null;
-      if (robo && (robo.system.armor > 0 || robo.system.mk)) layers.push({ rw: robo.system.armor + (up?.armor ?? 0), mk: robo.system.mk || "B", name: robo.name, natural: true });
+      if (robo && (robo.system.armor > 0 || robo.system.mk || (up?.armor ?? 0) > 0)) layers.push({ rw: robo.system.armor + (up?.armor ?? 0), mk: robo.system.mk || "B", name: robo.name, natural: true });
       if (armorAll) layers.push({ rw: armorAll, mk: "A", name: "Bonus", natural: true });
       if (awakened && !robo) layers.push({ rw: NR.awakened.chassisArmor + (mods.chassisArmor ?? 0) + (up?.armor ?? 0), mk: (mods.chassisMk ?? 0) > 0 ? "B" : "A", name: "Chassis", natural: true });
       // Körpereigene Panzerung aus biologischen Eigenschaften mit Zonenangabe (modifier target "armor.<zone>")
@@ -321,7 +321,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const psyValue = Math.min(100, sys.psyche.base + (mods.psyche ?? 0) - psyLoss - sys.psyche.loss);
     const orgBand = awakened ? { label: "entfällt (Erwachter)", a: 0, b: 0 } : (NR.organismThresholds.find(t => orgValue >= t.min && orgValue <= t.max) ?? NR.organismThresholds.at(-1));
     const psyBand = NR.psycheRanges.find(t => psyValue >= t.min && psyValue <= t.max) ?? NR.psycheRanges.at(-1);
-    sys.org = { value: awakened ? 100 : orgValue, implantLoss: orgLoss, band: orgBand, pct: Math.max(0, orgValue) };
+    sys.org = { value: awakened ? 100 : orgValue, implantLoss: orgLoss, band: orgBand, pct: awakened ? 100 : Math.max(0, orgValue) };
     sys.psy = { value: psyValue, implantLoss: psyLoss, band: psyBand, pct: Math.max(0, psyValue) };
 
     // Infektionsresistenz (S. 103)

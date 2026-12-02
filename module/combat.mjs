@@ -180,12 +180,13 @@ export async function attackWithWeapon(actor, weapon) {
   // Munition prüfen
   let shots = mode?.ammo ?? 1;
   if (opts.triggerFinger && opts.mode === "HM") shots += 1;
+  const ammoNext = sys.hasAmmo ? sys.ammo.value - shots : null; // vor dem Update berechnen (sys ist live)
   if (sys.hasAmmo) {
     if (sys.ammo.value < shots) {
       ui.notifications.warn(game.i18n.format("NR.Combat.NoAmmo", { name: weapon.name }));
       return null;
     }
-    await weapon.update({ "system.ammo.value": sys.ammo.value - shots });
+    await weapon.update({ "system.ammo.value": ammoNext });
   }
   if (ammoItem && (heavy || !sys.hasAmmo)) await ammoItem.update({ "system.quantity": Math.max(0, ammoItem.system.quantity - 1) });
 
@@ -318,7 +319,7 @@ export async function attackWithWeapon(actor, weapon) {
     weapon, attackData, mode: mode?.label, aimLabel: NR.aiming[aim]?.label,
     zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
     halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
-    ammoLeft: sys.hasAmmo ? sys.ammo.value - shots : null, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
+    ammoLeft: ammoNext, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
     distance, targets: attackData.targets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
   });
 
