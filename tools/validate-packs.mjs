@@ -29,14 +29,14 @@ const itemModels = {
 const actorModels = { character: CharacterData, npc: NpcData, vehicle: VehicleData };
 const sublevels = { Item: "items", Actor: "actors", JournalEntry: "journal", RollTable: "tables", Macro: "macros" };
 
+const errors = [];
+function fail(msg) { errors.push(msg); }
+
 // Typen aus noreturn.mjs gegenprüfen, damit die Tabelle oben nicht veraltet
 const main = fs.readFileSync(path.join(root, "noreturn.mjs"), "utf8");
 for (const type of [...main.matchAll(/^\s+(\w+): ItemModels\.\w+/gm)].map(m => m[1])) {
   if (!itemModels[type]) fail(`Item-Typ "${type}" ist in noreturn.mjs registriert, fehlt aber in tools/validate-packs.mjs`);
 }
-
-const errors = [];
-function fail(msg) { errors.push(msg); }
 
 const system = JSON.parse(fs.readFileSync(path.join(root, "system.json"), "utf8"));
 for (const type of Object.keys(itemModels)) {

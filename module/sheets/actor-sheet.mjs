@@ -201,7 +201,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       { icon: "fa-solid fa-user-pen", label: "NR.Gen.Edit", action: "openGenerator", visible: () => this.document.isOwner },
       { icon: "fa-solid fa-arrows-rotate", label: "NR.Sync.Open", action: "syncCompendium", visible: () => this.document.isOwner },
       { icon: "fa-solid fa-file-export", label: "NR.Mannifest.Export", action: "mannifestExport" },
-      { icon: "fa-solid fa-file-import", label: "NR.Mannifest.Import", action: "mannifestImport", visible: () => this.document.isOwner }
+      { icon: "fa-solid fa-file-import", label: "NR.Mannifest.Import", action: "mannifestImport", visible: () => this.document.isOwner && game.user.can("ACTOR_CREATE") }
     );
     return controls;
   }
@@ -238,11 +238,13 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onBreakClinch() {
+    if (!this.isEditable) return;
     const { breakClinch } = await import("../style-actions.mjs");
     return breakClinch(this.actor);
   }
 
   static async #onSwitchPersonality() {
+    if (!this.isEditable) return;
     const { useSplit } = await import("../style-actions.mjs");
     return useSplit(this.actor);
   }
@@ -252,11 +254,13 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onDiseaseAdvance(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (item) return game.noreturn.advanceDisease(this.actor, item, Number(target.dataset.days) || 1);
   }
 
   static async #onDiseaseCure(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (item) return game.noreturn.cure(this.actor, item);
   }
@@ -266,6 +270,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onDeleteItem(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (!item) return;
     const ok = await foundry.applications.api.DialogV2.confirm({
@@ -276,6 +281,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onCreateItem(event, target) {
+    if (!this.isEditable) return;
     const type = target.dataset.type;
     const data = { name: game.i18n.format("NR.Sheet.NewItem", { type: game.i18n.localize(`TYPES.Item.${type}`) }), type, system: {} };
     if (target.dataset.kind) data.system.kind = target.dataset.kind;
@@ -286,6 +292,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onToggleEquip(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (!item) return;
     const path = item.type === "augment" ? "system.installed" : "system.equipped";
@@ -293,16 +300,19 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onTogglePsiActive(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     return item ? togglePsiActive(this.actor, item) : null;
   }
 
   static async #onBloodPower(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     return item ? useBloodPower(this.actor, item) : null;
   }
 
   static async #onToggleHeld(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     return item?.update({ "system.held": !item.system.held });
   }
@@ -312,6 +322,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onAdrenalin(event, target) {
+    if (!this.isEditable) return;
     const kind = target.dataset.kind ?? "adrenalin";
     const delta = Number(target.dataset.delta) || 0;
     const path = `system.special.${kind}.used`;
@@ -321,10 +332,12 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onRest() {
+    if (!this.isEditable) return;
     return this.actor.rest();
   }
 
   static async #onCollectPower() {
+    if (!this.isEditable) return;
     return collectPower(this.actor);
   }
 
@@ -334,10 +347,12 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onManualDamage() {
+    if (!this.isEditable) return;
     return manualDamageDialog(this.actor);
   }
 
   static async #onHeal() {
+    if (!this.isEditable) return;
     const res = await foundry.applications.api.DialogV2.wait({
       window: { title: game.i18n.localize("NR.Heal.Title"), icon: "fa-solid fa-kit-medical" },
       content: `<div class="form-group"><label>${game.i18n.localize("NR.Heal.Days")}</label><input type="number" name="days" value="1" min="1"></div>
@@ -351,32 +366,39 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onEndTimed(event, target) {
+    if (!this.isEditable) return;
     return endTimedEffect(this.actor, target.dataset.effectId);
   }
 
   static async #onRegenerate() {
+    if (!this.isEditable) return;
     return this.actor.regenerate();
   }
 
   static async #onRollInfection() {
+    if (!this.isEditable) return;
     return this.actor.rollInfection();
   }
 
   static async #onDegeneration(event, target) {
+    if (!this.isEditable) return;
     return this.actor.rollDegeneration(target.dataset.table);
   }
 
   static async #onAdvance(event, target) {
+    if (!this.isEditable) return;
     return this.actor.advance(target.dataset.type, target.dataset.key ?? this._getItem(target)?.id);
   }
 
   static async #onReload(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (!item) return;
     return item.update({ "system.ammo.value": item.system.ammo.max });
   }
 
   static async #onResetDefenses() {
+    if (!this.isEditable) return;
     return this.actor.update({ "system.combat.defenses": 0, "system.combat.psiCollected": 0 });
   }
 
@@ -389,6 +411,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onItemQuantity(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (!item) return;
     const delta = Number(target.dataset.delta) || 0;
@@ -396,14 +419,17 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onOverdrive() {
+    if (!this.isEditable) return;
     return this.actor.overdrive();
   }
 
   static async #onEmpHit() {
+    if (!this.isEditable) return;
     return this.actor.empHit();
   }
 
   static async #onItemValue(event, target) {
+    if (!this.isEditable) return;
     const item = this._getItem(target);
     if (!item) return;
     const delta = Number(target.dataset.delta) || 0;
@@ -420,6 +446,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const input = event.target;
     if (input?.dataset?.itemField) {
       event.stopPropagation();
+      if (!this.isEditable) return;
       const item = this._getItem(input);
       if (!item) return;
       let value = input.type === "checkbox" ? input.checked : input.value;

@@ -8,8 +8,16 @@ FOUNDRY_ICONS = os.environ.get("FOUNDRY_ICONS", r"C:\Program Files\Foundry Virtu
 _cache = {}
 
 
+def _check_icons():
+    """Ohne Foundry-Icon-Ordner würden still alle Icons durch das Fallback ersetzt – lieber abbrechen."""
+    if os.path.isdir(FOUNDRY_ICONS):
+        return
+    raise SystemExit(f"FOUNDRY_ICONS existiert nicht: {FOUNDRY_ICONS}\nSetze die Umgebungsvariable FOUNDRY_ICONS auf den Ordner resources/app/public/icons der Foundry-Installation.")
+
+
 def icon(folder, keyword="", fallback="icons/svg/item-bag.svg"):
     """Wähle ein vorhandenes Foundry-Kern-Icon aus einem Ordner, dessen Name das Stichwort enthält."""
+    _check_icons()
     if folder == "svg":
         name = f"{keyword}.svg"
         path = os.path.join(FOUNDRY_ICONS, "svg", name)

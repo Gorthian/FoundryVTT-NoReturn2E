@@ -128,22 +128,26 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   static async #onAddModifier() {
+    if (!this.isEditable) return;
     const mods = [...(this.item.system.modifiers ?? []), { target: "", value: 1 }];
     return this.item.update({ "system.modifiers": mods });
   }
 
   static async #onRemoveModifier(event, target) {
+    if (!this.isEditable) return;
     const idx = Number(target.dataset.index);
     const mods = this.item.system.modifiers.filter((m, i) => i !== idx);
     return this.item.update({ "system.modifiers": mods });
   }
 
   static async #onAddLevel() {
+    if (!this.isEditable) return;
     const levels = [...(this.item.system.levels ?? []), { prerequisites: "", effect: "" }];
     return this.item.update({ "system.levels": levels });
   }
 
   static async #onRemoveLevel(event, target) {
+    if (!this.isEditable) return;
     const idx = Number(target.dataset.index);
     return this.item.update({ "system.levels": this.item.system.levels.filter((m, i) => i !== idx) });
   }

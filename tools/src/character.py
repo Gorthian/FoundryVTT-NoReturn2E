@@ -114,10 +114,13 @@ def abnormalities():
 def bio_traits():
     B = []
 
-    def bt(name, kind, gp, desc, page, mods=None, per=False, maxl=1, consp="", charges=0, covers=0, grants=None):
-        return {"name": name, "type": "bioTrait", "img": icon("svg", "pawprint" if kind != "auffaelligkeit" else "eye"),
+    def bt(name, kind, gp, desc, page, mods=None, per=False, maxl=1, consp="", charges=0, covers=0, grants=None, recharge=None):
+        e = {"name": name, "type": "bioTrait", "img": icon("svg", "pawprint" if kind != "auffaelligkeit" else "eye"),
                 "system": {"kind": kind, "gp": gp, "level": 1, "maxLevel": maxl, "perLevel": per, "covers": covers, "conspicuity": consp,
                            "charges": {"value": charges, "max": charges}, "modifiers": mods or [], "grants": grants or [], "description": p(desc, page)}}
+        if recharge:
+            e["system"]["recharge"] = {"hours": recharge}
+        return e
 
     vis = "sichtbar"
     B.append(bt("Amphibie", vis, 5, "Kiemen – atmet unter Wasser.", 162, consp="Offensichtliche Kiemen"))
@@ -146,7 +149,8 @@ def bio_traits():
     B.append(bt("Elektroschock", hid, 20, "Einmal je KR ohne Aktion per Berührung: Hitzeschaden = besondere Fertigkeit „Elektroschock (Schaden)“ (Start 2). 20 Ladungen (+5 je 5 GP). Nicht mit Super Charge.", 165, charges=20))
     B.append(bt("Erschütterungssinn", hid, 10, "Ortet alles mit Bodenkontakt in Wahrnehmung × 2 m; Heimlichkeit dagegen halbiert, optische Tarnung wirkungslos.", 166))
     B.append(bt("Farbliche & Struktur-Tarnung", hid, 20, "Stufe 1: +20 Heimlichkeit (optisch), −2 je verdeckte Zone. Stufe 2: +40, −4 je Zone.", 166, per=True, maxl=2))
-    B.append(bt("Geräusch-Mimikry", hid, 15, "+2W auf Einschüchtern, Inspirieren, Schauspiel (für sich oder andere).", 166))
+    B.append(bt("Geräusch-Mimikry", hid, 15, "+2W auf Einschüchtern, Inspirieren, Schauspiel (für sich oder andere).", 166,
+                [mod("dice.einschuechtern", 2), mod("dice.inspirieren", 2), mod("dice.schauspiel", 2)]))
     B.append(bt("Gesteigerte Fertigkeit", hid, 5, "Je Stufe +2 auf Heimlichkeit, Klettern, Rennen, Schwimmen, Springen oder Stemmen (Modifikator anpassen).", 166, per=True, maxl=5))
     B.append(bt("Giftdrüsen (narkotisch)", hid, 20, "Kontakt: −3W auf alle Attribute für 20 KR (Giftresistenz je Stufe −1W); KO ≤ 0 → bewusstlos.", 166))
     B.append(bt("Giftdrüsen (toxisch)", hid, 15, "Kontakt: 3 KR je 6 Schaden am Herzen oder Kopf ohne Widerstand (Giftresistenz −2 je Stufe).", 167))
@@ -156,7 +160,7 @@ def bio_traits():
     B.append(bt("Regeneration", hid, 30, "Regenerationsgeschwindigkeit 10, Pool 100.", 167, [mod("regSpeed", 10), mod("regPool", 100)]))
     B.append(bt("Roar", hid, 10, "+5W auf Einschüchtern, wenn mit Stärke statt Charisma gewürfelt wird (automatisch bei Attributwahl ST).", 167, [mod("dice.einschuechtern.st", 5)]))
     B.append(bt("Roh und Blutig", hid, 5, "Verdaut rohe Nahrung; +1 auf Infektionsresistenz.", 167, [mod("irPoints", 1)]))
-    B.append(bt("Odemwaffe", hid, 20, "Feuer- oder Säurestoß SP 6/6 alle 6 h; Fertigkeit „Odemwaffe“ (GE) 1; Schaden = doppelter Stärkewurf, andauernd 1W6 KR. +5 GP je Ladung (max. 5).", 167, charges=1))
+    B.append(bt("Odemwaffe", hid, 20, "Feuer- oder Säurestoß SP 6/6 alle 6 h; Fertigkeit „Odemwaffe“ (GE) 1; Schaden = doppelter Stärkewurf, andauernd 1W6 KR. +5 GP je Ladung (max. 5).", 167, charges=1, recharge=6))
     B.append(bt("Schmerzresistenz", hid, 15, "Je Stufe Schmerztoleranz +2. Max. 2.", 168, [mod("schmerztoleranz", 2)], per=True, maxl=2))
     B.append(bt("Sechster Sinn", hid, 20, "Darf immer eine Defensivaktion durchführen, auch gegen nicht wahrnehmbare Angriffe.", 168))
     B.append(bt("Spinnenseide", hid, 20, "Netz oder Seil bis 30 m. Fertigkeiten „Spinnenseide (Werfen)“ (GE) und „(Stabilität)“ (ST) je 1. 20 Ladungen.", 168, charges=20))
