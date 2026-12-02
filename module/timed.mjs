@@ -217,7 +217,7 @@ async function onCombatRound(combat, delta) {
     seen.add(actor.uuid); // mehrere Combatants desselben Actors ticken nur einmal
     for (const effect of [...actor.effects]) {
       const t = effect.getFlag(SYSTEM_ID, "timed");
-      if (!t) continue;
+      if (!t || effect.disabled) continue;
       if (damage && t.tick) await applyTick(actor, effect);
       if (!auto && t.rounds != null) {
         const left = (t.roundsLeft ?? t.rounds) - delta;

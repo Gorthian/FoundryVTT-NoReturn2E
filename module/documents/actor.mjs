@@ -112,6 +112,7 @@ export class NRActor extends foundry.documents.Actor {
 
   /** Verbrauche eine Nutzung Adrenalin (oder Meditation). */
   async spendAdrenalin(kind = "adrenalin") {
+    if (!this.isOwner) return false;
     const sys = this.system;
     if (kind === "meditation") {
       if (sys.meditationLeft <= 0) return false;
@@ -128,6 +129,7 @@ export class NRActor extends foundry.documents.Actor {
    * @returns {Promise<number>} Bonuswürfel dieses Einsatzes (0, wenn der Pool leer ist)
    */
   async spendZeitpool() {
+    if (!this.isOwner) return 0;
     const left = this.system.combat.zeitpool;
     if (left <= 0) return 0;
     const bonus = this.system.zeitpoolBonus;

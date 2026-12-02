@@ -96,6 +96,7 @@ export class NRItem extends foundry.documents.Item {
     if (!this.actor) return this.toChat({ hint: s.hint });
     // Umschaltbare Zustände (Metamorphose): Einsetzen wechselt zwischen aktiv und inaktiv
     if (s.key === "metamorphose") {
+      if (!this.isOwner) return ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
       const active = !s.active;
       await this.update({ "system.active": active });
       return this.toChat({ hint: s.hint, usesText: game.i18n.localize(active ? "NR.Style.StateOn" : "NR.Style.StateOff") });

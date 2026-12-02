@@ -354,6 +354,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const level = NR.powerLevels[p.powerLevel] ?? NR.powerLevels.standard;
     const gp = { attributes: 0, skills: 0, psi: 0, languages: 0, special: 0, items: 0, money: p.gpMoney };
     const foreignLanguages = [];
+    const bioPaid = sys.awakened || sys.speciesItem?.name === "Mutant";
     for (const key of Object.keys(NR.attributes)) {
       // Erwachte: Körperattribute (GE, ST, KO, BE, WA) werden nur über Upgrades gesteigert
       if (sys.awakened && (key in NR.awakened.physical || key === "wa")) continue;
@@ -369,7 +370,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
         case "augment":
           gp.items += s.gp || 0; break;
         case "bioTrait":
-          if (s.kind !== "auffaelligkeit") gp.items += s.totalGp; break;
+          // Ohne Mutant/Erwachte stammen biologische Eigenschaften aus „Tierische Mutation“ (6 GP, enthält die Eigenschaften)
+          if (s.kind !== "auffaelligkeit" && bioPaid) gp.items += s.totalGp; break;
         case "styleSkill":
           gp.items += s.kind === "kampfkunst" ? s.gp * Math.max(1, s.level) : s.gp; break;
         case "psiPower":
@@ -384,6 +386,12 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
           }
           else if (s.category === "elite") gp.special += s.value * 4;
           else if (s.category === "fertigkeit") gp.special += s.value * 2;
+          // Besondere Fertigkeiten haben feste Startwerte (kostenlos) und werden sonst per EP gesteigert;
+          // nur diese Eigenschaften sind bei der Erschaffung wie normale Fertigkeiten steigerbar (2 GP je Zusatzstufe)
+          else if (s.category === "besondere") {
+            const start = Object.entries(NR.besondereGpStart).find(([n]) => item.name.startsWith(n))?.[1];
+            if (start !== undefined) gp.special += Math.max(0, s.value - start) * 2;
+          }
           break;
       }
     }

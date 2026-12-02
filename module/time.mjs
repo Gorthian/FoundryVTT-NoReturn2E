@@ -93,7 +93,7 @@ export function toWorldTime({ year, zonat, liberation, day, hour, minute, second
   const num = (v, fallback) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? fallback : Math.trunc(Number(v)));
   year = num(year, cur.year);
   zonat = zonat === undefined ? undefined : num(zonat, undefined);
-  day = num(day, 1); hour = num(hour, cur.hour); minute = num(minute, cur.minute); second = num(second, 0);
+  day = num(day, cur.day); hour = num(hour, cur.hour); minute = num(minute, cur.minute); second = num(second, 0);
   const lib = liberation ?? (zonat === 0 ? true : (zonat === undefined ? cur.liberation : false));
   const half = TIME.zonatsPerHalf * TIME.daysPerZonat;
   let doy;

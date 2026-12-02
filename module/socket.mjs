@@ -3,6 +3,7 @@
  * Zielen bei Flächenangriffen), werden an eine aktive Spielleitung delegiert.
  */
 import { addTimedEffect } from "./timed.mjs";
+import { TIME } from "./time.mjs";
 import { addChange } from "./util.mjs";
 
 const CHANNEL = "system.noreturn";
@@ -63,7 +64,10 @@ async function applyBuff(actor, payload) {
   if (actor.type === "vehicle" || !BUFF_KINDS.has(payload.kind)) return;
   if (["bonus", "malus"].includes(payload.kind) && !(Number(payload.n) > 0)) return;
   if (payload.kind === "clinch" || payload.kind === "clinchEnd") return applyClinch(actor, payload);
-  if (payload.kind === "timed") return addTimedEffect(actor, payload.spec);
+  if (payload.kind === "timed") {
+    const spec = sanitizeTimedSpec(payload.spec);
+    return spec ? addTimedEffect(actor, spec) : undefined;
+  }
   const { kind, hours, source } = payload;
   const n = Number(payload.n);
   if ((kind === "bonus" || kind === "malus") && hours > 0 && n > 0) {
@@ -78,6 +82,18 @@ async function applyBuff(actor, payload) {
   if (kind === "bonus") return actor.update({ "system.tempBonus": actor.system.tempBonus + n });
   if (kind === "malus") return actor.update({ "system.tempMalus": actor.system.tempMalus + n });
   if (kind === "adrenalin") return actor.update({ "system.special.adrenalin.used": 0 });
+}
+
+/** Prüft die Spezifikation eines zeitlichen Effekts aus einer Socket-Nachricht; ungültige Angaben werden verworfen. */
+function sanitizeTimedSpec(spec) {
+  if (!spec || typeof spec !== "object" || Array.isArray(spec)) return null;
+  if (typeof spec.name !== "string" || !spec.name.trim()) return null;
+  const value = spec.value === null || spec.value === undefined ? null : Number(spec.value);
+  if (value !== null && !(Number.isFinite(value) && value > 0)) return null;
+  if (spec.unit !== undefined && !(typeof spec.unit === "string" && spec.unit in TIME.units)) return null;
+  const changes = Array.isArray(spec.changes) ? spec.changes.filter(c => c && typeof c.key === "string") : [];
+  const statuses = Array.isArray(spec.statuses) ? spec.statuses.filter(s => typeof s === "string") : [];
+  return { ...spec, name: spec.name.trim(), value, changes, statuses };
 }
 
 /** Clinch (Ringen): Zustand am Akteur setzen oder beenden. */

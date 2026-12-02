@@ -337,6 +337,9 @@ NR.customSkillCategories = {
   fertigkeit: "Zusätzliche Fertigkeit"
 };
 
+/** Besondere Fertigkeiten, die bei der Erschaffung per GP steigerbar sind (2 GP je Stufe über der kostenlosen Startstufe). */
+NR.besondereGpStart = { Elektroschock: 2, Spinnenseide: 1, Körpergeschosse: 2 };
+
 /** Steigerungskosten in EP (S. 129). */
 NR.xpCosts = {
   attribute: 10,
