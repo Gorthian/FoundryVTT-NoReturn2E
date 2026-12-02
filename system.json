@@ -90,7 +90,8 @@
       },
       "styleSkill": {
         "htmlFields": [
-          "description"
+          "description",
+          "hint"
         ]
       },
       "species": {

@@ -158,11 +158,15 @@ async function applyPlan(plan, { updateIds, deleteIds }) {
   result.skipped = plan.entries.length - chosen.length;
   try {
     if (plan.docs) {
-      for (const e of chosen) await applyDocEntry(e);
-      result.updated = chosen.length;
+      for (const e of chosen) {
+        await applyDocEntry(e);
+        result.updated++;
+      }
       const del = plan.orphans.filter(d => deleteIds.has(`${plan.actor.id}:${d.id}`));
-      for (const d of del) await d.delete();
-      result.deleted = del.length;
+      for (const d of del) {
+        await d.delete();
+        result.deleted++;
+      }
       return result;
     }
     const patches = chosen.map(e => ({ _id: e.item.id, ...e.patch })).filter(p => Object.keys(p).length > 1);
@@ -354,7 +358,7 @@ export class NRCompendiumSync extends HandlebarsApplicationMixin(ApplicationV2) 
       orphans: this.plans.reduce((n, p) => n + p.orphans.length, 0) - sum("deleted"),
       errors: results.flatMap(r => r.errors)
     };
-    if (this.isWorld) await game.settings.set(SYSTEM_ID, "syncVersion", game.system.version);
+    if (this.isWorld && !this.result.errors.length) await game.settings.set(SYSTEM_ID, "syncVersion", game.system.version);
     ui.notifications.info(F("NR.Sync.Done", { n: this.result.updated }));
     this.render();
   }

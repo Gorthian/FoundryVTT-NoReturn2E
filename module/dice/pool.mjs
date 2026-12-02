@@ -144,7 +144,7 @@ export async function postPoolMessage(result, { template = "systems/noreturn/tem
   const msgData = {
     speaker: ChatMessage.getSpeaker({ actor }),
     content,
-    rolls: [result.roll],
+    rolls: [result.roll, result.leidenRoll, ...(result.extraRolls ?? [])].filter(Boolean),
     flags,
     sound: CONFIG.sounds.dice
   };

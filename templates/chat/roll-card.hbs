@@ -11,7 +11,7 @@
     {{#if passed}}<span class="nr-chip">{{localize "NR.Roll.Passed"}}</span>{{/if}}
     {{#if multiplier}}<span class="nr-chip">×{{multiplier}}</span>{{/if}}
   </div>
-  <div class="nr-dice-row nr-dice-toggle" data-tooltip="{{localize 'NR.Roll.DiceToggle'}}">
+  <div class="nr-dice-row nr-dice-toggle" data-hidden="{{localize 'NR.Roll.Hidden'}}" data-tooltip="{{localize 'NR.Roll.DiceToggle'}}">
     {{#each dice as |d|}}
     <span class="nr-die {{d.kind}} {{#if d.max}}max{{/if}} {{#if d.min}}min{{/if}}" {{#if d.chain}}data-tooltip="Hazard-Di: {{d.chain}}"{{/if}}>{{d.value}}</span>
     {{/each}}

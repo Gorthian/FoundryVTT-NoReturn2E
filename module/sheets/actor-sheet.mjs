@@ -106,7 +106,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
     const customSkills = byType("skill").map(i => {
       const a = i.system.attribute ? sys.attr[i.system.attribute] : null;
-      return { item: i, attrAbbr: a?.abbr ?? "–", pool: a ? a.total + i.system.value : i.system.value, category: NR.customSkillCategories[i.system.category],
+      return { item: i, attrAbbr: a?.abbr ?? "–", pool: a ? (i.system.value > 0 ? a.total + i.system.value : Math.max(1, a.total - 2)) : i.system.value, category: NR.customSkillCategories[i.system.category],
         cost: actor.type === "character" ? actor.advancementCost("custom", i.system.value, { item: i }) : null };
     });
 

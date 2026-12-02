@@ -4,7 +4,7 @@
  */
 
 /** HTML-Escape für Text, der in Chatkarten und Dialoge eingebettet wird. */
-export const esc = s => foundry.utils.escapeHTML(String(s));
+export const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 
 /**
  * Eindeutige Actors der aktuell markierten Tokens (ein Actor je UUID, Reihenfolge der Markierung).
@@ -12,8 +12,8 @@ export const esc = s => foundry.utils.escapeHTML(String(s));
  * @returns {Actor[]}
  */
 export function controlledActors(filter = actor => !!actor) {
-  const tokens = canvas.tokens?.controlled ?? [];
-  return [...new Map(tokens.filter(t => filter(t.actor)).map(t => [t.actor.uuid, t.actor])).values()];
+  const tokens = canvas?.tokens?.controlled ?? [];
+  return [...new Map(tokens.filter(t => t.actor && filter(t.actor)).map(t => [t.actor.uuid, t.actor])).values()];
 }
 
 /** Änderung „addiere n auf <key>“ (v13: mode, v14: type). */

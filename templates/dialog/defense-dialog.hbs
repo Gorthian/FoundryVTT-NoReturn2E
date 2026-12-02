@@ -17,7 +17,7 @@
   {{#if gear.length}}
   <div class="form-group">
     <label>{{localize "NR.Combat.ParryWith"}}</label>
-    <select name="gearId"><option value="">–</option>{{#each gear as |g|}}<option value="{{g.id}}">{{g.name}} (Parade +{{g.system.parryDice}}W / Block +{{g.system.blockDice}}W)</option>{{/each}}</select>
+    <select name="gearId"><option value="">–</option>{{#each gear as |g|}}<option value="{{g.id}}">{{localize "NR.Weapon.GearOption" name=g.name p=g.system.parryDice b=g.system.blockDice}}</option>{{/each}}</select>
   </div>
   {{/if}}
   <div class="form-group"><label>{{localize "NR.Roll.BonusDice"}}</label><input type="number" name="bonusDice" value="0"></div>

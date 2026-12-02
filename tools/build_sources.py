@@ -122,31 +122,32 @@ def main():
     if missing:
         print("WARNUNG – PSI-Apps ohne Parameter:", missing)
     packs = {
-        "spezies": item_docs("spezies", character.species()),
-        "waffen": item_docs("waffen", arsenal.weapons()),
-        "munition": item_docs("munition", arsenal.ammunition()),
-        "ruestungen": item_docs("ruestungen", arsenal.armors()),
-        "ausruestung": item_docs("ausruestung", arsenal.gear()),
-        "augmentierung": item_docs("augmentierung", arsenal.augments()),
-        "psi-kraefte": item_docs("psi-kraefte", psi.powers()),
-        "psi-apps": item_docs("psi-apps", psi_apps),
-        "style-skills": item_docs("style-skills", character.style_skills()),
-        "abnormitaeten": item_docs("abnormitaeten", character.abnormalities()),
-        "bio-eigenschaften": item_docs("bio-eigenschaften", character.bio_traits()),
-        "vor-nachteile": item_docs("vor-nachteile", character.advantages()),
-        "merkmale": item_docs("merkmale", character.traits()),
-        "fertigkeiten": item_docs("fertigkeiten", character.special_skills()),
-        "tabellen": table_docs(tables.rolltables()),
-        "regeln": journal_docs(tables.journal()),
-        "makros": macro_docs(),
-        "krankheiten": item_docs("krankheiten", world.diseases()),
-        "flora": item_docs("flora", world.flora()),
-        "kreaturen": actor_docs("kreaturen", creatures.creatures()),
+        "spezies": lambda: item_docs("spezies", character.species()),
+        "waffen": lambda: item_docs("waffen", arsenal.weapons()),
+        "munition": lambda: item_docs("munition", arsenal.ammunition()),
+        "ruestungen": lambda: item_docs("ruestungen", arsenal.armors()),
+        "ausruestung": lambda: item_docs("ausruestung", arsenal.gear()),
+        "augmentierung": lambda: item_docs("augmentierung", arsenal.augments()),
+        "psi-kraefte": lambda: item_docs("psi-kraefte", psi.powers()),
+        "psi-apps": lambda: item_docs("psi-apps", psi_apps),
+        "style-skills": lambda: item_docs("style-skills", character.style_skills()),
+        "abnormitaeten": lambda: item_docs("abnormitaeten", character.abnormalities()),
+        "bio-eigenschaften": lambda: item_docs("bio-eigenschaften", character.bio_traits()),
+        "vor-nachteile": lambda: item_docs("vor-nachteile", character.advantages()),
+        "merkmale": lambda: item_docs("merkmale", character.traits()),
+        "fertigkeiten": lambda: item_docs("fertigkeiten", character.special_skills()),
+        "tabellen": lambda: table_docs(tables.rolltables()),
+        "regeln": lambda: journal_docs(tables.journal()),
+        "makros": lambda: macro_docs(),
+        "krankheiten": lambda: item_docs("krankheiten", world.diseases()),
+        "flora": lambda: item_docs("flora", world.flora()),
+        "kreaturen": lambda: actor_docs("kreaturen", creatures.creatures()),
     }
     if only:
         packs = {k: v for k, v in packs.items() if k in only}
     total = 0
-    for name, docs in packs.items():
+    for name, build in packs.items():
+        docs = build()
         with open(os.path.join(OUT, f"{name}.json"), "w", encoding="utf-8") as f:
             json.dump(docs, f, ensure_ascii=False, indent=1)
         print(f"{name:20s} {len(docs):4d} Dokumente")

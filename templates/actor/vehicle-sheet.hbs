@@ -5,7 +5,7 @@
       <input class="nr-name" type="text" name="name" value="{{actor.name}}">
       <div class="nr-header-line">
         <label>{{localize "NR.Vehicle.Category"}}
-          <select name="system.category">{{selectOptions categories selected=system.category}}</select>
+          <select name="system.category">{{selectOptions categories selected=system.category localize=true}}</select>
         </label>
         <label>TS <select name="system.ts">{{selectOptions tsOptions selected=system.ts}}</select></label>
         <label>{{localize "NR.Sheet.Price"}} <input type="number" name="system.price" value="{{system.price}}"></label>
