@@ -9,6 +9,11 @@
     {{#each dice as |d|}}<span class="nr-die {{d.kind}} {{#if d.max}}max{{/if}}" {{#if d.chain}}data-tooltip="Hazard-Di: {{d.chain}}"{{/if}}>{{d.value}}</span>{{/each}}
   </div>
   {{/if}}
+  {{#if leiden}}
+  <div class="nr-leiden-line {{#if leidenTriggered}}bad{{/if}}">
+    {{localize "NR.Roll.Leiden"}} L{{leiden}}: W6 = {{leidenValue}}{{#if leidenTriggered}} → {{localize "NR.Roll.LeidenHalved"}}{{/if}}
+  </div>
+  {{/if}}
   <div class="nr-versus">
     <div><span class="nr-hint">{{localize "NR.Combat.Attack"}}</span><span class="nr-total-value">{{attackTotal}}</span></div>
     <div class="nr-vs">vs</div>

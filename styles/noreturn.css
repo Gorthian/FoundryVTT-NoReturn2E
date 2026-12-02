@@ -525,7 +525,8 @@
 .nr-card .nr-card-head { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; background: var(--ink); color: var(--surface); padding: 3px var(--space-2); margin-bottom: 6px; }
 .nr-card.failure .nr-card-head { background: var(--blood-deep); }
 .nr-card.nr-psi .nr-card-head { background: var(--fog-800); }
-.nr-card .nr-card-head > h3 { width: 100%; color: var(--surface); }
+.nr-card .nr-card-head > h3 { width: 100%; }
+.nr-card .nr-card-head h3 { color: var(--surface); }
 .nr-card .nr-card-icon { width: 36px; height: 36px; border: 1px solid var(--surface); border-radius: var(--radius-none); filter: grayscale(0.35); }
 .nr-card .nr-card-sub { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fog-100); }
 .nr-card .nr-card-pool { margin-top: 2px; margin-bottom: 2px; }

@@ -407,6 +407,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
   let defTotal = 0;
   let defLabel = game.i18n.localize("NR.Combat.NoDefense");
   let defRoll = null;
+  let leidenInfo = {};
   let blocked = false;
   let skillKey = null;
   let parryGear = null;
@@ -552,6 +553,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
       const res = await rollPool({ actor, label: defLabel, dice, bonusDice: bonus, malusDice: malus, chat: false, oneDieRule: false, leiden: leidenAttr ? (actor.system.attr[leidenAttr]?.leiden ?? 0) : 0 });
       defTotal = res.total;
       defRoll = res.roll;
+      if (res.options.leiden > 0) leidenInfo = { leiden: res.options.leiden, leidenValue: res.leidenRoll?.total, leidenTriggered: res.leidenTriggered };
     }
     blocked = isBlock;
   }
@@ -578,7 +580,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     canClinch: hit && attack.melee && actor.type !== "vehicle" && (await fromUuid(attack.actorUuid))?.styleLevel?.("ringen") >= 1
   };
   const content = await renderTemplate("systems/noreturn/templates/chat/defense-card.hbs", {
-    ...outcome, blockNote, attackTotal: attack.total, weaponName: attack.weaponName,
+    ...outcome, ...leidenInfo, blockNote, attackTotal: attack.total, weaponName: attack.weaponName,
     dice: defRoll ? diceSummary(defRoll) : [], styleNotes, multiLabel: attack.multi > 1 ? `${index}/${attack.multi}` : null
   });
   const msgData = { speaker: ChatMessage.getSpeaker({ actor }), content, flags: { noreturn: { defense: outcome } } };
