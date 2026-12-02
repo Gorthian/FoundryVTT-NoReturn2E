@@ -974,6 +974,7 @@
       "Export": "Export (publisher generator)",
       "Import": "Import (publisher generator)",
       "ImportNew": "JSON import",
+      "NoPermission": "You are not allowed to create actors – the import temporarily needs a world actor.",
       "InvalidJson": "The file is not valid JSON.",
       "WrongFormat": "Not an export of the publisher's character generator (format “mannifest-character”).",
       "ReplaceConfirm": "All values and items of <strong>{name}</strong> will be replaced. Continue?",

@@ -14,7 +14,7 @@ import { NRCombatant, registerCombatHooks, attackWithWeapon, manualDamageDialog 
 import { registerChatHooks } from "./module/chat.mjs";
 import { registerSocket } from "./module/socket.mjs";
 import { registerStatusEffects, hazardDialog, applyHazard, setStatus } from "./module/status.mjs";
-import { infect, advanceDisease, cure, infectDialog } from "./module/disease.mjs";
+import { infect, advanceDisease, cure, infectDialog, registerDiseaseHooks } from "./module/disease.mjs";
 import { applyElapsed, elapsedDialog, registerElapsedHook } from "./module/elapsed.mjs";
 import { rollPool, rollHitZone } from "./module/dice/pool.mjs";
 import { supportAction } from "./module/dice/support.mjs";
@@ -101,6 +101,7 @@ Hooks.once("init", () => {
   registerTimeHooks();
   registerTimedHooks();
   registerPsiHooks();
+  registerDiseaseHooks();
   Hooks.on("updateWorldTime", () => NRTimeHud.instance?.onTimeChanged());
   Hooks.on("canvasReady", () => NRTimeHud.instance?.render());
 });

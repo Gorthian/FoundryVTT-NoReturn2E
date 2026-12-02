@@ -119,7 +119,7 @@ export async function attackWithWeapon(actor, weapon) {
     skillChoice: skillOptions.length > 1, bestSkill,
     limbs: unarmed ? Object.entries(NR.strikeLimbs).map(([key, l]) => ({ key, label: l.label, selected: key === defaultLimb(weapon) })) : null,
     zpcAvailable, sollbruchAvailable: actor.styleLevel("sollbruchstelle") > 0 && targets.some(t => t.token?.actor?.type === "vehicle"),
-    maxMulti: maxMultiAttacks(actor, weapon, { gunFuMelee: actor.styleLevel("gunFu") >= 2 }),
+    maxMulti: maxMultiAttacks(actor, weapon, { gunFuMelee: skillOptions.some(o => o.gunFu) }),
     styleHints: styleAttackHints(actor, weapon)
   });
 
@@ -829,11 +829,16 @@ export class NRCombatant extends Combatant {
   }
 }
 
+/** Nur die aktive Spielleitung führt automatische Abläufe aus (verhindert Doppelausführung bei mehreren GMs). */
+function isActiveGM() {
+  return game.users.activeGM?.id === game.user.id;
+}
+
 /** Setze Defensivaktionen zu Beginn jeder Runde zurück, Regeneration zu Beginn des eigenen Zugs. */
 export function registerCombatHooks() {
   // Ringen: Ein Clinch endet, wenn ein Beteiligter bewusstlos wird oder ausscheidet (nur Spielleitung, mit Hinweis)
   Hooks.on("updateActor", async actor => {
-    if (!game.user.isGM || !actor.getFlag?.("noreturn", "clinch")) return;
+    if (!isActiveGM() || !actor.getFlag?.("noreturn", "clinch")) return;
     if (actor.system.unconscious || actor.system.lethalDestroyed) {
       const { endClinch } = await import("./style-actions.mjs");
       await endClinch(actor, "NR.Style.ClinchOut");
@@ -841,14 +846,14 @@ export function registerCombatHooks() {
   });
   // Mexican Standoff (Reaktion-Initiative) gilt nur einmal je Szene – Hinweis an die SL beim Kampfbeginn (S. 88)
   Hooks.on("combatStart", async () => {
-    if (!game.user.isGM) return;
+    if (!isActiveGM()) return;
     await ChatMessage.create({
       whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id),
       content: `<div class="nr-card"><p class="nr-hint"><i class="fa-solid fa-crosshairs"></i> ${game.i18n.localize("NR.Combat.StandoffHint")}</p></div>`
     });
   });
-  Hooks.on("updateCombat", async (combat, changed) => {
-    if (!game.user.isGM) return;
+  Hooks.on("updateCombat", async (combat, changed, options) => {
+    if (!isActiveGM()) return;
     if ("round" in changed) {
       for (const c of combat.combatants) {
         const a = c.actor;
@@ -857,7 +862,8 @@ export function registerCombatHooks() {
         }
       }
     }
-    if ("turn" in changed || "round" in changed) {
+    // Beim Zurückblättern (direction -1) wird nicht regeneriert
+    if (("turn" in changed || "round" in changed) && options?.direction !== -1) {
       const a = combat.combatant?.actor;
       if (a && a.type !== "vehicle" && a.system.hasRegeneration && game.settings.get("noreturn", "autoRegeneration")) await a.regenerate();
     }

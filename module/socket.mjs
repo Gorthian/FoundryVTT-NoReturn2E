@@ -55,10 +55,16 @@ export async function applyBuffTo(targetUuid, payload) {
   return "delegated";
 }
 
+const BUFF_KINDS = new Set(["bonus", "malus", "adrenalin", "clinch", "clinchEnd", "timed"]);
+
 async function applyBuff(actor, payload) {
+  // Fahrzeuge haben weder Bonus-/Malus-Felder noch Adrenalin; unbekannte Arten ignorieren
+  if (actor.type === "vehicle" || !BUFF_KINDS.has(payload.kind)) return;
+  if (["bonus", "malus"].includes(payload.kind) && !(Number(payload.n) > 0)) return;
   if (payload.kind === "clinch" || payload.kind === "clinchEnd") return applyClinch(actor, payload);
   if (payload.kind === "timed") return addTimedEffect(actor, payload.spec);
-  const { kind, n, hours, source } = payload;
+  const { kind, hours, source } = payload;
+  const n = Number(payload.n);
   if ((kind === "bonus" || kind === "malus") && hours > 0 && n > 0) {
     // Zeitlich begrenzt (Der Doktor 4 h/12 h, Mixology/Sterne-Küche 2 h): ActiveEffect, der von selbst abläuft
     const field = kind === "bonus" ? "system.timedBonus" : "system.timedMalus";
@@ -81,11 +87,15 @@ async function applyClinch(actor, { kind, partnerUuid, holder }) {
 
 async function onMessage(msg) {
   if (msg?.gmId !== game.user.id || !game.user.isGM) return;
+  // Nur Nachrichten bekannter, aktiver Benutzer*innen und mit sinnvollem Inhalt ausführen
+  if (!game.users.get(msg.userId)?.active) return;
   if (msg.type === "applyDamage") {
     const doc = await fromUuid(msg.targetUuid);
     const actor = doc?.actor ?? doc;
     if (!actor) return;
     const { amount, zones, attack, label } = msg.payload ?? {};
+    if (!(Number(amount) > 0) || !Number.isFinite(Number(amount))) return;
+    if (zones !== undefined && !Array.isArray(zones)) return;
     // Ohne Dialog, da Spielleitung statt Besitzer*in würfelt
     await actor.resistDamage({ amount, zones, attack, label, skipDialog: true });
   }

@@ -21,6 +21,15 @@ async function syncEffect(actor, item) {
   await actor.createEmbeddedDocuments("ActiveEffect", [data]);
 }
 
+/** Hooks: Beim Löschen einer Krankheit den verknüpften Zustand „Erkrankt“ entfernen. */
+export function registerDiseaseHooks() {
+  Hooks.on("deleteItem", (item, options, userId) => {
+    if (userId !== game.user.id || item.type !== "disease" || !item.actor) return;
+    const ids = item.actor.effects.filter(e => e.getFlag("noreturn", "disease") === item.id).map(e => e.id);
+    if (ids.length) item.actor.deleteEmbeddedDocuments("ActiveEffect", ids).catch(err => console.error("NoReturn 2E | Krankheits-Effekt:", err));
+  });
+}
+
 /** Krankheit am Actor aktivieren (legt das Item an, falls es aus dem Compendium stammt). */
 export async function contract(actor, source) {
   let item = source.parent === actor ? source : actor.items.find(i => i.type === "disease" && i.name === source.name);

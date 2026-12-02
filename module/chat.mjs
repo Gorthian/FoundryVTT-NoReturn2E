@@ -46,6 +46,11 @@ function prepareButtons(message, el) {
     } else if (action === "damage" || action === "clinch") {
       const actor = f.defense?.attack?.actorUuid ? fromUuidSync(f.defense.attack.actorUuid) : null;
       allowed = game.user.isGM || !!actor?.isOwner;
+    } else if (action === "applyTargets") {
+      allowed = game.user.isGM;
+    } else if (action === "styleBuff") {
+      // Nur wer die Karte erzeugt hat (oder die SL) darf die Wirkung verteilen
+      allowed = game.user.isGM || !!message.isAuthor;
     } else if (action === "reroll") {
       const actor = f.reroll?.actorUuid ? fromUuidSync(f.reroll.actorUuid) : null;
       allowed = !!actor?.isOwner;
@@ -79,6 +84,7 @@ async function onAction(message, btn) {
     case "reroll":
       return rerollWithAdrenalin(message);
     case "styleBuff": {
+      if (!game.user.isGM && !message.isAuthor) return;
       const d = btn.dataset;
       const result = await applyBuffTo(d.targetUuid, { kind: d.kind, n: Number(d.n) || 0, hours: Number(d.hours) || 0, source: d.source });
       const key = result === "applied" ? "NR.Style.Buff.Applied" : result === "delegated" ? "NR.Style.Buff.Delegated" : "NR.Style.Buff.Unavailable";
@@ -86,6 +92,7 @@ async function onAction(message, btn) {
     }
     case "applyTargets": {
       // Schaden an alle markierten Ziele (GM-Hilfe für Flächenangriffe)
+      if (!game.user.isGM) return;
       const payload = f.damage;
       if (!payload) return;
       let delegated = 0;
