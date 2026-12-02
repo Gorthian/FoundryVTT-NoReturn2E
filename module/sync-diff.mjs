@@ -113,7 +113,7 @@ export function diffItemData(cur, tgt, { defaultIcons = [] } = {}) {
       && !(sys.modifiers ?? []).some(x => x.target === m.target && x.value === m.value));
     sys.modifiers = [...(sys.modifiers ?? []), ...own];
   }
-  if (/\(einziehbar\)\s*$/.test(cur.name ?? "")) { keep.add("kind"); keep.add("gp"); }
+  if (/\(einziehbar\)\s*$/.test(cur.name ?? "")) { keep.add("kind"); keep.add("gp"); keep.add("retractable"); }
 
   const raw = [];
   if (!isVariantName(cur.name, t.name) && cur.name !== t.name) raw.push({ path: "name", from: cur.name, to: t.name });

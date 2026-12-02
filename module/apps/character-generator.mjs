@@ -835,6 +835,8 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
       if (["bioTrait", "styleSkill"].includes(o.type) && o.system.level !== hit.system.level) patch["system.level"] = o.system.level;
       if (["psiPower", "skill"].includes(o.type) && o.system.value !== hit.system.value) patch["system.value"] = o.system.value;
+      // Freie PSI-Stufen hängen von der Reihenfolge der Kräfte (und der Spezies) ab und müssen mitwandern
+      if (o.type === "psiPower" && o.system.free !== hit.system.free) patch["system.free"] = o.system.free;
       if (o.type === "advantage" && o.system.markers !== hit.system.markers) patch["system.markers"] = o.system.markers;
       if (SKILL_MOD_NAMES.test(o.name) && !same(o.system.modifiers, hit.system.modifiers)) patch["system.modifiers"] = o.system.modifiers;
       if (Object.keys(patch).length) toUpdate.push({ _id: hit.id, ...patch });
@@ -940,7 +942,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     for (const [u, l] of Object.entries(s.bioTraits)) {
       if (l <= 0) continue;
       const doc = d.byId.get(u);
-      if (s.retractable.includes(u) && doc?.system.kind === "sichtbar" && doc.system.gp <= 15) add(doc, { name: `${doc.name} (einziehbar)`, system: { level: l, kind: "verborgen", gp: doc.system.gp + 5 } });
+      if (s.retractable.includes(u) && doc?.system.kind === "sichtbar" && doc.system.gp <= 15) add(doc, { name: `${doc.name} (einziehbar)`, system: { level: l, kind: "verborgen", retractable: true } });
       else add(doc, { system: { level: l } });
     }
     for (const [u, l] of Object.entries(s.styleSkills)) if (l > 0) add(d.byId.get(u), { system: { level: l } });

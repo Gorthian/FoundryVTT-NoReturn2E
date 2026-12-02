@@ -91,9 +91,9 @@ export async function castPsiApp(actor, app) {
       callback: (event, button) => {
         const f = button.form.elements;
         return {
-          ks: Number(f.ks.value) || 0,
-          probe: Number(f.probe.value) || 0,
-          booster: Number(f.booster.value) || 0,
+          ks: Math.max(0, Number(f.ks.value) || 0),
+          probe: Math.max(0, Number(f.probe.value) || 0),
+          booster: Math.max(0, Number(f.booster.value) || 0),
           extraTargets: Math.max(0, Number(f.extraTargets?.value) || 0),
           useAdrenalin: f.useAdrenalin?.checked ?? false,
           useMeditation: f.useMeditation?.checked ?? false,
@@ -109,11 +109,11 @@ export async function castPsiApp(actor, app) {
         if (f.useAdrenalin?.checked) pool += actor.system.adrenalinBonus;
         if (f.useMeditation?.checked) pool += Math.min(5, actor.system.meditationMax);
         if (f.useZeitpool?.checked) pool += actor.system.zeitpoolBonus;
-        const ks = Number(f.ks?.value) || 0;
-        const probe = Number(f.probe?.value) || 0;
+        const ks = Math.max(0, Number(f.ks?.value) || 0);
+        const probe = Math.max(0, Number(f.probe?.value) || 0);
         const comp = pool - ks - probe;
         const out = el.querySelector("[data-psi-summary]");
-        const finalKs = Math.max(0, ks + collected + (Number(f.booster?.value) || 0) + metamorphoseKs(actor, app) - (Number(f.extraTargets?.value) || 0));
+        const finalKs = Math.max(0, ks + collected + Math.max(0, Number(f.booster?.value) || 0) + metamorphoseKs(actor, app) - (Number(f.extraTargets?.value) || 0));
         if (out) {
           out.innerHTML = comp < 0
             ? `<span class="nr-bad">${game.i18n.format("NR.Psi.TooMany", { pool })}</span>`

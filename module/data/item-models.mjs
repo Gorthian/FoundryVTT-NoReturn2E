@@ -336,6 +336,8 @@ export class BioTraitData extends NRItemData {
       level: int(1, { min: 0 }),
       maxLevel: int(1, { min: 0 }),
       perLevel: bool(false),
+      /** „Einziehbar“ (S. 165): verborgen, Zusatzkosten +5 GP (nicht je Stufe); gp bleibt der Grundwert. */
+      retractable: bool(false),
       covers: int(0, { min: 0 }),
       conspicuity: str(""),
       charges: new fields.SchemaField({ value: int(0, { min: 0 }), max: int(0, { min: 0 }) }),
@@ -348,7 +350,8 @@ export class BioTraitData extends NRItemData {
   }
 
   get totalGp() {
-    return this.perLevel ? this.gp * this.level : this.gp;
+    // „Einziehbar“ (S. 165) kostet einmalig +5 GP, unabhängig von der Stufe
+    return (this.perLevel ? this.gp * this.level : this.gp) + (this.retractable ? 5 : 0);
   }
 }
 

@@ -119,6 +119,10 @@ export async function importMannifest(json, { targetActor = null } = {}) {
     ui.notifications.error(game.i18n.localize("NR.Mannifest.WrongFormat"));
     return null;
   }
+  if (targetActor && !targetActor.isOwner) {
+    ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
+    return null;
+  }
   // Der Import baut zunächst einen temporären Welt-Actor, das braucht die Berechtigung zum Erstellen
   if (!game.user.can("ACTOR_CREATE")) {
     ui.notifications.warn(game.i18n.localize("NR.Mannifest.NoPermission"));
@@ -354,7 +358,7 @@ export function exportMannifest(actor) {
   const prevIds = (list, key = v => v) => Object.fromEntries((list ?? []).map(v => [canon(ALIASES[key(v)] ?? key(v)), key(v)]));
   const reuse = (map, item) => {
     const c = canon(item.name);
-    const hit = Object.entries(map).find(([k]) => c.startsWith(k) || k.startsWith(c));
+    const hit = c && Object.entries(map).find(([k]) => k && (c.startsWith(k) || k.startsWith(c)));
     return hit?.[1];
   };
   const awakened = !!sys.awakened;
@@ -382,10 +386,10 @@ export function exportMannifest(actor) {
   const bioItems = items("bioTrait");
   const bio = bioItems.map(t => {
     const retract = /\(einziehbar\)/i.test(t.name);
-    const prevEntry = [...(base.roboticAdaptations ?? []), ...(base.bioProperties ?? [])].find(p => canon(t.name).startsWith(canon(p.name)));
+    const prevEntry = [...(base.roboticAdaptations ?? []), ...(base.bioProperties ?? [])].find(p => canon(p.name) && canon(t.name).startsWith(canon(p.name)));
     return {
       // „Einziehbar“ speichert der Verlag als Option: Grundkosten, ursprünglich sichtbar
-      name: t.name.replace(/\s*\(einziehbar\)/i, ""), cost: retract ? t.system.gp - 5 : t.system.gp, hidden: retract ? false : t.system.kind === "verborgen",
+      name: t.name.replace(/\s*\(einziehbar\)/i, ""), cost: t.system.gp, hidden: retract ? false : t.system.kind === "verborgen",
       uid: prevEntry?.uid ?? foundry.utils.randomID(), catalogId: prevEntry?.catalogId ?? slug(t.name.replace(/\s*\(einziehbar\)/i, "")),
       ...(t.system.perLevel ? { level: t.system.level } : {}),
       ...(retract || prevEntry?.details ? { details: { ...(prevEntry?.details ?? {}), retractable: retract } } : {})
@@ -439,6 +443,7 @@ export function exportMannifest(actor) {
   for (const st of style.filter(x => x.system.kind === "kampfkunst")) kampfkuenste[reuse(prevArts, st) ?? slug(st.name)] = st.system.level;
   const specialValuePurchases = { ...(base.specialValuePurchases ?? {}) };
   if (sys.special.meditation?.value > 0) specialValuePurchases.meditation = sys.special.meditation.value;
+  else delete specialValuePurchases.meditation;
 
   // PSI
   const psiKraefte = {};
