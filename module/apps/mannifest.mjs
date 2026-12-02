@@ -265,6 +265,7 @@ export async function importMannifest(json, { targetActor = null } = {}) {
   const c = gen._compute();
   const actor = await gen.createActor(c);
   if (!actor) return null;
+  let result = actor;
   try {
   // Körpereigene Waffen werden asynchron ergänzt (bioTrait.grants) – kurz darauf warten
   const granted = actor.items.filter(i => i.type === "bioTrait").flatMap(i => i.system.grants ?? []);
@@ -321,7 +322,6 @@ export async function importMannifest(json, { targetActor = null } = {}) {
   });
 
   // In vorhandenen Actor übertragen
-  let result = actor;
   if (targetActor) {
     const data = actor.toObject();
     await targetActor.deleteEmbeddedDocuments("Item", targetActor.items.map(i => i.id));

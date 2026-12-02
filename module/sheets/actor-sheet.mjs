@@ -198,8 +198,8 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const controls = super._getHeaderControls();
     if (this.document.type !== "character") return controls;
     controls.push(
-      { icon: "fa-solid fa-user-pen", label: "NR.Gen.Edit", action: "openGenerator", visible: () => this.document.isOwner && game.user.can("ACTOR_CREATE") },
-      { icon: "fa-solid fa-arrows-rotate", label: "NR.Sync.Open", action: "syncCompendium", visible: () => this.document.isOwner && game.user.can("ACTOR_CREATE") },
+      { icon: "fa-solid fa-user-pen", label: "NR.Gen.Edit", action: "openGenerator", visible: () => this.document.isOwner },
+      { icon: "fa-solid fa-arrows-rotate", label: "NR.Sync.Open", action: "syncCompendium", visible: () => this.document.isOwner },
       { icon: "fa-solid fa-file-export", label: "NR.Mannifest.Export", action: "mannifestExport" },
       { icon: "fa-solid fa-file-import", label: "NR.Mannifest.Import", action: "mannifestImport", visible: () => this.document.isOwner && game.user.can("ACTOR_CREATE") }
     );
