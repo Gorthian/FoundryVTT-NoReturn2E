@@ -29,9 +29,9 @@
         <label>{{localize "NR.Sheet.Base"}} / {{localize "NR.Sheet.Loss"}}</label>
         <span><input type="number" name="system.psyche.base" value="{{system.psyche.base}}"> / <input type="number" name="system.psyche.loss" value="{{system.psyche.loss}}">{{#if system.psy.implantLoss}} <span class="nr-hint">(Implantate −{{system.psy.implantLoss}})</span>{{/if}}</span>
         <label>{{localize "NR.Sheet.IrMalus"}}</label>
-        <span><input type="number" name="system.infection.malus" value="{{system.infection.malus}}" min="0" max="3"> <span class="nr-hint">(Immunsystemschwäche, je −2)</span></span>
+        <span><input type="number" name="system.infection.malus" value="{{system.infection.malus}}" min="0" max="3"{{#if awakened}} disabled{{/if}}> <span class="nr-hint">(Immunsystemschwäche, je −2)</span></span>
         <label>{{localize "NR.Sheet.Infection"}}</label>
-        <span><input type="number" name="system.infection.dice" value="{{system.infection.dice}}" min="0">W6 + <input type="number" name="system.infection.points" value="{{system.infection.points}}"></span>
+        <span><input type="number" name="system.infection.dice" value="{{system.infection.dice}}" min="0"{{#if awakened}} disabled{{/if}}>W6 + <input type="number" name="system.infection.points" value="{{system.infection.points}}"{{#if awakened}} disabled{{/if}}></span>
         <label>{{localize "NR.Sheet.Regeneration"}}</label>
         <span>{{> "systems/noreturn/templates/actor/parts/regeneration.hbs"}}</span>
         <label>{{localize "NR.Sheet.Base"}} ({{localize "NR.Sheet.RegSpeed"}} / {{localize "NR.Sheet.RegPool"}})</label>
