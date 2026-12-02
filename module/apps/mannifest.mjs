@@ -123,6 +123,11 @@ export async function importMannifest(json, { targetActor = null } = {}) {
     ui.notifications.error(game.i18n.localize("NR.Mannifest.WrongFormat"));
     return null;
   }
+  // Der Import baut zunächst einen temporären Welt-Actor, das braucht die Berechtigung zum Erstellen
+  if (!game.user.can("ACTOR_CREATE")) {
+    ui.notifications.warn(game.i18n.localize("NR.Mannifest.NoPermission"));
+    return null;
+  }
   const ch = json.character;
   const gen = new NRCharacterGenerator();
   await gen._loadData();
@@ -260,6 +265,7 @@ export async function importMannifest(json, { targetActor = null } = {}) {
   const c = gen._compute();
   const actor = await gen.createActor(c);
   if (!actor) return null;
+  try {
   // Körpereigene Waffen werden asynchron ergänzt (bioTrait.grants) – kurz darauf warten
   const granted = actor.items.filter(i => i.type === "bioTrait").flatMap(i => i.system.grants ?? []);
   for (let t = 0; t < 20 && granted.some(n => !actor.items.some(i => i.name === n)); t++) await new Promise(r => setTimeout(r, 100));
@@ -322,8 +328,11 @@ export async function importMannifest(json, { targetActor = null } = {}) {
     await targetActor.update({ name: data.name, system: data.system }, { recursive: false, diff: false });
     await targetActor.setFlag("noreturn", "mannifest", json);
     await targetActor.createEmbeddedDocuments("Item", data.items.map(i => { delete i._id; return i; }), { nrSkipGrants: true });
-    await actor.delete();
     result = targetActor;
+  }
+  } finally {
+    // Der temporäre Actor darf auch bei Fehlern nicht in der Welt zurückbleiben
+    if (targetActor && game.actors.has(actor.id)) await actor.delete();
   }
 
   const msg = report.length

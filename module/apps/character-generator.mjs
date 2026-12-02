@@ -154,15 +154,17 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
 
     // Attribute (Schwaches Attribut: max. 2, Stufe 2 kostet 20 GP)
     const attrMax = {};
+    const weakAttrs = this._has(s.advantages, "Schwaches Attribut") ? s.weakAttrs : [];
+    const attrCostOf = (k, v) => (weakAttrs.includes(k) || (sp?.name === "Zeneritone" && ["st", "ko"].includes(k))) && v >= 2 ? 20 : NR.attributeGpCost(v);
     for (const k of Object.keys(NR.attributes)) {
       let max = 99;
       if (outOfShape && ["st", "ko", "be"].includes(k)) max = 2;
-      if (s.weakAttrs.includes(k)) max = 2;
+      if (weakAttrs.includes(k)) max = 2;
       if (sp?.name === "Zeneritone" && ["st", "ko"].includes(k)) max = 2;
       attrMax[k] = max;
       const v = s.attributes[k];
       if (awakened && bodyKeys.includes(k)) { attrMax[k] = v; continue; }
-      gp.attributes += (s.weakAttrs.includes(k) || (sp?.name === "Zeneritone" && ["st", "ko"].includes(k))) && v >= 2 ? 20 : NR.attributeGpCost(v);
+      gp.attributes += attrCostOf(k, v);
     }
 
     for (const v of Object.values(s.skills)) gp.skills += v * 2;
@@ -213,7 +215,10 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     let money = s.moneyGp * level.money;
     if (restricted) money = Math.floor(money / 2);
     // Umbau: vorhandenes Geld des Actors, nur die Änderung der GP-Zuteilung wirkt sich aus
-    if (this.actor) money = (Number(this.actor.system.money) || 0) + (s.moneyGp - (this._baseline?.moneyGp ?? 0)) * level.money;
+    if (this.actor) {
+      const startMoney = g => restricted ? Math.floor(g * level.money / 2) : g * level.money;
+      money = (Number(this.actor.system.money) || 0) + startMoney(s.moneyGp) - startMoney(this._baseline?.moneyGp ?? 0);
+    }
     let cartCost = 0;
     for (const [u, q] of Object.entries(s.cart)) cartCost += (d.byId.get(u)?.system.price ?? 0) * q;
 
@@ -276,7 +281,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       capacity: awakened ? this._awakenedCapacity() : 0,
       capacityParts: awakened ? this._awakenedCapacityParts() : [],
       hasN2, hasImplant, hasMastery, hasMeditation, hmo: !!hmoDoc, hmoVariant: hmoDoc?.system.variant ?? "",
-      tiers, hierarchyOk, issues, attrMax, nativeLevel, extraTalented: advDocs.some(a => a.name.startsWith("Extrem talentiert"))
+      tiers, hierarchyOk, issues, attrMax, attrCostOf, nativeLevel, extraTalented: advDocs.some(a => a.name.startsWith("Extrem talentiert"))
     };
   }
 
@@ -354,7 +359,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       return {
         key: k, label: a.label, abbr: a.abbr, value: v, final: finalAttr[k], bonus: finalAttr[k] - v,
         fixed: c.awakened && ["ge", "st", "ko", "be", "wa"].includes(k),
-        cost: (c.awakened && ["ge", "st", "ko", "be", "wa"].includes(k)) ? 0 : NR.attributeGpCost(v), next: NR.attributeGpCost(v + 1) - NR.attributeGpCost(v), max: c.attrMax[k], atMax: v >= c.attrMax[k]
+        cost: (c.awakened && ["ge", "st", "ko", "be", "wa"].includes(k)) ? 0 : c.attrCostOf(k, v), next: c.attrCostOf(k, v + 1) - c.attrCostOf(k, v), max: c.attrMax[k], atMax: v >= c.attrMax[k]
       };
     });
 
@@ -543,6 +548,8 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
         if (max && arr.length >= Number(max)) arr.shift();
         arr.push(id);
       }
+      // Abgewähltes „Schwaches Attribut“: Auswahl zurücksetzen, sonst bliebe die Sperre unsichtbar bestehen
+      if (list === "advantages" && !this._has(s.advantages, "Schwaches Attribut")) s.weakAttrs = [];
     }
     this.render({ parts: ["main"] });
   }
@@ -715,7 +722,6 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     s.butterfly.choice2 = pr.butterfly2 ?? "";
     for (const k of Object.keys(NR.attributes)) {
       s.attributes[k] = Math.max(1, Number(src.attributes?.[k]?.value) || 1);
-      if ((Number(src.attributes?.[k]?.bonus) || 0) > 0) s.mutantAttrs.push(k);
     }
     for (const k of Object.keys(NR.skills)) { const v = Number(src.skills?.[k]?.value) || 0; if (v) s.skills[k] = v; }
 
@@ -767,8 +773,13 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     }
     // Spezies notfalls über den Namen im Kopfbereich bestimmen
     if (!s.speciesId && src.details?.species) s.speciesId = d.species.find(x => x.name === src.details.species)?.uuid ?? null;
-    if (meditation) s.meditation = Math.max(1, Math.min(5, (Number(src.special?.meditation?.value) || 0) + 1));
-    this._baseline = { speciesId: s.speciesId, moneyGp: s.moneyGp, unmanaged };
+    // Attributboni nur bei Mutanten als Mutant-Boni deuten; manuelle Boni anderer Spezies bleiben unangetastet
+    if (d.byId.get(s.speciesId)?.name === "Mutant") {
+      for (const k of Object.keys(NR.attributes)) if ((Number(src.attributes?.[k]?.bonus) || 0) > 0) s.mutantAttrs.push(k);
+    }
+    // Meditation nicht deckeln: per EP gesteigerte Werte über der Erschaffungsgrenze bleiben erhalten
+    if (meditation) s.meditation = Math.max(1, (Number(src.special?.meditation?.value) || 0) + 1);
+    this._baseline = { speciesId: s.speciesId, moneyGp: s.moneyGp, unmanaged, mutantAttrs: [...s.mutantAttrs], meditation: s.meditation };
     return this;
   }
 
@@ -837,7 +848,6 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       "system.details.concept": s.concept,
       "system.details.gender": s.gender,
       "system.details.age": s.age,
-      "system.special.meditation.value": c.hasMeditation ? Math.max(1, Math.min(5, s.meditation)) - 1 : 0,
       "system.money": Math.max(0, c.moneyLeft),
       "system.progress.powerLevel": s.powerLevel,
       "system.progress.gpMoney": s.moneyGp,
@@ -847,7 +857,17 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     };
     for (const k of Object.keys(NR.attributes)) {
       update[`system.attributes.${k}.value`] = s.attributes[k];
-      update[`system.attributes.${k}.bonus`] = s.mutantAttrs.includes(k) ? 1 : 0;
+      // Bonus nur anfassen, wenn sich die Mutant-Auswahl geändert hat (manuelle Boni bleiben erhalten)
+      const wasMutant = this._baseline.mutantAttrs.includes(k);
+      if (s.mutantAttrs.includes(k) !== wasMutant) update[`system.attributes.${k}.bonus`] = s.mutantAttrs.includes(k) ? 1 : 0;
+    }
+    if (!c.hasMeditation) update["system.special.meditation.value"] = 0;
+    else if (s.meditation !== this._baseline.meditation) update["system.special.meditation.value"] = Math.max(1, Math.min(5, s.meditation)) - 1;
+    // Spezieswechsel: Schmerztoleranz der Erwachten nicht dauerhaft behalten
+    if (sp && sp.uuid !== this._baseline.speciesId) {
+      const wasAwakened = !!this.data.byId.get(this._baseline.speciesId)?.system.awakened;
+      if (sp.system.awakened) update["system.special.schmerztoleranz.value"] = NR.awakened.pain;
+      else if (wasAwakened) update["system.special.schmerztoleranz.value"] = 3;
     }
     for (const k of Object.keys(NR.skills)) update[`system.skills.${k}.value`] = s.skills[k] ?? 0;
     if (s.biography.trim()) update["system.biography"] = `${a.system.biography ?? ""}<p>${foundry.utils.escapeHTML(s.biography)}</p>`;

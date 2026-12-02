@@ -972,6 +972,7 @@
       "Export": "Export (Verlags-Generator)",
       "Import": "Import (Verlags-Generator)",
       "ImportNew": "JSON-Import",
+      "NoPermission": "Du darfst keine Actors erstellen – der Import benötigt dafür zeitweise einen Welt-Actor.",
       "InvalidJson": "Die Datei ist kein gültiges JSON.",
       "WrongFormat": "Kein Export des Verlags-Charaktergenerators (format „mannifest-character“).",
       "ReplaceConfirm": "Alle Werte und Items von <strong>{name}</strong> werden durch den Import ersetzt. Fortfahren?",

@@ -98,6 +98,7 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onDamage() {
+    if (!this.isEditable) return;
     const res = await DialogV2.input({
       window: { title: game.i18n.localize("NR.Vehicle.Damage") },
       content: `<div class="form-group"><label>${game.i18n.localize("NR.Damage.Amount")}</label><input type="number" name="amount" value="50"></div>
@@ -109,11 +110,13 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onAddVital() {
+    if (!this.isEditable) return;
     const vitals = [...this.actor.system.vitals, { name: "Neue vitale Stelle", destroyed: false, visible: true }];
     return this.actor.update({ "system.vitals": vitals });
   }
 
   static async #onRemoveVital(event, target) {
+    if (!this.isEditable) return;
     const idx = Number(target.dataset.index);
     const vitals = this.actor.system.vitals.filter((v, i) => i !== idx);
     return this.actor.update({ "system.vitals": vitals });
@@ -135,6 +138,13 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onDeleteItem(event, target) {
-    return this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId)?.delete();
+    if (!this.isEditable) return;
+    const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    if (!item) return;
+    const ok = await DialogV2.confirm({
+      window: { title: game.i18n.localize("NR.Sheet.DeleteTitle") },
+      content: `<p>${game.i18n.format("NR.Sheet.DeleteConfirm", { name: item.name })}</p>`
+    });
+    if (ok) return item.delete();
   }
 }
