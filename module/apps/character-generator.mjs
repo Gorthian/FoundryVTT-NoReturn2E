@@ -479,7 +479,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       input.addEventListener("change", ev => this._onField(ev));
     });
     const search = el.querySelector("[name=shopSearch]");
-    if (search) search.addEventListener("input", foundry.utils.debounce(ev => { this.gen.shopSearch = ev.target.value; this.render({ parts: ["main"] }).then(() => { const s2 = this.element.querySelector("[name=shopSearch]"); s2?.focus(); s2?.setSelectionRange(s2.value.length, s2.value.length); }); }, 350));
+    if (search) search.addEventListener("input", foundry.utils.debounce(ev => { if (!this.rendered || !this.element) return; this.gen.shopSearch = ev.target.value; this.render({ parts: ["main"] }).then(() => { const s2 = this.element?.querySelector("[name=shopSearch]"); s2?.focus(); s2?.setSelectionRange(s2.value.length, s2.value.length); }); }, 350));
   }
 
   _onField(ev) {
@@ -903,7 +903,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
 
 
     // Spezies zuerst (überträgt Startwerte)
-    if (sp) await actor.createEmbeddedDocuments("Item", [(() => { const o = sp.toObject(); delete o._id; return o; })()]);
+    if (sp) await actor.createEmbeddedDocuments("Item", [NR.cloneFromCompendium(sp)]);
     const items = this._buildItems(c);
     if (!items.some(i => i.type === "weapon" && i.name === "Waffenloser Angriff")) {
       const fist = (await game.packs.get("noreturn.waffen")?.getDocuments())?.find(w => w.name === "Waffenloser Angriff");

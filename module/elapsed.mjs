@@ -61,12 +61,14 @@ export async function applyElapsed(actors, { days = 0, zonats = 0 } = {}) {
 }
 
 /** Auf die SL-Zeitsteuerung (Hook `noreturn.timeAdvanced`) reagieren, sofern der Hook vorhanden ist. */
+let elapsedQueue = Promise.resolve();
 export function registerElapsedHook() {
   Hooks.on("noreturn.timeAdvanced", info => {
     if (!game.settings.get("noreturn", "timeEffects")) return;
     const days = Math.max(0, info?.crossed?.days ?? 0);
     const zonats = Math.max(0, info?.crossed?.zonats ?? 0);
-    if (days > 0 || zonats > 0) applyElapsed(allActors(), { days, zonats });
+    // Serialisieren (schnelle Zeitsprünge) und Fehler abfangen
+    if (days > 0 || zonats > 0) elapsedQueue = elapsedQueue.then(() => applyElapsed(allActors(), { days, zonats })).catch(err => console.error("NoReturn 2E | Zeitablauf:", err));
   });
 }
 

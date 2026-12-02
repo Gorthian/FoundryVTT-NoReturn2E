@@ -1,4 +1,4 @@
-import { applyChatMode, rollPool } from "./dice/pool.mjs";
+import { applyChatMode } from "./dice/pool.mjs";
 import { applyBuffTo } from "./socket.mjs";
 
 /**
@@ -156,8 +156,14 @@ export async function startClinch(defense) {
   if (holder.getFlag("noreturn", "clinch") || target.getFlag("noreturn", "clinch")) {
     return ui.notifications.warn(game.i18n.localize("NR.Style.ClinchBusy"));
   }
-  await applyBuffTo(holder.uuid, { kind: "clinch", partnerUuid: target.uuid, holder: true });
-  await applyBuffTo(target.uuid, { kind: "clinch", partnerUuid: holder.uuid, holder: false });
+  const first = await applyBuffTo(holder.uuid, { kind: "clinch", partnerUuid: target.uuid, holder: true });
+  if (first === "unavailable") return ui.notifications.warn(game.i18n.localize("NR.Style.ClinchUnavailable"));
+  const second = await applyBuffTo(target.uuid, { kind: "clinch", partnerUuid: holder.uuid, holder: false });
+  if (second === "unavailable") {
+    // Kein SL erreichbar: einseitigen Clinch zurücknehmen
+    await applyBuffTo(holder.uuid, { kind: "clinchEnd" });
+    return ui.notifications.warn(game.i18n.localize("NR.Style.ClinchUnavailable"));
+  }
   return note(holder, esc(game.i18n.format("NR.Style.ClinchStarted", { holder: holder.name, target: target.name })));
 }
 
@@ -184,7 +190,8 @@ export async function breakClinch(actor) {
   const mine = await actor.rollAttribute("st", { skipDialog: true, mw: 0 });
   if (!mine) return null;
   const bonus = holder.styleLevel("ringen") >= 2 ? 3 : 0;
-  const theirs = await rollPool({ actor: holder, label: game.i18n.localize("NR.Style.ClinchHold"), dice: holder.system.attr.st.total, bonusDice: bonus, malusDice: holder.getMalus() });
+  // Über rollCheck, damit Leiden, körperliche Maluswürfel und temporäre Bonuswürfel des Halters einfließen
+  const theirs = await holder.rollCheck({ label: game.i18n.localize("NR.Style.ClinchHold"), dice: holder.system.attr.st.total, attrKey: "st", skipDialog: true, mw: 0, extraBonus: bonus, useOverdrive: false });
   if (mine.total > theirs.total) return endClinch(actor, "NR.Style.ClinchBrokenFree");
   return note(actor, esc(game.i18n.format("NR.Style.ClinchHeld", { a: actor.name, b: holder.name })));
 }

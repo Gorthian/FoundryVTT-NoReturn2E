@@ -411,6 +411,19 @@ NR.styleKeyFromName = name => {
  */
 NR.linguistSavings = values => [...values].sort((a, b) => b - a).slice(0, 3).reduce((sum, v) => sum + Math.min(v, 3) * 2, 0);
 
+/**
+ * Item-Daten aus einem Kompendiumsdokument klonen (ohne _id, mit `_stats.compendiumSource` für Sync/Zuordnung).
+ * @param {foundry.abstract.Document} doc
+ * @param {object} [patch]  Optional per mergeObject einzuarbeitende Änderungen
+ */
+NR.cloneFromCompendium = (doc, patch = null) => {
+  const o = doc.toObject();
+  delete o._id;
+  if (patch) foundry.utils.mergeObject(o, patch);
+  if (doc.uuid) foundry.utils.setProperty(o, "_stats.compendiumSource", doc.uuid);
+  return o;
+};
+
 /** Ordne einen Freitext (z. B. Auswahl „Telekinese“ oder „Hitze“) einer PSI-Kraft zu; "" wenn unbekannt. */
 NR.psiPowerFromText = text => {
   const t = String(text ?? "").toLowerCase().trim();
@@ -418,7 +431,7 @@ NR.psiPowerFromText = text => {
   const synonyms = { hitze: "pyrokinese", feuer: "pyrokinese", kälte: "cryokinese", kaelte: "cryokinese", eis: "cryokinese", elektro: "elektrokinese", strom: "elektrokinese" };
   for (const [word, key] of Object.entries(synonyms)) if (t.includes(word)) return key;
   return Object.entries(NR.psiPowers).find(([key, p]) => t.includes(key.toLowerCase()) || t.includes(String(p.labelDe ?? p.label).toLowerCase())
-    || String(p.labelDe ?? p.label).toLowerCase().startsWith(t.slice(0, 5)))?.[0] ?? "";
+    || (t.length >= 4 && String(p.labelDe ?? p.label).toLowerCase().startsWith(t.slice(0, 5))))?.[0] ?? "";
 };
 
 /**

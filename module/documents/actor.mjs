@@ -221,7 +221,7 @@ export class NRActor extends foundry.documents.Actor {
    */
   async rollCheck({ label, dice, attrKey = null, subtitle = "", mw = 10, hazard = true, allowPass = true,
     skipDialog = false, resist = false, psi = false, extraBonus = 0, extraPoints = 0, altAttr = null,
-    skillValue = null, untrained = false, flags = {}, extraHtml = "", skillKey = null, support = false } = {}) {
+    skillValue = null, untrained = false, flags = {}, extraHtml = "", skillKey = null, support = false, useOverdrive = true } = {}) {
 
     const malus = this.getMalus({ resist, psi, boosted: [skillKey, attrKey && `attr.${attrKey}`].filter(Boolean) });
     const effects = skillStyleEffects(this, skillKey);
@@ -288,7 +288,7 @@ export class NRActor extends foundry.documents.Actor {
 
     // Robotik-Overdrive (S. 217): gespeicherte Bonuspunkte auf die nächste Stärke-Aktion
     let overdrive = 0;
-    if (attrUsed === "st" && this.system.combat?.overdrive > 0) {
+    if (useOverdrive && this.isOwner && attrUsed === "st" && this.system.combat?.overdrive > 0) {
       overdrive = this.system.combat.overdrive;
       opts.points += overdrive;
       await this.update({ "system.combat.overdrive": 0 });
@@ -679,7 +679,7 @@ export class NRActor extends foundry.documents.Actor {
     if (type === "custom" && item) factor = item.system.category === "sprache" || item.system.category === "elite" ? 4 : 2;
     if (type === "attribute" && skillKey) {
       // Nachteil „Schwaches Attribut“ verdoppelt, X-trem Gen macht Stärke zur Elite-Fertigkeit
-      const weak = this.items.some(i => i.type === "advantage" && i.system.kind === "nachteil" && i.name.toLowerCase().includes("schwaches attribut") && i.name.toLowerCase().includes(NR.attributes[skillKey].label.toLowerCase()));
+      const weak = this.items.some(i => i.type === "advantage" && i.system.kind === "nachteil" && i.name.toLowerCase().includes("schwaches attribut") && i.name.toLowerCase().includes(String(NR.attributes[skillKey].labelDe ?? NR.attributes[skillKey].label).toLowerCase()));
       if (skillKey === "st" && this.items.some(i => i.type === "abnormality" && i.name.toLowerCase().includes("x-trem"))) factor = 4;
       if (weak) factor *= 2;
     }
@@ -700,7 +700,9 @@ export class NRActor extends foundry.documents.Actor {
     if (type === "attribute") { path = `system.attributes.${key}.value`; current = this.system.attributes[key].value; label = NR.attributes[key].label; }
     else if (type === "skill") { path = `system.skills.${key}.value`; current = this.system.skills[key].value; label = NR.skills[key].label; }
     else if (type === "special") { path = `system.special.${key}.value`; current = this.system.special[key].value; label = key === "schmerztoleranz" ? "Schmerztoleranz" : key === "adrenalin" ? "Adrenalin" : "Meditation"; }
-    else if (type === "custom" || type === "psi") { item = this.items.get(key); path = "system.value"; current = item.system.value; label = item.name; }
+    else if (type === "custom" || type === "psi") { item = this.items.get(key); if (!item) return; path = "system.value"; current = item.system.value; label = item.name; }
+    else return;
+    if (type === "special" && key === "schmerztoleranz" && current >= 10) return ui.notifications.warn(game.i18n.localize("NR.Advance.Max"));
     if (type === "attribute" && this.system.awakened && (key in NR.awakened.physical || key === "wa")) {
       return ui.notifications.warn(game.i18n.localize("NR.Awakened.UpgradeOnly"));
     }

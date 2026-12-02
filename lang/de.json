@@ -429,6 +429,7 @@
       "Tooltip": "Steigern",
       "Prompt": "<strong>{label}</strong> von {from} auf {to} steigern für <strong>{cost} EP</strong>? (verfügbar: {xp})",
       "NotEnough": "Nicht genug Erfahrungspunkte!",
+      "Max": "Dieser Wert ist bereits auf dem Maximum.",
       "Done": "{name} steigert {label} auf {to} ({cost} EP)."
     },
     "Progress": {
@@ -612,6 +613,7 @@
       "ClinchStart": "Clinch ansetzen (statt Schaden)",
       "ClinchBreak": "Clinch: befreien bzw. auflösen",
       "ClinchBusy": "Einer der Beteiligten ist bereits in einem Clinch (ein Clinch je Ringer).",
+      "ClinchUnavailable": "Clinch nicht möglich: Keine Spielleitung erreichbar, die den Gegner ändern darf.",
       "ClinchStarted": "{holder} hält {target} im Clinch: {target} hat Kampfnachteil (−2W auf alle Proben außer Schadenswiderstand).",
       "ClinchEnded": "Der Clinch zwischen {a} und {b} ist aufgelöst.",
       "ClinchOut": "Clinch zwischen {a} und {b} beendet, weil ein Beteiligter ausgeschieden ist (Hinweis an die SL).",

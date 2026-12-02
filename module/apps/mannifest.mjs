@@ -91,6 +91,7 @@ export async function promptImport(targetActor = null) {
     input.type = "file";
     input.accept = ".json,application/json";
     input.addEventListener("change", () => resolve(input.files?.[0] ?? null));
+    input.addEventListener("cancel", () => resolve(null));
     input.click();
   });
   if (!file) return null;
@@ -274,7 +275,7 @@ export async function importMannifest(json, { targetActor = null } = {}) {
   // Ergänzungen: Robotik je Zone, Implantate, Katalog-IDs
   const extra = [];
   const augDoc = name => augs.find(a => a.name.startsWith(name));
-  const addAug = (doc, patch) => { if (!doc) return; const o = doc.toObject(); delete o._id; foundry.utils.mergeObject(o, patch); extra.push(o); };
+  const addAug = (doc, patch) => { if (!doc) return; extra.push(NR.cloneFromCompendium(doc, patch)); };
   const upgradeDoc = { ge: "Robotik-Upgrade: Geschick", st: "Robotik-Upgrade: Stärke", ko: "Robotik-Upgrade: Konstitution", be: "Robotik-Upgrade: Beweglichkeit" };
   for (const [z, v] of zones) {
     const model = MODELS[v.modell] ?? MODELS[slug(v.modell)];
@@ -304,7 +305,7 @@ export async function importMannifest(json, { targetActor = null } = {}) {
   for (const e of ch.equipment ?? []) {
     const doc = findDoc(shopAll, e.id, e.name);
     if (doc) {
-      const o = doc.toObject(); delete o._id;
+      const o = NR.cloneFromCompendium(doc);
       o.system.quantity = Number(e.qty) || 1;
       foundry.utils.setProperty(o, "flags.noreturn.mannifestId", e.id);
       extra.push(o);
@@ -427,8 +428,10 @@ export function exportMannifest(actor) {
     const modelId = awakened ? "erwachter" : (Object.entries(MODELS).find(([, n]) => model?.name.endsWith(n))?.[0] ?? slug(model?.system.model || model?.name));
     robotik[`zone_${z}`] = { modell: modelId, upgrades: up };
   }
+  const usedImpUids = new Set(); // mehrere Instanzen desselben Implantats dürfen nicht dieselbe uid erhalten
   const implantate = augs.filter(a => a.system.kind === "implantat" && !a.system.fullBody).map(a => {
-    const prevImp = (base.implantate ?? []).find(i => i.id === a.getFlag("noreturn", "mannifestId"));
+    const prevImp = (base.implantate ?? []).find(i => i.id === a.getFlag("noreturn", "mannifestId") && !usedImpUids.has(i.uid));
+    if (prevImp?.uid) usedImpUids.add(prevImp.uid);
     return { uid: prevImp?.uid ?? `implant-${foundry.utils.randomID()}`, id: idOf(a), zoneId: a.system.zone ? `zone_${a.system.zone}` : null, weaponId: prevImp?.weaponId ?? null, skillId: prevImp?.skillId ?? null };
   });
 
@@ -453,8 +456,10 @@ export function exportMannifest(actor) {
 
   // Vor- & Nachteile
   const prevAdv = [...(base.advantages ?? []), ...(base.disadvantages ?? [])];
+  const usedAdvUids = new Set(); // mehrere Instanzen (z. B. Schwaches Attribut, Meisterschaft) → je eine eigene uid
   const advEntry = item => {
-    const old = prevAdv.find(p => canon(item.name).startsWith(canon(ALIASES[p.id] ?? p.id)));
+    const old = prevAdv.find(p => !usedAdvUids.has(p.uid) && canon(item.name).startsWith(canon(ALIASES[p.id] ?? p.id)));
+    if (old?.uid) usedAdvUids.add(old.uid);
     const e = { id: old?.id ?? slug(item.name), uid: old?.uid ?? foundry.utils.randomID() };
     const mastery = (item.system.modifiers ?? []).find(m => m.target?.startsWith("skills."));
     if (item.name.startsWith("Meisterschaft")) {

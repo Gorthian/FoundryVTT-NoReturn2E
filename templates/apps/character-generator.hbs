@@ -56,7 +56,7 @@
       <p class="nr-hint">{{localize "NR.Gen.Hint.concept"}}</p>
       {{#if isEdit}}
       <p class="nr-hint"><i class="fa-solid fa-user-pen"></i> <strong>{{localize "NR.Gen.EditNote"}}</strong></p>
-      {{#if unmanaged.length}}<p class="nr-hint">{{localize "NR.Gen.EditUnmanaged"}} {{unmanaged}}</p>{{/if}}
+      {{#if unmanaged.length}}<p class="nr-hint">{{localize "NR.Gen.EditUnmanaged"}} {{nrJoin unmanaged ", "}}</p>{{/if}}
       {{/if}}
       <div class="nr-gen-concept">
         <img src="{{s.img}}" class="nr-portrait" data-action="pickImage" alt="">

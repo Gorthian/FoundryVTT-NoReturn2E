@@ -429,6 +429,7 @@
       "Tooltip": "Advance",
       "Prompt": "Raise <strong>{label}</strong> from {from} to {to} for <strong>{cost} XP</strong>? (available: {xp})",
       "NotEnough": "Not enough XP!",
+      "Max": "This value is already at its maximum.",
       "Done": "{name} raises {label} to {to} ({cost} XP)."
     },
     "Progress": {
@@ -612,6 +613,7 @@
       "ClinchStart": "Start clinch (instead of damage)",
       "ClinchBreak": "Clinch: break free / release",
       "ClinchBusy": "One of the fighters is already in a clinch (one clinch per wrestler).",
+      "ClinchUnavailable": "Clinch not possible: no GM available to update the opponent.",
       "ClinchStarted": "{holder} holds {target} in a clinch: {target} is at a combat disadvantage (−2D on all checks except damage resistance).",
       "ClinchEnded": "The clinch between {a} and {b} is released.",
       "ClinchOut": "Clinch between {a} and {b} ended because a participant is out (note for the GM).",

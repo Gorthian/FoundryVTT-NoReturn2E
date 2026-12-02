@@ -115,8 +115,9 @@ export class NRItem extends foundry.documents.Item {
         ui.notifications.warn(game.i18n.format("NR.Style.NoUsesLeft", { name: this.name }));
         return null;
       }
-      if (this.isOwner) await this.update({ "system.uses.value": s.uses.value - 1 });
-      usesText = game.i18n.format("NR.Style.UsesLeft", { n: Math.max(0, s.uses.value - 1), max: s.uses.max, per: s.uses.per });
+      const next = Math.max(0, s.uses.value - 1); // vor dem Update berechnen (s ist live)
+      if (this.isOwner) await this.update({ "system.uses.value": next });
+      usesText = game.i18n.format("NR.Style.UsesLeft", { n: next, max: s.uses.max, per: s.uses.per });
     }
     return this.toChat({ hint: s.hint, usesText });
   }
