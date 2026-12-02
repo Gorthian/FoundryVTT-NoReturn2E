@@ -544,10 +544,10 @@ export async function collectPower(actor) {
     await actor.update({ "system.combat.psiCollected": 0 });
     const fail = collected > 0 ? await rollPsiFail(collected, { post: false, overload: true }) : null;
     if (fail) fail.lines = await applyPsiFail(actor, fail, {});
+    res.extraRolls = fail?.rolls ?? [];
     res.options.extraHtml = `<p class="nr-bad">${game.i18n.localize("NR.Psi.Overload")}</p>` +
       (fail ? await renderTemplate("systems/noreturn/templates/chat/psi-fail.hbs", fail) : "");
   }
-  res.extraRolls = fail?.rolls ?? [];
   return postPoolMessage(res);
 }
 
