@@ -229,12 +229,14 @@ function emitAdvanced(worldTime, delta) {
   if (!delta || game.users.activeGM?.id !== game.user.id) return;
   const from = worldTime - delta;
   const crossed = (unit) => Math.floor(worldTime / unit) - Math.floor(from / unit);
-  const periods = t => { const d = getDate(t); return (d.year - TIME.yearZero) * 18 + d.segment; };
+  const date = getDate(worldTime);
+  const previous = getDate(from);
+  const periods = d => (d.year - TIME.yearZero) * 18 + d.segment;
   const info = {
-    from, to: worldTime, delta, date: getDate(worldTime), previous: getDate(from),
+    from, to: worldTime, delta, date, previous,
     crossed: {
       minutes: crossed(60), hours: crossed(3600), days: crossed(TIME.secondsPerDay),
-      zonats: periods(worldTime) - periods(from), years: getDate(worldTime).year - getDate(from).year
+      zonats: periods(date) - periods(previous), years: date.year - previous.year
     }
   };
   /**

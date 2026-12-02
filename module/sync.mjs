@@ -4,7 +4,7 @@
  * Zuordnung und Unterschiede: sync-diff.mjs.
  */
 import { NRItem } from "./documents/item.mjs";
-import { makeCatalog, findCatalogDoc, diffItemData, diffEffects, diffMacro, diffTable, diffJournal } from "./sync-diff.mjs";
+import { makeCatalog, findCatalogDoc, sourceOf, diffItemData, diffEffects, diffMacro, diffTable, diffJournal } from "./sync-diff.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -57,9 +57,11 @@ const WORLD_DOC_TYPES = {
   JournalEntry: { collection: () => game.journal, diff: diffJournal }
 };
 
-const sourceOf = doc => doc._stats?.compendiumSource ?? doc.flags?.core?.sourceId;
+/** Platzhalter-Icons, die durch das Katalog-Icon ersetzt werden dürfen (einmal aufgebaut). */
+let defaultIconsCache = null;
+const defaultIcons = () => defaultIconsCache ??= [Item.DEFAULT_ICON, ...Object.values(NRItem.DEFAULT_ICONS)];
 
-const isCompendiumLinked = item => String(item._stats?.compendiumSource ?? item.flags?.core?.sourceId ?? "").startsWith(`Compendium.${SYSTEM_ID}.`)
+const isCompendiumLinked = item => String(sourceOf(item) ?? "").startsWith(`Compendium.${SYSTEM_ID}.`)
   || (item.type === "styleSkill" && !!item._source.system.key);
 
 /**
@@ -68,7 +70,6 @@ const isCompendiumLinked = item => String(item._stats?.compendiumSource ?? item.
  */
 export function planActor(actor, catalog) {
   const plan = { actor, entries: [], orphans: [], current: 0, custom: 0, excluded: 0 };
-  const defaultIcons = [Item.DEFAULT_ICON, ...Object.values(NRItem.DEFAULT_ICONS)];
   for (const item of actor.items) {
     if (item.type === "skill" && item.system.category === "sprache") { plan.custom++; continue; }
     if (item.getFlag(SYSTEM_ID, "noSync")) { plan.excluded++; continue; }
@@ -78,7 +79,7 @@ export function planActor(actor, catalog) {
       continue;
     }
     const { doc, how } = hit;
-    const { changes, patch } = diffItemData(item.toObject(), doc.toObject(), { defaultIcons });
+    const { changes, patch } = diffItemData(item.toObject(), doc.toObject(), { defaultIcons: defaultIcons() });
     const fx = diffEffects(item.effects.map(e => e.toObject()), doc.effects.map(e => e.toObject()));
     if (!changes.length && !fx.changes.length) { plan.current++; continue; }
     // Herkunft nachtragen, damit künftige Abgleiche eindeutig zuordnen
@@ -109,7 +110,6 @@ export function planWorldDocs(catalog) {
     actor: { id: "world-docs", name: L("NR.Sync.WorldDocs"), isOwner: true },
     docs: true, entries: [], orphans: [], current: 0, custom: 0, excluded: 0
   };
-  const defaultIcons = [Item.DEFAULT_ICON, ...Object.values(NRItem.DEFAULT_ICONS)];
   const collections = [
     ...Object.entries(WORLD_DOC_TYPES).map(([name, t]) => [name, t.collection(), t.diff]),
     ["Item", game.items, null]
@@ -124,10 +124,9 @@ export function planWorldDocs(catalog) {
       if (!cat) { plan.orphans.push(doc); continue; }
       let r;
       if (name === "Item") {
-        const d = diffItemData(doc.toObject(), cat.toObject(), { defaultIcons });
+        const d = diffItemData(doc.toObject(), cat.toObject(), { defaultIcons: defaultIcons() });
         const fx = diffEffects(doc.effects.map(e => e.toObject()), cat.effects.map(e => e.toObject()));
         r = { changes: [...d.changes, ...fx.changes], patch: d.patch, ops: { effects: fx } };
-        if (!d.changes.length && !fx.changes.length) r.changes = [];
       } else r = diff(doc.toObject(), cat.toObject());
       if (!r.changes.length) { plan.current++; continue; }
       plan.entries.push({ item: doc, doc: cat, how: "source", changes: r.changes, fx: { changes: [] }, patch: r.patch, ops: r.ops, selected: true });
@@ -264,7 +263,7 @@ export class NRCompendiumSync extends HandlebarsApplicationMixin(ApplicationV2) 
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    if (this.result) return Object.assign(context, { result: this.result, isWorld: this.isWorld });
+    if (this.result) return Object.assign(context, { result: this.result });
     const plans = await this._loadPlans();
     const typeLabel = d => (d.documentName === "Item" ? L(`TYPES.Item.${d.type}`) : L(`DOCUMENT.${d.documentName}`));
     const view = plans.map(p => ({
@@ -287,7 +286,6 @@ export class NRCompendiumSync extends HandlebarsApplicationMixin(ApplicationV2) 
     })).filter(p => p.hasWork || !this.isWorld);
     return Object.assign(context, {
       plans: view,
-      isWorld: this.isWorld,
       empty: !view.some(p => p.hasWork),
       total: view.reduce((n, p) => n + p.entries.length, 0)
     });

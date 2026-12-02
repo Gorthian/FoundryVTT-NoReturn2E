@@ -4,16 +4,15 @@
  * Zeiträume des Regelwerks (alle 10 min, je Stunde, je Tag) werden nur als Hinweis ausgegeben.
  */
 
+import { addChange, controlledActors } from "./util.mjs";
+
 const ICON = "icons/svg/";
 
 /**
- * Änderung „addiere n auf system.timedMalus“ (v13: mode, v14: type). Bewusst nicht tempMalus: Das Bogenfeld
+ * Änderung „addiere n auf system.timedMalus“. Bewusst nicht tempMalus: Das Bogenfeld
  * system.tempMalus ist eine Eingabe; ein abgeleiteter Wert würde beim Speichern dauerhaft hineingeschrieben.
  */
-export function addTempMalus(n) {
-  const base = { key: "system.timedMalus", value: String(n) };
-  return game.release?.generation >= 14 ? { ...base, type: "add" } : { ...base, mode: CONST.ACTIVE_EFFECT_MODES.ADD };
-}
+const timedMalus = n => addChange("system.timedMalus", n);
 
 /** Definition der Systemzustände. Namen kommen aus NR.Condition.<id>. */
 const STATUS_DEFS = [
@@ -52,7 +51,7 @@ export function registerStatusEffects() {
       _id: def.id.padEnd(16, "0").slice(0, 16),
       name: `NR.Condition.${def.id}`,
       img: def.img,
-      ...(def.malus ? { changes: [addTempMalus(def.malus)] } : {})
+      ...(def.malus ? { changes: [timedMalus(def.malus)] } : {})
     });
   }
 }
@@ -167,8 +166,7 @@ export async function applyHazard(actor, hazardId, category = 1, { protectedGear
 /** SL-Dialog: Gefahr wählen, auf markierte Tokens anwenden und Zeitraum-Hinweis im Chat ausgeben. */
 export async function hazardDialog() {
   if (!game.user.isGM) return ui.notifications.warn(game.i18n.localize("NR.Hazard.GMOnly"));
-  const tokens = canvas.tokens?.controlled ?? [];
-  const actors = [...new Map(tokens.filter(t => t.actor).map(t => [t.actor.uuid, t.actor])).values()];
+  const actors = controlledActors();
   if (!actors.length) return ui.notifications.warn(game.i18n.localize("NR.Hazard.NoTokens"));
 
   const opts = Object.keys(HAZARDS).map(id => `<option value="${id}">${game.i18n.localize(`NR.Hazard.${id}.name`)}</option>`).join("");

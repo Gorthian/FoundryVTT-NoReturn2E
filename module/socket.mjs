@@ -2,7 +2,8 @@
  * Socket-Anbindung: Aktionen, für die Spieler keine Rechte haben (z. B. Schaden an fremden
  * Zielen bei Flächenangriffen), werden an eine aktive Spielleitung delegiert.
  */
-import { addTimedEffect, addChange } from "./timed.mjs";
+import { addTimedEffect } from "./timed.mjs";
+import { addChange } from "./util.mjs";
 
 const CHANNEL = "system.noreturn";
 

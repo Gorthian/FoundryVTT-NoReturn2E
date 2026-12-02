@@ -3,7 +3,6 @@
 Werte aus den Waffen- und Rüstungsprofilen, Beschreibungen als Kurzfassung."""
 from .common import icon, p
 
-S = 226  # Seitenanker
 
 def weapon(name, cat, *, st=False, pts=0, formula="", atk=0, parry=0, block=0, modes=(), rd=0, rdf=0,
            ammo=0, cont="m", rng=None, ts=1, price=0, weight=0.0, dtype="wucht", pierce="", features="",

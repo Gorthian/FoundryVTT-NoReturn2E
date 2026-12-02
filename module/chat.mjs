@@ -1,7 +1,6 @@
 import { defendAgainst, rollDamage, resistFromMessage, applyCoupDeGrace } from "./combat.mjs";
 import { applyPsiDamage } from "./psi.mjs";
 import { rollPool } from "./dice/pool.mjs";
-import { NR } from "./config.mjs";
 import { applyDamageTo, applyBuffTo } from "./socket.mjs";
 import { startClinch } from "./style-actions.mjs";
 

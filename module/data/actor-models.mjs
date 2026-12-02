@@ -1,10 +1,7 @@
 import { NR } from "../config.mjs";
+import { int, str } from "./fields.mjs";
 
 const fields = foundry.data.fields;
-
-const int = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });
-const num = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, initial, ...opts });
-const str = (initial = "", opts = {}) => new fields.StringField({ required: true, blank: true, initial, ...opts });
 
 /**
  * Gemeinsames Schema für Charaktere und NSC/Kreaturen.
@@ -29,8 +26,7 @@ function creatureSchema() {
     zones[key] = new fields.SchemaField({
       damage: int(0, { min: 0 }),
       chronic: int(0, { min: 0 }),
-      destroyed: new fields.BooleanField({ initial: false }),
-      robotic: new fields.BooleanField({ initial: false })
+      destroyed: new fields.BooleanField({ initial: false })
     });
   }
 
@@ -294,7 +290,6 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const woundMalus = woundZones * 2;
     const nlMalus = pain >= 10 ? 0 : Math.floor(sys.nonLethal / 10);
     const holdMalus = actor.items.filter(i => i.type === "psiApp" && i.system.held).reduce((acc, i) => acc + sys.psiHold(i), 0);
-    const alcMalus = 0;
     sys.bonusDice = Math.max(0, sys.tempBonus) + Math.max(0, sys.timedBonus);
     const tempMalus = sys.tempMalus + sys.timedMalus;
     sys.malus = {
@@ -303,9 +298,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       temp: tempMalus,
       psiCollect: sys.combat.psiCollected,
       hold: holdMalus,
-      alcohol: alcMalus,
       physical: woundMalus + nlMalus + Math.max(0, tempMalus),
-      total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus + alcMalus)
+      total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus)
     };
     sys.unconscious = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.ko.total;
     sys.immobile = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.be.total;

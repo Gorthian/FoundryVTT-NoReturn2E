@@ -1,10 +1,8 @@
 import { NR } from "../config.mjs";
+import { int, num, str } from "./fields.mjs";
 
 const fields = foundry.data.fields;
 
-const int = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, integer: true, initial, ...opts });
-const num = (initial = 0, opts = {}) => new fields.NumberField({ required: true, nullable: false, initial, ...opts });
-const str = (initial = "", opts = {}) => new fields.StringField({ required: true, blank: true, initial, ...opts });
 const bool = (initial = false) => new fields.BooleanField({ initial });
 const html = () => new fields.HTMLField({ required: true, blank: true });
 
@@ -71,10 +69,6 @@ export class WeaponData extends NRItemData {
       features: str(""),
       description: html()
     };
-  }
-
-  get isMelee() {
-    return !!NR.weaponCategories[this.category]?.melee;
   }
 
   get skillKey() {

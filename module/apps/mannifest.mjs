@@ -75,11 +75,6 @@ function skillKey(id) {
   return Object.entries(NR.skills).find(([k, v]) => canon(k) === c || canon(v.labelDe ?? v.label) === c || canon(v.label) === c)?.[0] ?? null;
 }
 
-/** Eigener Fertigkeitsschlüssel → Verlags-ID (snake_case ohne Umlaute). */
-function skillId(key) {
-  return slug(NR.skills[key]?.labelDe ?? NR.skills[key]?.label ?? key);
-}
-
 /* -------------------------------------------- */
 /*  Import                                       */
 /* -------------------------------------------- */
@@ -375,7 +370,7 @@ export function exportMannifest(actor) {
   // Fertigkeiten (Basiswerte)
   const skills = {};
   const prevSkill = Object.fromEntries(Object.keys(base.skills ?? {}).map(id => [skillKey(id), id]));
-  for (const [k, v] of Object.entries(sys.skills)) if (v.value > 0) skills[prevSkill[k] ?? (NR.skills[k] ? k : skillId(k))] = v.value;
+  for (const [k, v] of Object.entries(sys.skills)) if (v.value > 0) skills[prevSkill[k] ?? k] = v.value;
   const languages = {};
   for (const l of items("skill").filter(i => i.system.category === "sprache")) languages[l.name.replace(/\s*\(Muttersprache\)$/, "")] = l.system.value;
   const motherTongue = items("skill").find(i => i.system.native)?.name.replace(/\s*\(Muttersprache\)$/, "") ?? base.motherTongue ?? "Babel";
@@ -384,7 +379,8 @@ export function exportMannifest(actor) {
   // Abnormitäten, Eigenschaften
   const abn = items("abnormality");
   const prevAbn = prevIds(base.bioAbnormitaeten);
-  const bio = items("bioTrait").map(t => {
+  const bioItems = items("bioTrait");
+  const bio = bioItems.map(t => {
     const retract = /\(einziehbar\)/i.test(t.name);
     const prevEntry = [...(base.roboticAdaptations ?? []), ...(base.bioProperties ?? [])].find(p => canon(t.name).startsWith(canon(p.name)));
     return {
@@ -395,8 +391,8 @@ export function exportMannifest(actor) {
       ...(retract || prevEntry?.details ? { details: { ...(prevEntry?.details ?? {}), retractable: retract } } : {})
     };
   });
-  const conspicuities = bio.filter((b, i) => items("bioTrait")[i].system.kind === "auffaelligkeit");
-  const traitsOnly = bio.filter((b, i) => items("bioTrait")[i].system.kind !== "auffaelligkeit");
+  const conspicuities = bio.filter((b, i) => bioItems[i].system.kind === "auffaelligkeit");
+  const traitsOnly = bio.filter((b, i) => bioItems[i].system.kind !== "auffaelligkeit");
 
   // Augmentierung
   const augs = items("augment");

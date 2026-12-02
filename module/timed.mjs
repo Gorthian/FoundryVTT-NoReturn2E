@@ -10,24 +10,15 @@
 import { NR } from "./config.mjs";
 import { TIME, advance } from "./time.mjs";
 import { rollHitZone } from "./dice/pool.mjs";
+import { esc, controlledActors } from "./util.mjs";
 
 const SYSTEM_ID = "noreturn";
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
-const esc = s => foundry.utils.escapeHTML?.(String(s)) ?? String(s);
-
-/** Einheiten der Dauer in Sekunden. */
-export const UNIT_SECONDS = { round: TIME.roundSeconds, minute: 60, hour: 3600, day: 86400 };
 
 /* -------------------------------------------- */
 /*  Hilfsfunktionen                              */
 /* -------------------------------------------- */
-
-/** Änderung „addiere n auf <key>“ (v13: mode, v14: type). */
-export function addChange(key, n) {
-  const base = { key, value: String(n) };
-  return game.release?.generation >= 14 ? { ...base, type: "add" } : { ...base, mode: CONST.ACTIVE_EFFECT_MODES.ADD };
-}
 
 /**
  * Wertet eine einfache Formel mit KS aus („KS*2“, „30-KS“, „10-KS“, „5“). Ergebnis ganzzahlig und nie negativ.
@@ -119,7 +110,7 @@ const reportCard = (icon, title) => lines => `<div class="nr-card"><h3><i class=
 export async function addTimedEffect(actor, spec) {
   if (!actor) return null;
   const { value = null, unit = "minute" } = spec;
-  const seconds = value == null ? null : value * (UNIT_SECONDS[unit] ?? 60);
+  const seconds = value == null ? null : value * (TIME.units[unit] ?? 60);
   const timed = {
     unit, value, seconds,
     expiresAt: seconds == null ? null : game.time.worldTime + seconds,
@@ -366,7 +357,7 @@ async function onTimeAdvanced(info) {
  */
 export async function restParty(hours = 8, actors = null) {
   if (!game.user.isGM) return ui.notifications.warn(L("NR.Time.GmOnly"));
-  actors ??= [...new Map((canvas.tokens?.controlled ?? []).filter(t => isCreature(t.actor)).map(t => [t.actor.uuid, t.actor])).values()];
+  actors ??= controlledActors(isCreature);
   if (!actors.length) return ui.notifications.warn(L("NR.Timed.RestNoTokens"));
   await advance({ hours });
   const ok = [], short = [];
@@ -449,5 +440,5 @@ export function registerTimedHooks() {
 
 /** Öffentliche API: `game.noreturn.timed`. */
 export function timedApi() {
-  return { addTimedEffect, timedEffects, endTimedEffect, evalFormula, restParty, restHours, crossedDaily, units: UNIT_SECONDS };
+  return { addTimedEffect, timedEffects, endTimedEffect, evalFormula, restParty, restHours, crossedDaily, units: TIME.units };
 }

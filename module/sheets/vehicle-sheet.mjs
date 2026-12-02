@@ -33,7 +33,7 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const context = await super._prepareContext(options);
     const TE = foundry.applications.ux.TextEditor.implementation;
     Object.assign(context, {
-      actor: this.actor, system: this.actor.system, config: NR, editable: this.isEditable,
+      actor: this.actor, system: this.actor.system,
       fields: this.actor.system.schema.fields,
       categories: { boden: "Bodenfahrzeug", wasser: "Wasserfahrzeug", luft: "Fluggerät", raum: "Raumfahrzeug" },
       mkOptions: NR.materialCategories, tsOptions: NR.techLevels,

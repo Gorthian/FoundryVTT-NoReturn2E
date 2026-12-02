@@ -28,7 +28,7 @@ export const USER_FIELDS = {
 export const HTML_FIELDS = new Set(["description", "hint"]);
 
 /** Namen, deren Skill-Modifikatoren der Generator je Charakter individuell setzt. */
-const SKILL_MOD_NAMES = /^(N²|Mysteriöses Implantat|Meisterschaft)/;
+export const SKILL_MOD_NAMES = /^(N²|Mysteriöses Implantat|Meisterschaft)/;
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -47,6 +47,9 @@ export function makeCatalog(docs) {
   return { byUuid, byType };
 }
 
+/** Kompendiumquelle eines Dokuments (UUID) oder undefined. */
+export const sourceOf = doc => doc._stats?.compendiumSource ?? doc.flags?.core?.sourceId;
+
 /**
  * Katalogeintrag zu einem Item finden.
  * Reihenfolge: Herkunft (compendiumSource / sourceId) → gespeicherter Schlüssel `system.key` →
@@ -54,7 +57,7 @@ export function makeCatalog(docs) {
  * @returns {{doc: object, how: "source"|"key"|"name"|"fuzzy"}|null}
  */
 export function findCatalogDoc(item, catalog, { strict = false } = {}) {
-  const src = item._stats?.compendiumSource ?? item.flags?.core?.sourceId;
+  const src = sourceOf(item);
   if (src && catalog.byUuid.has(src)) return { doc: catalog.byUuid.get(src), how: "source" };
 
   const cands = catalog.byType.get(item.type) ?? [];

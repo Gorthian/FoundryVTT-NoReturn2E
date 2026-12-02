@@ -1,12 +1,12 @@
 import { applyChatMode } from "./dice/pool.mjs";
 import { applyBuffTo } from "./socket.mjs";
+import { esc } from "./util.mjs";
 
 /**
  * Aktive Style-Skills, die eine Probe mit anschließender Wirkung auf Ziele verbinden
  * (Der Doktor, Mixology, Sterne-Küche, Rüttelflug, Power Nap).
  */
 
-const esc = s => foundry.utils.escapeHTML?.(String(s)) ?? String(s);
 
 /** Ziele der Wirkung: markierte Tokens, sonst der Akteur selbst. */
 function buffTargets(actor) {

@@ -18,7 +18,6 @@
   --accent: #8b1a1a;
   --accent-on-ink: #d64541;
   --blood-deep: #580e0f;
-  --blood-dark: #2a0d0c;
   --fog-100: #d0d0d0;
   --fog-300: #a0a0a0;
   --fog-500: #707070;
@@ -38,13 +37,10 @@
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
-  --space-6: 24px;
-  --space-10: 40px;
 
   /* Radius */
   --radius-none: 0;
   --radius-sm: 2px;
-  --radius-md: 4px;
 
   /* Biohazard-Motiv (drei Ringe, wie im Cover) */
   --nr-hazard-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%230a0303' stroke-width='9'%3E%3Ccircle cx='100' cy='68' r='46'/%3E%3Ccircle cx='68' cy='124' r='46'/%3E%3Ccircle cx='132' cy='124' r='46'/%3E%3C/svg%3E");
@@ -295,6 +291,7 @@
   border-radius: var(--radius-none);
   padding: var(--space-1);
   position: relative;
+  text-align: center;
 }
 /* Leiden-Stufen: zunehmend dicker roter Rahmen */
 .noreturn .nr-attribute.leiden-1 { box-shadow: inset 0 0 0 1px var(--accent); }
@@ -607,7 +604,6 @@
 .noreturn .nr-skill-group h4.nr-subhead { margin: 0 0 3px; padding: 1px 0 2px; background: transparent; }
 .noreturn .nr-skill-group h4.nr-subhead a { justify-content: center; gap: var(--space-2); }
 .noreturn .nr-psi-power-head h4.nr-subhead { text-align: left; border: none; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 20px; }
-.noreturn .nr-attribute { text-align: center; }
 
 /* -------------------------------------------- */
 /*  Charaktergenerator                           */
@@ -617,7 +613,7 @@
 .nr-gen-nav { flex: 0 0 190px; display: flex; flex-direction: column; gap: 2px; padding: 8px 6px; border-right: 1px solid var(--parchment-500); background: rgba(0,0,0,0.06); overflow-y: auto; }
 .nr-gen-step { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; color: var(--ink-dim); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.5px; }
 .nr-gen-step i { width: 18px; text-align: center; }
-.nr-gen-step span:not(.nr-gen-badge) { flex: 1; }
+.nr-gen-step span:not(.nr-gen-badge) { flex: 1; line-height: 1.1; }
 .nr-gen-step.done { color: var(--ink); }
 .nr-gen-step.done i { color: #2f6b3a; }
 .nr-gen-step.active { background: linear-gradient(90deg, rgba(139,26,26,0.18), transparent); color: var(--ink); border-left: 3px solid var(--accent); }
@@ -699,8 +695,6 @@
   background: var(--surface); color: var(--ink); border: 1px solid var(--parchment-500);
 }
 .noreturn.nr-generator .nr-section-title, .noreturn.nr-generator h2, .noreturn.nr-generator h3, .noreturn.nr-generator h4 { background: none; color: var(--accent); }
-.nr-gen-step { color: var(--ink-dim); }
-.nr-gen-step span:not(.nr-gen-badge) { line-height: 1.1; }
 .noreturn.nr-generator .window-content, .noreturn.nr-generator .nr-gen-card, .noreturn.nr-generator .nr-gen-row, .noreturn.nr-generator label, .noreturn.nr-generator td { color: var(--ink); }
 .noreturn.nr-generator .nr-gen-card .nr-hint, .noreturn.nr-generator .nr-gen-desc { color: var(--ink-dim); }
 .noreturn.nr-generator .nr-gen-card .nr-good, .noreturn.nr-generator .nr-good { color: #2f6b3a; }

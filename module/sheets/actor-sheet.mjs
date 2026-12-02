@@ -53,7 +53,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       resetDefenses: NRActorSheet.#onResetDefenses,
       hitZone: NRActorSheet.#onHitZone,
       itemQuantity: NRActorSheet.#onItemQuantity,
-      itemValue: NRActorSheet.#onItemValue,
       overdrive: NRActorSheet.#onOverdrive,
       empHit: NRActorSheet.#onEmpHit,
       switchPersonality: NRActorSheet.#onSwitchPersonality,
@@ -128,7 +127,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }));
     const knownKeys = new Set(powers.map(p => p.item.system.key));
     const orphanApps = byType("psiApp").filter(a => !knownKeys.has(a.system.power)).map(a => ({ item: a, diff: NR.psiDifficulties[a.system.difficulty]?.label, power: NR.psiPowers[a.system.power]?.label }));
-    const heldApps = byType("psiApp").filter(a => a.system.held);
 
     // Körperzonen-Layout (Sicht von vorne)
     const z = sys.zoneData;
@@ -140,13 +138,13 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const enrich = async html => TE().enrichHTML(html ?? "", { relativeTo: actor, secrets: actor.isOwner });
 
     Object.assign(context, {
-      actor, system: sys, source: actor.system._source ?? actor._source.system, config: NR,
+      actor, system: sys,
       isCharacter: actor.type === "character", isNpc: actor.type === "npc",
-      editable: this.isEditable, owner: actor.isOwner, gm: game.user.isGM,
+      editable: this.isEditable,
       awakened: sys.awakened, upgradeOnly: sys.awakened ? { ge: true, st: true, ko: true, be: true, wa: true } : {},
       skillGroups, customSkills, weapons, armor, komfort, komfortMalus: Math.max(0, komfort - sys.attr.ko.total),
-      body, zones: Object.values(z),
-      powers, orphanApps, heldApps, psiAllowed: sys.speciesItem ? sys.speciesItem.system.psi : true,
+      body,
+      powers, orphanApps, psiAllowed: sys.speciesItem ? sys.speciesItem.system.psi : true,
       species: byType("species")[0] ?? null,
       abnormalities: rows("abnormality"), bioTraits: rows("bioTrait"),
       advantages: rows("advantage", i => i.system.kind === "vorteil"),
@@ -156,7 +154,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       hasSplit: actor.styleLevel("split") > 0, clinch: actor.getFlag("noreturn", "clinch") ?? null, styleSkills: rows("styleSkill"), augments: rows("augment"), diseases: rows("disease"),
       gear: rows("gear"), ammo: rows("ammo"), timedEffects: timedEffects(actor),
       adrenalinPips: Array.from({ length: sys.adrenalinMax }, (_, i) => ({ used: i >= sys.adrenalinLeft })),
-      meditationPips: Array.from({ length: sys.meditationMax }, (_, i) => ({ used: i >= sys.meditationLeft })),
       enrichedBiography: await enrich(sys.biography),
       enrichedNotes: await enrich(sys.notes),
       enrichedWanted: await enrich(sys.wanted),
@@ -428,15 +425,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.actor.empHit();
   }
 
-  static async #onItemValue(event, target) {
-    if (!this.isEditable) return;
-    const item = this._getItem(target);
-    if (!item) return;
-    const delta = Number(target.dataset.delta) || 0;
-    const path = target.dataset.path ?? "system.value";
-    return item.update({ [path]: Math.max(0, foundry.utils.getProperty(item, path) + delta) });
-  }
-
   /* -------------------------------------------- */
   /*  Eingaben in eingebetteten Items             */
   /* -------------------------------------------- */
@@ -455,13 +443,5 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       return;
     }
     return super._onChangeForm(formConfig, event);
-  }
-
-  /** @override – Item-Felder nicht in das Actor-Update aufnehmen. */
-  _prepareSubmitData(event, form, formData, updateData) {
-    for (const key of Object.keys(formData.object)) {
-      if (key.startsWith("items.")) delete formData.object[key];
-    }
-    return super._prepareSubmitData(event, form, formData, updateData);
   }
 }
