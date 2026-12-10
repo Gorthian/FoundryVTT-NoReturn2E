@@ -25,7 +25,7 @@ export const USER_FIELDS = {
 };
 
 /** HTML-Textfelder: in der Vorschau nur als „Text geändert“ angezeigt. */
-export const HTML_FIELDS = new Set(["description", "hint"]);
+export const HTML_FIELDS = new Set(["description", "hint", "text.content"]);
 
 /** Namen, deren Skill-Modifikatoren der Generator je Charakter individuell setzt. */
 export const SKILL_MOD_NAMES = /^(N²|Mysteriöses Implantat|Meisterschaft)/;
@@ -180,7 +180,7 @@ function diffFields(cur, tgt, fields) {
     const to = getPath(tgt, f);
     if (to === undefined) continue;
     const from = getPath(cur, f);
-    if (!eq(from, to)) changes.push({ path: f, from, to, html: f === "text.content" });
+    if (!eq(from, to)) changes.push({ path: f, from, to, html: HTML_FIELDS.has(f) || HTML_FIELDS.has(f.split(".").pop()) });
   }
   return changes;
 }

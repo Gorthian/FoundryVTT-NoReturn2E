@@ -1,5 +1,6 @@
 import { NR } from "../config.mjs";
 import { makeCatalog, findCatalogDoc, SKILL_MOD_NAMES } from "../sync-diff.mjs";
+import { esc } from "../util.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2, DialogV2 } = foundry.applications.api;
 
@@ -267,7 +268,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     if (cartCost > money) warn(8, game.i18n.format("NR.Gen.Issue.Money", { n: cartCost - money }));
     if (s.traits.length !== 3) warn(9, game.i18n.format("NR.Gen.Issue.Traits", { n: s.traits.length }));
     if (!s.butterfly.choice) warn(9, game.i18n.localize("NR.Gen.Issue.Butterfly"));
-    const capacity = awakened ? this._awakenedCapacity() : 0;
+    const { used: capacity, parts: capacityParts } = awakened ? this._awakenedCapacity() : { used: 0, parts: [] };
     if (awakened) {
       for (const u of s.abnormalities) if (!d.byId.get(u)?.name.startsWith("Mysteriöses Implantat")) warn(2, game.i18n.format("NR.Gen.Issue.AwakenedAbnormal", { n: d.byId.get(u)?.name }));
       for (const [u, lvl] of Object.entries(s.bioTraits)) {
@@ -284,32 +285,25 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       gp, spent, available, left: available - spent, level, extraGp, money, cartCost, moneyLeft: money - cartCost, restricted,
       markersGained, markersSpent, disadvantages, bioTotal, bioBudget, hiddenTotal, covers, isMutant, awakened, psiAllowed, freePowers,
       capacity,
-      capacityParts: awakened ? this._awakenedCapacityParts() : [],
+      capacityParts,
       hasN2, hasImplant, hasMastery, hasMeditation, hmo: !!hmoDoc, hmoVariant: hmoDoc?.system.variant ?? "",
       tiers, hierarchyOk, issues, attrMax, attrCostOf, nativeLevel, extraTalented: advDocs.some(a => a.name.startsWith("Extrem talentiert"))
     };
   }
 
-  /** Erwachte: Aufschlüsselung der Kapazität je Ganzkörper-Paket (S. 146: GE/BE 0,5, ST/KO 0,25 je Stufe). */
-  _awakenedCapacityParts() {
+  /** Erwachte: verbrauchte Kapazität je Zone und Aufschlüsselung je Ganzkörper-Paket (S. 146: GE/BE 0,5, ST/KO 0,25 je Stufe). */
+  _awakenedCapacity() {
+    let used = 0;
     const parts = [];
     for (const [u, q] of Object.entries(this.gen.cart)) {
       const i = this.data.byId.get(u);
       if (i?.type !== "augment" || !i.system.fullBody || !q) continue;
       const per = i.system.capacityCost || 0;
-      parts.push({ name: i.name.replace(/^Ganzkörper:\s*/, "").replace(/\s*\(\+\d+\)$/, ""), q, per: per.toLocaleString("de-DE"), total: (per * q).toLocaleString("de-DE") });
+      const sub = per * q;
+      used += sub;
+      parts.push({ name: i.name.replace(/^Ganzkörper:\s*/, "").replace(/\s*\(\+\d+\)$/, ""), q, per: per.toLocaleString("de-DE"), total: sub.toLocaleString("de-DE") });
     }
-    return parts;
-  }
-
-  /** Erwachte: verbrauchte Kapazität je Zone durch Ganzkörper-Pakete im Warenkorb. */
-  _awakenedCapacity() {
-    let used = 0;
-    for (const [u, q] of Object.entries(this.gen.cart)) {
-      const i = this.data.byId.get(u);
-      if (i?.type === "augment" && i.system.fullBody) used += (i.system.capacityCost || 0) * q;
-    }
-    return used;
+    return { used, parts };
   }
 
   /** Endwerte der Attribute inkl. Spezies- und Mutantenboni. */
@@ -876,7 +870,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       else if (wasAwakened) update["system.special.schmerztoleranz.value"] = 3;
     }
     for (const k of Object.keys(NR.skills)) update[`system.skills.${k}.value`] = s.skills[k] ?? 0;
-    if (s.biography.trim()) update["system.biography"] = `${a.system.biography ?? ""}<p>${foundry.utils.escapeHTML(s.biography)}</p>`;
+    if (s.biography.trim()) update["system.biography"] = `${a.system.biography ?? ""}<p>${esc(s.biography)}</p>`;
     await a.update(update);
     return a;
   }
@@ -896,7 +890,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
       organismus: { base: sp?.system.organismus ?? 100, loss: 0 },
       money: c.moneyLeft,
       details: { species: sp?.name ?? "", concept: s.concept, gender: s.gender, age: s.age },
-      biography: s.biography ? `<p>${foundry.utils.escapeHTML ? foundry.utils.escapeHTML(s.biography) : s.biography}</p>` : "",
+      biography: s.biography ? `<p>${esc(s.biography)}</p>` : "",
       progress: {
         powerLevel: s.powerLevel, gpMoney: s.moneyGp, gpExtra: c.extraGp, butterfly: s.butterfly.choice, butterfly2: s.butterfly.choice2,
         reputation: this._has(s.advantages, "Berühmt") ? 6 : 1,

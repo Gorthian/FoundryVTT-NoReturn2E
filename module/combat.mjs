@@ -6,7 +6,7 @@ import {
 } from "./styles.mjs";
 import { resolveKsText } from "./psi.mjs";
 import { evalFormula } from "./timed.mjs";
-import { esc } from "./util.mjs";
+import { esc, isActiveGM, targetOrControlledTokens } from "./util.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 const { DialogV2 } = foundry.applications.api;
@@ -209,7 +209,7 @@ export async function attackWithWeapon(actor, weapon) {
   if (skillSit + styleAttack) styleNotes.push(game.i18n.format("NR.Style.AttackBonus", { n: skillSit + styleAttack }));
   if (opts.triggerFinger && opts.mode === "HM") bonus += 2;
   if (opts.useAdrenalin && opts.multi === 1 && await actor.spendAdrenalin()) bonus += actor.system.adrenalinBonus;
-  if (opts.useMeditation && opts.multi === 1 && await actor.spendAdrenalin("meditation")) bonus += Math.min(5, actor.system.meditationMax);
+  if (opts.useMeditation && opts.multi === 1 && await actor.spendAdrenalin("meditation")) bonus += actor.system.meditationBonus;
   if (opts.useZeitpool && opts.multi === 1) bonus += await actor.spendZeitpool();
 
   let aimMalus = 0;
@@ -760,7 +760,7 @@ export async function resistFromMessage(message) {
     target = tokenDoc?.actor ?? await fromUuid(payload.target.actorUuid);
   } else {
     // Schaden ohne festes Ziel: markierte, sonst ausgewählte Tokens (erstes Token)
-    const tokens = game.user.targets.size ? Array.from(game.user.targets) : (canvas.tokens?.controlled ?? []);
+    const tokens = targetOrControlledTokens();
     if (!tokens.length) return ui.notifications.warn(game.i18n.localize("NR.Notify.NoTargetsForDamage"));
     if (tokens.length > 1) ui.notifications.info(game.i18n.localize("NR.Notify.ResistFirstTarget"));
     target = tokens[0].actor;
@@ -838,11 +838,6 @@ export class NRCombatant extends foundry.documents.Combatant {
     const f = buildFormula({ dice: pool, malusDice: actor.getMalus({ boosted: ["reaktion", actor.system.skillList.reaktion?.attr && `attr.${actor.system.skillList.reaktion.attr}`].filter(Boolean) }) }).formula;
     return new Roll(f);
   }
-}
-
-/** Nur die aktive Spielleitung führt automatische Abläufe aus (verhindert Doppelausführung bei mehreren GMs). */
-function isActiveGM() {
-  return game.users.activeGM?.id === game.user.id;
 }
 
 /** Setze Defensivaktionen zu Beginn jeder Runde zurück, Regeneration zu Beginn des eigenen Zugs. */

@@ -3,6 +3,7 @@ import { attackWithWeapon } from "../combat.mjs";
 import { castPsiApp } from "../psi.mjs";
 import { infect } from "../disease.mjs";
 import { useDoctor, useCraftedBuff, useHover, usePowerNap, useSplit } from "../style-actions.mjs";
+import { enrichHTML } from "../util.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -125,8 +126,7 @@ export class NRItem extends foundry.documents.Item {
 
   /** Beschreibung als Chatkarte. */
   async toChat({ hint = "", usesText = null } = {}) {
-    const TE = foundry.applications.ux.TextEditor.implementation;
-    const description = await TE.enrichHTML(this.system.description ?? "", { relativeTo: this, secrets: this.isOwner });
+    const description = await enrichHTML(this.system.description, this);
     const content = await renderTemplate("systems/noreturn/templates/chat/item-card.hbs", {
       item: this, system: this.system, description, stats: this.chatStats(), hint, usesText
     });

@@ -1,4 +1,5 @@
 import { NR } from "../config.mjs";
+import { enrichHTML } from "../util.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -63,7 +64,6 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const context = await super._prepareContext(options);
     const item = this.item;
     const s = item.system;
-    const TE = foundry.applications.ux.TextEditor.implementation;
     const L = key => game.i18n.localize(`NR.Txt.Opt.${key}`);
     const opts = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, typeof v === "string" ? v : v.label]));
     Object.assign(context, {
@@ -71,8 +71,8 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       fields: s.schema.fields, isType: Object.fromEntries([[item.type, true]]),
       typeLabel: game.i18n.localize(`TYPES.Item.${item.type}`),
       boostsText: (s.boosts ?? []).join(", "),
-      enrichedHint: await TE.enrichHTML(s.hint ?? "", { relativeTo: item, secrets: item.isOwner }),
-      enrichedDescription: await TE.enrichHTML(s.description ?? "", { relativeTo: item, secrets: item.isOwner }),
+      enrichedHint: await enrichHTML(s.hint, item),
+      enrichedDescription: await enrichHTML(s.description, item),
       options: {
         attributes: opts(NR.attributes),
         attributesOptional: { "": L("NoAttribute"), ...opts(NR.attributes) },

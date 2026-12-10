@@ -8,6 +8,8 @@
  * über eigene Arithmetik (unabhängig von CalendarData-Details); der Foundry-Kalender wird zusätzlich registriert,
  * damit Kernfunktionen und andere Module dieselbe Zeitrechnung sehen.
  */
+import { isActiveGM } from "./util.mjs";
+
 const SYSTEM_ID = "noreturn";
 
 export const TIME = {
@@ -173,7 +175,7 @@ export function sceneSynced(scene) {
 
 /** Wendet die Tageszeit auf die aktive und die angezeigte Szene an (nur Spielleitung, aktiver GM). */
 export async function syncLighting() {
-  if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) return;
+  if (!isActiveGM()) return;
   if (!game.settings.get(SYSTEM_ID, "timeLightSync")) return;
   const date = getDate();
   const target = darknessAt(date.hour + date.minute / 60);
@@ -226,7 +228,7 @@ export function registerTimeSettings({ onHudChange, onHudRender } = {}) {
 
 /** Meldet überschrittene Zeiteinheiten per Hook (für Regelmechaniken wie Strahlung oder Krankheiten). */
 function emitAdvanced(worldTime, delta) {
-  if (!delta || game.users.activeGM?.id !== game.user.id) return;
+  if (!delta || !isActiveGM()) return;
   const from = worldTime - delta;
   const crossed = (unit) => Math.floor(worldTime / unit) - Math.floor(from / unit);
   const date = getDate(worldTime);

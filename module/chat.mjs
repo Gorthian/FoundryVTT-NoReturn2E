@@ -3,6 +3,7 @@ import { applyPsiDamage } from "./psi.mjs";
 import { rollPool } from "./dice/pool.mjs";
 import { applyDamageTo, applyBuffTo } from "./socket.mjs";
 import { startClinch } from "./style-actions.mjs";
+import { targetOrControlledTokens } from "./util.mjs";
 
 /**
  * Chat-Interaktionen: Buttons in Würfelkarten.
@@ -98,7 +99,7 @@ async function onAction(message, btn) {
       if (!payload) return;
       let delegated = 0;
       const missing = [];
-      const tokens = game.user.targets.size ? Array.from(game.user.targets) : (canvas.tokens?.controlled ?? []);
+      const tokens = targetOrControlledTokens();
       if (!tokens.length) return ui.notifications.warn(game.i18n.localize("NR.Notify.NoTargetsForDamage"));
       for (const t of tokens) {
         const result = await applyDamageTo(t.actor?.uuid ?? t.document.uuid, {

@@ -90,7 +90,7 @@ export function attackSkillOptions(actor, weapon) {
     if (actor.styleLevel("escrima") >= 2) add(base === "nahkampf" ? "waffenkampf" : "nahkampf", { via: "escrima" });
     if (actor.styleLevel("sado") >= 3) add("nahkampf", { via: "sado" });
   }
-  if (cat === "unbewaffnet" || cat === "faustkampf") {
+  if (isUnarmed(weapon)) {
     if (actor.styleLevel("escrima") >= 2) add("waffenkampf", { via: "escrima" });
   }
   if (cat === "faustfeuer" && actor.styleLevel("gunFu") >= 2 && !weapon.system.twoHanded) add("nahkampf", { gunFu: true, via: "gunFu" });

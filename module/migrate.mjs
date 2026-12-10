@@ -4,6 +4,8 @@
  * und bereits eingebrannte Werte in system.tempMalus auf Wunsch zurücksetzen.
  * v2: „Einziehbar“-Aufpreis (+5 GP) von bioTrait.gp in das Flag bioTrait.retractable verschieben.
  */
+import { esc, isActiveGM } from "./util.mjs";
+
 const SYSTEM_ID = "noreturn";
 const MIGRATION_VERSION = 2;
 const L = key => game.i18n.localize(key);
@@ -57,7 +59,7 @@ async function migrateTempMalus() {
   // Eingebrannte Werte: Actors mit eingetragenem „Temporärer Malus“ anzeigen und auf Wunsch zurücksetzen
   const dirty = actors.filter(a => tempMalusOf(a));
   if (!dirty.length) return;
-  const list = dirty.map(a => `${foundry.utils.escapeHTML(a.name)} (${tempMalusOf(a)})`).join(", ");
+  const list = dirty.map(a => `${esc(a.name)} (${tempMalusOf(a)})`).join(", ");
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: L("NR.Migrate.Title") },
     content: `<p>${F("NR.Migrate.Prompt", { list })}</p>`,
@@ -81,7 +83,7 @@ async function migrateRetractable() {
 
 /** Ausstehende Migrationen ausführen (nur aktiver SL). */
 export async function runMigrations() {
-  if (game.users.activeGM?.id !== game.user.id) return;
+  if (!isActiveGM()) return;
   const done = game.settings.get(SYSTEM_ID, "migrationVersion");
   if (done >= MIGRATION_VERSION) return;
   if (done < 1) await migrateTempMalus();
