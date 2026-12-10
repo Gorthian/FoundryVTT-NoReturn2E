@@ -38,6 +38,9 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
 
+      - name: Konsistenz prüfen (i18n, Templates, Typen)
+        run: npm run check:consistency
+
       - name: Compendium-Quellen gegen die DataModels prüfen
         run: npm run validate:packs
 

@@ -1,0 +1,178 @@
+name: Antigravity Auto-Fix
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  fix-review-comments:
+    # Nur auf PR-Kommentare mit Änderungs-Marker von berechtigten Repo-Mitgliedern reagieren
+    if: >
+      github.event.issue.pull_request != null &&
+      contains(github.event.comment.body, '<!-- antigravity-review:changes-requested -->') &&
+      (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')
+    concurrency:
+      group: antigravity-fix-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: self-hosted
+    steps:
+      - name: PR-Metadaten prüfen
+        id: pr
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.CUSTOM_PAT }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $pr = gh api "repos/$($env:REPO)/pulls/$($env:PR_NUMBER)" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "Konnte PR #$($env:PR_NUMBER) nicht laden." }
+          if ($pr.state -ne "open") {
+            Write-Host "PR #$($env:PR_NUMBER) ist nicht offen ($($pr.state)) – abgebrochen."
+            "run=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            exit 0
+          }
+          if ($pr.head.repo.full_name -ne $env:REPO) {
+            Write-Host "Externer Fork-PR – aus Sicherheitsgründen auf self-hosted Runner übersprungen."
+            "run=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            exit 0
+          }
+          "run=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "head_ref=$($pr.head.ref)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "base_ref=$($pr.base.ref)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Checkout PR Branch
+        if: steps.pr.outputs.run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.head_ref }}
+          fetch-depth: 0
+          token: ${{ secrets.CUSTOM_PAT }}
+
+      - name: Guardrail – Max. 3 Auto-Fix-Runden pro PR prüfen
+        if: steps.pr.outputs.run == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.CUSTOM_PAT }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          BASE_REF: ${{ steps.pr.outputs.base_ref }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $utf8 = [System.Text.UTF8Encoding]::new($false)
+          git fetch origin $env:BASE_REF
+          if ($LASTEXITCODE -ne 0) { throw "git fetch origin $($env:BASE_REF) fehlgeschlagen (Exit $LASTEXITCODE)" }
+          $botCommits = @(git log "origin/$($env:BASE_REF)..HEAD" --author="Antigravity Auto-Fix Bot" --oneline).Count
+          Write-Host "Auto-Fix-Commits in diesem PR: $botCommits / 3"
+          if ($botCommits -ge 3) {
+            $commentFile = Join-Path $env:RUNNER_TEMP "autofix-limit.md"
+            [System.IO.File]::WriteAllText($commentFile, "⚠️ **Antigravity Auto-Fix:** Maximale Anzahl von 3 Auto-Fix-Iterationen in diesem PR erreicht. Bitte manuell prüfen.", $utf8)
+            gh pr comment $env:PR_NUMBER --body-file $commentFile
+            exit 1
+          }
+
+      - name: Execute Antigravity/Gemini CLI on Review Feedback
+        if: steps.pr.outputs.run == 'true'
+        shell: pwsh
+        env:
+          REVIEW_BODY: ${{ github.event.comment.body }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $utf8 = [System.Text.UTF8Encoding]::new($false)
+          $OutputEncoding           = $utf8
+          [Console]::InputEncoding  = $utf8
+          [Console]::OutputEncoding = $utf8
+
+          $prompt = @(
+            "Analysiere das folgende Code-Review für dieses FoundryVTT-System (FoundryVTT-NoReturn2E) und setze alle geforderten Änderungen sauber im Code um."
+            "Halte dich strikt an die Projektregeln in GEMINI.md (Foundry v13/v14, DE/EN-i18n-Parität, TEMPLATES-Liste, Urheberrecht: keine wörtlichen Regelwerk-Texte, keine Secrets)."
+            "Prüfe danach die lokalen Checks: 'node --check' für geänderte .mjs-Dateien, 'node tools/check-consistency.mjs' und 'node tools/validate-packs.mjs'."
+            "Führe KEIN 'git commit' und KEIN 'git push' aus – das übernimmt der Workflow im nächsten Schritt."
+            ""
+            "### Review-Feedback"
+            $env:REVIEW_BODY
+          ) -join "`n"
+
+          $errFile = Join-Path $env:RUNNER_TEMP "autofix-stderr.log"
+          $cliExit = 1
+
+          $ErrorActionPreference = "Continue"
+          if (Get-Command agy -ErrorAction SilentlyContinue) {
+            Write-Host "Nutze Antigravity CLI (agy, stream-json)..."
+            $payload = @{
+              event   = "user"
+              message = @{ content = $prompt }
+            } | ConvertTo-Json -Depth 5 -Compress
+
+            $rawLines = $payload | agy --input-format stream-json --output-format stream-json --dangerously-skip-permissions --print-timeout 15m 2>$errFile
+            $cliExit = $LASTEXITCODE
+            $resultEvent = $null
+            foreach ($line in $rawLines) {
+              if ([string]::IsNullOrWhiteSpace($line)) { continue }
+              try {
+                $ev = $line | ConvertFrom-Json
+                if ($ev.event -eq "result") { $resultEvent = $ev.result }
+              } catch { }
+            }
+            if ($resultEvent -and $resultEvent.status -eq "SUCCESS") {
+              Write-Host "Antigravity Auto-Fix erfolgreich abgeschlossen."
+              if (-not [string]::IsNullOrWhiteSpace($resultEvent.response)) {
+                Write-Host ([string]$resultEvent.response).Trim()
+              }
+            } else {
+              $ErrorActionPreference = "Stop"
+              $errDetail = if ($resultEvent) { "status=$($resultEvent.status), error=$($resultEvent.error)" } else { "kein result-Event erhalten" }
+              $stderrText = if (Test-Path $errFile) { Get-Content -Path $errFile -Raw } else { "" }
+              Write-Error "Antigravity CLI fehlgeschlagen (Exit $cliExit, $errDetail).`nSTDERR:`n$stderrText"
+              exit 1
+            }
+          } elseif (Get-Command gemini -ErrorAction SilentlyContinue) {
+            Write-Host "Nutze Gemini CLI (gemini, fallback)..."
+            $out = ($prompt | gemini -p "Setze alle geforderten Review-Änderungen sauber im Code um." --approval-mode yolo 2>$errFile | Out-String).Trim()
+            $cliExit = $LASTEXITCODE
+            if (-not [string]::IsNullOrWhiteSpace($out)) { Write-Host $out }
+          } else {
+            $ErrorActionPreference = "Stop"
+            Write-Error "Weder 'agy' (Antigravity CLI) noch 'gemini' (@google/gemini-cli) im PATH auf dem Runner gefunden."
+            exit 1
+          }
+          $ErrorActionPreference = "Stop"
+
+          if ($cliExit -ne 0) {
+            $errText = if (Test-Path $errFile) { Get-Content -Path $errFile -Raw } else { "" }
+            Write-Error "Auto-Fix-CLI fehlgeschlagen (Exit $cliExit).`nSTDERR:`n$errText"
+            exit 1
+          }
+
+      - name: Commit and Push Changes
+        if: steps.pr.outputs.run == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.CUSTOM_PAT }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $utf8 = [System.Text.UTF8Encoding]::new($false)
+          git config user.name "Antigravity Auto-Fix Bot"
+          git config user.email "antigravity-bot@users.noreply.github.com"
+          git add -A
+          $ErrorActionPreference = "Continue"
+          git diff --cached --quiet
+          $hasChanges = ($LASTEXITCODE -ne 0)
+          $ErrorActionPreference = "Stop"
+
+          if ($hasChanges) {
+            git commit -m "fix: address Antigravity review comments"
+            if ($LASTEXITCODE -ne 0) { throw "git commit fehlgeschlagen (Exit $LASTEXITCODE)" }
+            git push
+            if ($LASTEXITCODE -ne 0) { throw "git push fehlgeschlagen (Exit $LASTEXITCODE)" }
+          } else {
+            Write-Host "Keine Dateiänderungen durch Antigravity Auto-Fix."
+            $commentFile = Join-Path $env:RUNNER_TEMP "autofix-nochanges.md"
+            [System.IO.File]::WriteAllText($commentFile, "ℹ️ **Antigravity Auto-Fix:** Keine Dateiänderungen vorgenommen. Bitte Review-Feedback manuell prüfen.", $utf8)
+            gh pr comment $env:PR_NUMBER --body-file $commentFile
+            if ($LASTEXITCODE -ne 0) { throw "gh pr comment fehlgeschlagen (Exit $LASTEXITCODE)" }
+          }
