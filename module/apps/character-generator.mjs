@@ -363,7 +363,6 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     });
 
     // Fertigkeiten
-    const butterflySkills = NR.butterflyEffects[s.butterfly.choice]?.skills ?? [];
     const skillGroups = Object.entries(NR.attributes).map(([k, a]) => ({
       key: k, label: a.label, final: finalAttr[k],
       skills: Object.entries(NR.skills).filter(([, sk]) => sk.attr === k).map(([key, sk]) => {
@@ -374,7 +373,7 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
         const mod = (sp?.system.modifiers ?? []).filter(m => m.target === `skills.${key}`).reduce((a2, m) => a2 + m.value, 0)
           + (n2 ? 1 : 0) + (mastery ? 1 : 0) + (implant ? 1 : 0);
         return {
-          key, label: sk.label, value: v, mod, pool: v + mod > 0 ? finalAttr[k] + v + mod : Math.max(1, finalAttr[k] - 2), butterfly: butterflySkills.includes(key),
+          key, label: sk.label, value: v, mod, pool: v + mod > 0 ? finalAttr[k] + v + mod : Math.max(1, finalAttr[k] - 2),
           n2, mastery, implant, canImplant: c.hasImplant && k === "wi", atMax: v >= (n2 ? 6 : 4)
         };
       })
@@ -404,10 +403,10 @@ export class NRCharacterGenerator extends HandlebarsApplicationMixin(Application
     const shop = (d.shop[s.shopFilter] ?? [])
       .filter(i => !search || i.name.toLowerCase().includes(search))
       .filter(i => !c.restricted || (i.system.ts ?? 0) <= 2)
-      .map(i => ({ doc: i, uuid: i.uuid, price: i.system.price ?? 0, ts: NR.techLevels[i.system.ts ?? 0], qty: s.cart[i.uuid] ?? 0, stats: i.chatStats?.() ?? [] }));
+      .map(i => ({ doc: i, uuid: i.uuid, price: i.system.price ?? 0, qty: s.cart[i.uuid] ?? 0, stats: i.chatStats?.() ?? [] }));
     const cart = Object.entries(s.cart).filter(([, q]) => q > 0).map(([u, q]) => {
       const i = d.byId.get(u);
-      return { uuid: u, name: i?.name, qty: q, price: i?.system.price ?? 0, total: (i?.system.price ?? 0) * q };
+      return { uuid: u, name: i?.name, qty: q, total: (i?.system.price ?? 0) * q };
     });
 
     // Butterfly-Optionen

@@ -6,14 +6,14 @@ export const NR = {};
 
 /** Die acht Attribute (S. 81–83). */
 NR.attributes = {
-  ge: { label: "Geschick", abbr: "GE", physical: true },
-  st: { label: "Stärke", abbr: "ST", physical: true },
-  ko: { label: "Konstitution", abbr: "KO", physical: true },
-  be: { label: "Beweglichkeit", abbr: "BE", physical: true },
-  wa: { label: "Wahrnehmung", abbr: "WA", physical: true },
-  wi: { label: "Wissen", abbr: "WI", physical: false },
-  ch: { label: "Charisma", abbr: "CH", physical: false },
-  ha: { label: "Handwerk", abbr: "HA", physical: false }
+  ge: { label: "Geschick", abbr: "GE" },
+  st: { label: "Stärke", abbr: "ST" },
+  ko: { label: "Konstitution", abbr: "KO" },
+  be: { label: "Beweglichkeit", abbr: "BE" },
+  wa: { label: "Wahrnehmung", abbr: "WA" },
+  wi: { label: "Wissen", abbr: "WI" },
+  ch: { label: "Charisma", abbr: "CH" },
+  ha: { label: "Handwerk", abbr: "HA" }
 };
 
 /**
@@ -151,21 +151,21 @@ NR.damageTypes = {
   gift: "Gift"
 };
 
-/** Waffenkategorien → Standardfertigkeit & Reichweitenprofil (S. 93–97, 226–238). */
+/** Waffenkategorien → Standardfertigkeit (S. 93–97, 226–238). */
 NR.weaponCategories = {
   unbewaffnet: { label: "Waffenlos/körpereigen", skill: "nahkampf", melee: true },
   faustkampf: { label: "Faustkampfwaffe", skill: "nahkampf", melee: true },
-  nahkampf: { label: "Nahkampfwaffe", skill: "waffenkampf", melee: true, parry: true },
-  schild: { label: "Schild", skill: "blocken", melee: true, shield: true },
-  wurf: { label: "Wurfwaffe", skill: "wurfwaffen", range: "wurf" },
-  faustfeuer: { label: "Faustfeuerwaffe", skill: "schiessen", range: "pistole" },
-  gewehr: { label: "Gewehr", skill: "schiessen", range: "sturmgewehr" },
-  schnellfeuer: { label: "Schnellfeuerwaffe", skill: "schiessen", range: "sturmgewehr" },
-  gatling: { label: "Gatling-Waffe", skill: "schiessen", range: "gatling" },
-  schwer: { label: "Schwere Waffe", skill: "schwereWaffen", range: "granatwerfer" },
-  spruehwaffe: { label: "Sprühwaffe", skill: "spruehwaffen", range: "variabel" },
-  projektil: { label: "Projektilwaffe (Bogen/Armbrust)", skill: "projektilwaffen", range: "armbrust" },
-  geschuetz: { label: "Geschütz", skill: "geschuetze", range: "geschuetz" }
+  nahkampf: { label: "Nahkampfwaffe", skill: "waffenkampf", melee: true },
+  schild: { label: "Schild", skill: "blocken", melee: true },
+  wurf: { label: "Wurfwaffe", skill: "wurfwaffen" },
+  faustfeuer: { label: "Faustfeuerwaffe", skill: "schiessen" },
+  gewehr: { label: "Gewehr", skill: "schiessen" },
+  schnellfeuer: { label: "Schnellfeuerwaffe", skill: "schiessen" },
+  gatling: { label: "Gatling-Waffe", skill: "schiessen" },
+  schwer: { label: "Schwere Waffe", skill: "schwereWaffen" },
+  spruehwaffe: { label: "Sprühwaffe", skill: "spruehwaffen" },
+  projektil: { label: "Projektilwaffe (Bogen/Armbrust)", skill: "projektilwaffen" },
+  geschuetz: { label: "Geschütz", skill: "geschuetze" }
 };
 
 /** Reichweiten bis Kurz/Mittel/Weit/Extrem in Metern (S. 94). MW 10/20/30/40. */
@@ -195,12 +195,12 @@ NR.rangeBands = [
 
 /** Feuermodi (S. 96–97). */
 NR.fireModes = {
-  RM: { label: "Repetiermodus (RM)", recoil: 1, ammo: 1, attackDice: 0, goodHitStep: 10, actions: 1 },
-  HM: { label: "Halbautomatisch (HM)", recoil: 1, ammo: 1, attackDice: 0, goodHitStep: 10, actions: 1 },
-  SM: { label: "Salvenmodus (SM)", recoil: 3, ammo: 3, attackDice: 2, goodHitStep: 5, actions: 1 },
-  VM: { label: "Vollautomatisch (VM)", recoil: 10, ammo: 10, attackDice: 2, damagePoints: 30, zones: "twoRandom", noAim: true, noGoodHits: true, actions: 2 },
-  GM: { label: "Gatling-Modus (GM)", recoil: 20, ammo: 150, attackDice: 2, zones: "all", noAim: true, noGoodHits: true, pierce: "A", actions: 2 },
-  SP: { label: "Sprühen (SP)", recoil: 1, ammo: 1, attackDice: 0, zones: "all", noGoodHits: true, actions: 1 }
+  RM: { label: "Repetiermodus (RM)", recoil: 1, ammo: 1, attackDice: 0, goodHitStep: 10 },
+  HM: { label: "Halbautomatisch (HM)", recoil: 1, ammo: 1, attackDice: 0, goodHitStep: 10 },
+  SM: { label: "Salvenmodus (SM)", recoil: 3, ammo: 3, attackDice: 2, goodHitStep: 5 },
+  VM: { label: "Vollautomatisch (VM)", recoil: 10, ammo: 10, attackDice: 2, damagePoints: 30, zones: "twoRandom", noAim: true, noGoodHits: true },
+  GM: { label: "Gatling-Modus (GM)", recoil: 20, ammo: 150, attackDice: 2, zones: "all", noAim: true, noGoodHits: true, pierce: "A" },
+  SP: { label: "Sprühen (SP)", recoil: 1, ammo: 1, attackDice: 0, zones: "all", noGoodHits: true }
 };
 
 /** Munitionsbehälter (S. 231). */
@@ -261,18 +261,18 @@ NR.psiPowers = {
 
 /** Organismus-Schwellenwerte & Degenerationstabellen (S. 115). */
 NR.organismThresholds = [
-  { min: 76, max: 100, label: "Gesund", a: 0, b: 0 },
-  { min: 66, max: 75, label: "1× Tabelle A", a: 1, b: 0 },
-  { min: 56, max: 65, label: "1× Tabelle B", a: 0, b: 1 },
-  { min: 46, max: 55, label: "1× Tabelle B", a: 0, b: 1 },
-  { min: 36, max: 45, label: "1× Tabelle B", a: 0, b: 1 },
-  { min: 26, max: 35, label: "1× A & 1× B", a: 1, b: 1 },
-  { min: 21, max: 25, label: "1× A & 1× B", a: 1, b: 1 },
-  { min: 16, max: 20, label: "1× A & 1× B", a: 1, b: 1 },
-  { min: 11, max: 15, label: "2× A & 2× B", a: 2, b: 2 },
-  { min: 6, max: 10, label: "2× A & 2× B", a: 2, b: 2 },
-  { min: 1, max: 5, label: "2× A & 2× B", a: 2, b: 2 },
-  { min: -999, max: 0, label: "Tod", a: 0, b: 0 }
+  { min: 76, max: 100, label: "Gesund" },
+  { min: 66, max: 75, label: "1× Tabelle A" },
+  { min: 56, max: 65, label: "1× Tabelle B" },
+  { min: 46, max: 55, label: "1× Tabelle B" },
+  { min: 36, max: 45, label: "1× Tabelle B" },
+  { min: 26, max: 35, label: "1× A & 1× B" },
+  { min: 21, max: 25, label: "1× A & 1× B" },
+  { min: 16, max: 20, label: "1× A & 1× B" },
+  { min: 11, max: 15, label: "2× A & 2× B" },
+  { min: 6, max: 10, label: "2× A & 2× B" },
+  { min: 1, max: 5, label: "2× A & 2× B" },
+  { min: -999, max: 0, label: "Tod" }
 ];
 NR.degenerationA = {
   1: { label: "Immunsystemschwäche", effect: "irMalus" },
@@ -347,8 +347,6 @@ NR.bioTraitKinds = { sichtbar: "Sichtbar", verborgen: "Verborgen", auffaelligkei
 NR.awakened = {
   physical: { ge: 2, st: 2, ko: 2, be: 2 },
   perception: 3,
-  mental: 1,
-  tp: 70,
   pain: 10,
   capacity: 16,
   chassisArmor: 10,

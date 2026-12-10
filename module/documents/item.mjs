@@ -57,10 +57,6 @@ export class NRItem extends foundry.documents.Item {
     }
   }
 
-  get isPhysical() {
-    return ["weapon", "ammo", "armor", "gear", "augment"].includes(this.type);
-  }
-
   /** Hauptaktion eines Items. */
   async use() {
     const actor = this.actor;

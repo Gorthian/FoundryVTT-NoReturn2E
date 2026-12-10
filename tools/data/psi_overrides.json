@@ -39,8 +39,7 @@
     "zones": "all"
    },
    "unit": "round"
-  },
-  "effect": "Eissturm KS×10 m Radius im Sichtfeld: jede KR KS×100 Kälteschaden an allen Zonen plus Unterkühlung (KS×5 Kälteschaden je KR) – insgesamt KS×105 je KR an allen Zonen; die Unterkühlung wirkt nach Ende der App noch 5 KR nach (manuell)."
+  }
  },
  "Blueprint": {
   "duration": {
@@ -138,8 +137,7 @@
     "zones": "all"
    },
    "unit": "round"
-  },
-  "effect": "Feuersturm KS×10 m Radius: jede KR KS×100 Hitzeschaden plus Brand (KS×5 Hitzeschaden je KR) – insgesamt KS×105 je KR an allen Zonen."
+  }
  },
  "Jenseitsbrücke": {
   "duration": {

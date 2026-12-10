@@ -74,7 +74,6 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       enrichedHint: await enrichHTML(s.hint, item),
       enrichedDescription: await enrichHTML(s.description, item),
       options: {
-        attributes: opts(NR.attributes),
         attributesOptional: { "": L("NoAttribute"), ...opts(NR.attributes) },
         skills: { "": L("DefaultSkill"), ...opts(NR.skills) },
         weaponCategories: opts(NR.weaponCategories),

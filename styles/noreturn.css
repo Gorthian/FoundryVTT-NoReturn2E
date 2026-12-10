@@ -625,9 +625,9 @@
 .nr-gen-badge { background: var(--accent); color: #fff; border-radius: 50%; width: 16px; height: 16px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
 .nr-gen-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .nr-gen-budget { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 2px solid var(--blood-deep); flex-wrap: wrap; }
-.nr-gen-budget.over .nr-gen-gp-value { color: var(--accent); }
 .nr-gen-gp { display: flex; align-items: baseline; gap: 4px; }
-.nr-gen-gp-value { font-family: var(--font-display); font-size: 2em; color: var(--accent); line-height: 1; }
+.nr-gen-gp-value { font-family: var(--font-display); font-size: 2em; color: var(--ink); line-height: 1; }
+.nr-gen-budget.over .nr-gen-gp-value { color: var(--accent); }
 .noreturn .nr-bar.wide { width: 160px; height: 10px; }
 .noreturn .nr-bar-fill.gp { background: linear-gradient(90deg, #2f6b3a, #a66a00 70%, var(--accent)); }
 .nr-gen-breakdown { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8em; color: var(--ink-dim); }
