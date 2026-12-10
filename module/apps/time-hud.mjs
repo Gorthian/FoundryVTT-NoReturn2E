@@ -70,7 +70,6 @@ export class NRTimeHud extends HandlebarsApplicationMixin(ApplicationV2) {
       timeText: formatTime(date),
       day: isDaytime(date),
       zonats: zonats.map(z => ({ ...z, selected: z.value === (date.liberation ? 0 : date.zonat) })),
-      timeValue: formatTime(date),
       amount: this.#amount,
       units: ["round", "minute", "hour", "day", "week", "zonat"].map(k => ({ key: k, label: i18n.localize(`NR.Time.Unit.${k}`), selected: k === this.#unit })),
       quick: [

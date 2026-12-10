@@ -152,7 +152,6 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     for (const a of augments) {
       if (a.system.kind === "robotik" && a.system.zone) robotics[a.system.zone] = a;
     }
-    sys.roboticZones = robotics;
 
     // Einzelzonen-Upgrades (S. 218): Steigerung je Stufe in system.robotic / system.armor, Stufen = Anzahl
     const zoneUpgrades = {};
@@ -164,7 +163,6 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       u.armor += (a.system.armor || 0) * q;
       u.items.push(a.name);
     }
-    sys.zoneUpgrades = zoneUpgrades;
 
     // Erwachte (S. 145–147)
     const speciesItem = actor.items.find(i => i.type === "species");
@@ -230,7 +228,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       const attr = sys.attr[cfg.attr];
       const trained = value > 0;
       sys.skillList[key] = {
-        key, label: cfg.label, attr: cfg.attr, attrAbbr: attr.abbr, base: sys.skills[key].value,
+        key, label: cfg.label, attr: cfg.attr, base: sys.skills[key].value,
         value, trained, defensive: !!cfg.defensive,
         pool: trained ? attr.total + value : Math.max(1, attr.total - 2)
       };
@@ -277,7 +275,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
         key: z, label: NR.zones[z].label, short: NR.zones[z].short, lethal,
         capacity: (awakened || robo) ? { used: capUsed, max: capMax, over: capUsed > capMax } : null,
         max, damage: zd.damage, chronic: zd.chronic, total: damage, remaining,
-        destroyed: zd.destroyed || remaining <= 0, half: remaining <= max / 2,
+        destroyed: zd.destroyed || remaining <= 0,
         threshold, wounded, armor, mk, layers, robotic: !!robo, roboticName: robo?.name ?? "",
         roboticAttrs: (robo || (awakened && zoneUpgrades[z])) ? ["ge", "st", "ko", "be"].map(k => `${NR.attributes[k].abbr} ${sys.zoneAttr[z][k]}`).join(" · ") : "",
         strayUpgrades: !robo && !awakened && zoneUpgrades[z] ? zoneUpgrades[z].items.join(", ") : "",
@@ -314,10 +312,10 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const psyLoss = augments.reduce((acc, a) => acc + (a.system.psycheLoss || 0), 0);
     const orgValue = Math.min(100, sys.organismus.base + (mods.organismus ?? 0) - orgLoss - sys.organismus.loss);
     const psyValue = Math.min(100, sys.psyche.base + (mods.psyche ?? 0) - psyLoss - sys.psyche.loss);
-    const orgBand = awakened ? { label: "entfällt (Erwachter)", a: 0, b: 0 } : (NR.organismThresholds.find(t => orgValue >= t.min && orgValue <= t.max) ?? NR.organismThresholds.at(-1));
+    const orgBand = awakened ? { label: "entfällt (Erwachter)" } : (NR.organismThresholds.find(t => orgValue >= t.min && orgValue <= t.max) ?? NR.organismThresholds.at(-1));
     const psyBand = NR.psycheRanges.find(t => psyValue >= t.min && psyValue <= t.max) ?? NR.psycheRanges.at(-1);
-    sys.org = { value: awakened ? 100 : orgValue, implantLoss: orgLoss, band: orgBand, pct: awakened ? 100 : Math.max(0, orgValue) };
-    sys.psy = { value: psyValue, implantLoss: psyLoss, band: psyBand, pct: Math.max(0, psyValue) };
+    sys.org = { value: awakened ? 100 : orgValue, implantLoss: orgLoss, band: orgBand };
+    sys.psy = { value: psyValue, implantLoss: psyLoss, band: psyBand };
 
     // Infektionsresistenz (S. 103)
     sys.ir = {
@@ -338,8 +336,6 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     sys.hasRegeneration = sys.reg.speed > 0 && sys.reg.pool > 0;
     sys.bloodMax = sys.blood.max + (mods.bloodMax ?? 0);
 
-    // PSI
-    sys.psiPowers = actor.items.filter(i => i.type === "psiPower");
     sys.speciesItem = speciesItem ?? null;
     sys.capacityOver = Object.values(sys.zoneData).some(z => z.capacity?.over);
     sys.hasRobotics = awakened || roboticCount > 0;
@@ -407,7 +403,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       const m = i.system.markers * (i.system.level || 1);
       return i.system.kind === "vorteil" ? { ...acc, spent: acc.spent + m } : { ...acc, gained: acc.gained + m };
     }, { spent: 0, gained: 0 });
-    sys.gp = { ...gp, spent, available, left: available - spent, money: p.gpMoney * level.money, level, markers };
+    sys.gp = { ...gp, spent, available, left: available - spent, money: p.gpMoney * level.money, markers };
   }
 }
 
@@ -481,6 +477,5 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
     this.effHandling = this.handling + (this.damaged ? 5 : 0);
     this.effSpeed = this.damaged ? Math.floor(this.speed / 2) : this.speed;
     this.effManeuver = this.maneuver - (this.damaged ? 2 : 0);
-    this.health = { value: this.hp.value, max: this.hp.max };
   }
 }

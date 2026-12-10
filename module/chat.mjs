@@ -97,7 +97,6 @@ async function onAction(message, btn) {
       if (!game.user.isGM) return;
       const payload = f.damage;
       if (!payload) return;
-      let delegated = 0;
       const missing = [];
       const tokens = targetOrControlledTokens();
       if (!tokens.length) return ui.notifications.warn(game.i18n.localize("NR.Notify.NoTargetsForDamage"));
@@ -105,10 +104,8 @@ async function onAction(message, btn) {
         const result = await applyDamageTo(t.actor?.uuid ?? t.document.uuid, {
           amount: payload.amount, zones: payload.zones, attack: payload.attack, label: payload.weaponName
         });
-        if (result === "delegated") delegated++;
-        else if (result === "unavailable") missing.push(t.name);
+        if (result === "unavailable") missing.push(t.name);
       }
-      if (delegated) ui.notifications.info(game.i18n.format("NR.Notify.DamageDelegated", { n: delegated }));
       if (missing.length) ui.notifications.warn(game.i18n.format("NR.Notify.DamageSkipped", { names: missing.join(", ") }));
       return;
     }

@@ -765,7 +765,6 @@
     },
     "Notify": {
       "NoActor": "Kein Charakter ausgewählt – bitte ein Token markieren.",
-      "DamageDelegated": "Schaden an {n} Ziel(e) wurde an die Spielleitung übergeben.",
       "DamageSkipped": "Kein Schaden angewendet (keine Berechtigung, keine Spielleitung online): {names}",
       "Rested": "{name} hat sich erholt.",
       "Healed": "{name} heilt {heal} Punkte je Zone.",

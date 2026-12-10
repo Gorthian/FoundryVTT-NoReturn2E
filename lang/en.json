@@ -765,7 +765,6 @@
     },
     "Notify": {
       "NoActor": "No character selected – please select a token.",
-      "DamageDelegated": "Damage to {n} target(s) was handed over to the GM.",
       "DamageSkipped": "No damage applied (no permission and no GM online): {names}",
       "Rested": "{name} has rested.",
       "Healed": "{name} heals {heal} points per zone.",

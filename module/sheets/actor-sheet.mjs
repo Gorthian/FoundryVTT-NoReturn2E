@@ -98,7 +98,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
     // Fertigkeiten nach Attribut gruppieren
     const skillGroups = Object.entries(NR.attributes).map(([key, a]) => ({
-      key, label: a.label, abbr: a.abbr, attr: sys.attr[key],
+      key, label: a.label, attr: sys.attr[key],
       skills: Object.values(sys.skillList).filter(s => s.attr === key).map(s => ({
         ...s, cost: actor.type === "character" ? actor.advancementCost("skill", sys.skills[s.key].value, { skillKey: s.key }) : null
       }))
@@ -119,7 +119,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
     // PSI
     const powers = byType("psiPower").map(p => ({
-      item: p, label: NR.psiPowers[p.system.key]?.label, tier: p.system.tier, hmo: p.system.key === "kategorieB",
+      item: p, tier: p.system.tier, hmo: p.system.key === "kategorieB",
       cost: actor.type === "character" ? actor.advancementCost("psi", p.system.value) : null,
       apps: items.filter(i => i.type === "psiApp" && i.system.power === p.system.key).map(a => ({
         item: a, diff: NR.psiDifficulties[a.system.difficulty]?.label, hold: sys.psiHold(a)
@@ -138,7 +138,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     Object.assign(context, {
       actor, system: sys,
       isCharacter: actor.type === "character", isNpc: actor.type === "npc",
-      editable: this.isEditable,
       awakened: sys.awakened, upgradeOnly: sys.awakened ? { ge: true, st: true, ko: true, be: true, wa: true } : {},
       skillGroups, customSkills, weapons, armor, komfort, komfortMalus: Math.max(0, komfort - sys.attr.ko.total),
       body,
@@ -175,13 +174,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context = await super._preparePartContext(partId, context, options);
     if (context.tabs?.[partId]) context.tab = context.tabs[partId];
     return context;
-  }
-
-  /** @override – Tab-Navigation mit Icons */
-  _prepareTabs(group) {
-    const tabs = super._prepareTabs(group);
-    if (this.actor.type === "npc" && tabs.inventory) tabs.inventory.label = "NR.Tab.inventory";
-    return tabs;
   }
 
   /* -------------------------------------------- */

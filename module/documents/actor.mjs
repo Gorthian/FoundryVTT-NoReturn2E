@@ -376,12 +376,6 @@ export class NRActor extends foundry.documents.Actor {
     return rollPool({ actor: this, label: game.i18n.localize("NR.Roll.Infection"), subtitle: ir.label, dice: ir.dice, points: ir.points, hazard: false, oneDieRule: false, mw: Number(intensity.mw) || 0 });
   }
 
-  /** Initiativwurf (Mexican Standoff: Reaktion). */
-  async rollInitiativePool() {
-    const s = this.system.skillList.reaktion;
-    return rollPool({ actor: this, label: "Reaktion (Initiative)", dice: s.pool, malusDice: this.getMalus({ boosted: ["reaktion", this.system.skillList.reaktion?.attr && `attr.${this.system.skillList.reaktion.attr}`].filter(Boolean) }), chat: false });
-  }
-
   /* -------------------------------------------- */
   /*  Schaden                                      */
   /* -------------------------------------------- */
@@ -474,10 +468,10 @@ export class NRActor extends foundry.documents.Actor {
     // Folgen ermitteln
     const after = results.map(r => {
       const zd = this.system.zoneData[r.zone];
-      return { ...r, destroyed: zd.destroyed, lethal: zd.lethal && zd.destroyed, half: zd.half };
+      return { ...r, destroyed: zd.destroyed, lethal: zd.lethal && zd.destroyed };
     });
     const content = await renderTemplate("systems/noreturn/templates/chat/damage-result.hbs", {
-      actor: this, label: label ?? game.i18n.localize("NR.Chat.DamageResistance"), amount: effAmount, structure,
+      actor: this, label: label ?? game.i18n.localize("NR.Chat.DamageResistance"), amount: effAmount,
       rollTotal: roll.total, results: after, nonLethal: !!attack.nonLethal, nlAdded, usedAdrenalin,
       unconscious: this.system.unconscious, immobile: this.system.immobile, malus: this.system.malus.physical,
       dead: this.system.lethalDestroyed, continuous: !!attack.continuous, resistMalus
@@ -678,7 +672,7 @@ export class NRActor extends foundry.documents.Actor {
   advancementCost(type, currentValue, { skillKey = null, item = null } = {}) {
     const next = currentValue + 1;
     let factor = NR.xpCosts[type] ?? 2;
-    if (type === "custom" && item) factor = item.system.category === "sprache" || item.system.category === "elite" ? 4 : 2;
+    if (type === "custom" && item) factor = NR.xpCosts[item.system.category] ?? NR.xpCosts.skill;
     if (type === "attribute" && skillKey) {
       // Nachteil „Schwaches Attribut“ verdoppelt, X-trem Gen macht Stärke zur Elite-Fertigkeit
       const weak = this.items.some(i => i.type === "advantage" && i.system.kind === "nachteil" && i.name.toLowerCase().includes("schwaches attribut") && i.name.toLowerCase().includes(String(NR.attributes[skillKey].labelDe ?? NR.attributes[skillKey].label).toLowerCase()));
@@ -708,7 +702,7 @@ export class NRActor extends foundry.documents.Actor {
     if (type === "attribute" && this.system.awakened && (key in NR.awakened.physical || key === "wa")) {
       return ui.notifications.warn(game.i18n.localize("NR.Awakened.UpgradeOnly"));
     }
-    const cost = this.advancementCost(type === "psi" ? "psi" : type, current, { skillKey: type === "attribute" || type === "skill" ? key : null, item });
+    const cost = this.advancementCost(type, current, { skillKey: type === "attribute" || type === "skill" ? key : null, item });
     const xp = this.system.progress.xp.value;
     const ok = await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("NR.Advance.Title") },
