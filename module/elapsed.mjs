@@ -19,8 +19,10 @@ async function applyRadiation(actor, { days, zonats }) {
   const f = eff.flags?.noreturn ?? {};
   const cat = Number(f.category) || 1;
   let loss = 0;
-  let aftermath = !!f.aftermath;
-  let progress = f.zonatProgress ?? 0;
+  const prevAftermath = !!f.aftermath;
+  const prevProgress = f.zonatProgress ?? 0;
+  let aftermath = prevAftermath;
+  let progress = prevProgress;
   const lines = [];
   // Nachwirkung (nur wenn schon Strahlungsschaden erlitten wurde)
   if (aftermath && zonats > 0) { loss += zonats; lines.push(game.i18n.format("NR.Radiation.Aftermath", { v: zonats })); }
@@ -38,7 +40,9 @@ async function applyRadiation(actor, { days, zonats }) {
     }
   }
   if (loss) await actor.update({ "system.organismus.loss": actor.system.organismus.loss + loss });
-  await eff.update({ "flags.noreturn.aftermath": aftermath, "flags.noreturn.zonatProgress": progress });
+  if (aftermath !== prevAftermath || progress !== prevProgress) {
+    await eff.update({ "flags.noreturn.aftermath": aftermath, "flags.noreturn.zonatProgress": progress });
+  }
   return lines;
 }
 

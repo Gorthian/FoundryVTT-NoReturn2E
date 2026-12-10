@@ -2,6 +2,7 @@ import { NR } from "./config.mjs";
 import { rollPool, applyChatMode, diceSummary, postPoolMessage, rollHitZone } from "./dice/pool.mjs";
 import { appTiming, appEffectSpec, durationText, evalFormula, addTimedEffect } from "./timed.mjs";
 import { applyBuffTo, applyDamageTo } from "./socket.mjs";
+import { esc, enrichHTML } from "./util.mjs";
 
 const SYSTEM_ID = "noreturn";
 
@@ -70,7 +71,7 @@ export async function castPsiApp(actor, app) {
   const content = await renderTemplate("systems/noreturn/templates/dialog/psi-dialog.hbs", {
     app, power, level, collected, min: s.min, max: s.max, diff: NR.psiDifficulties[s.difficulty]?.label,
     adrenalinLeft: actor.system.adrenalinLeft, adrenalinBonus: actor.system.adrenalinBonus,
-    meditationLeft: actor.system.meditationLeft, meditationBonus: Math.min(5, actor.system.meditationMax),
+    meditationLeft: actor.system.meditationLeft, meditationBonus: actor.system.meditationBonus,
     zeitpoolLeft: isTimeless ? 0 : actor.system.combat.zeitpool, zeitpoolBonus: actor.system.zeitpoolBonus,
     boosterNote: booster.names.length ? game.i18n.format("NR.Psi.BoosterAura", { names: booster.names.join(", "), ks: booster.ks }) : "",
     woundMalus: actor.getMalus({ psi: true }),
@@ -107,7 +108,7 @@ export async function castPsiApp(actor, app) {
         const f = el.querySelector("form")?.elements ?? {};
         let pool = level;
         if (f.useAdrenalin?.checked) pool += actor.system.adrenalinBonus;
-        if (f.useMeditation?.checked) pool += Math.min(5, actor.system.meditationMax);
+        if (f.useMeditation?.checked) pool += actor.system.meditationBonus;
         if (f.useZeitpool?.checked) pool += actor.system.zeitpoolBonus;
         const ks = Math.max(0, Number(f.ks?.value) || 0);
         const probe = Math.max(0, Number(f.probe?.value) || 0);
@@ -131,7 +132,7 @@ export async function castPsiApp(actor, app) {
 
   let pool = level;
   if (opts.useAdrenalin && await actor.spendAdrenalin()) pool += actor.system.adrenalinBonus;
-  if (opts.useMeditation && await actor.spendAdrenalin("meditation")) pool += Math.min(5, actor.system.meditationMax);
+  if (opts.useMeditation && await actor.spendAdrenalin("meditation")) pool += actor.system.meditationBonus;
   if (opts.useZeitpool) pool += await actor.spendZeitpool();
   const comp = Math.max(0, pool - opts.ks - opts.probe);
   // Metamorphose: +1 KS für Apps der gewählten Kraft; Psionische Vielfältigkeit: −1 effektive KS je zusätzlichem Ziel
@@ -146,11 +147,15 @@ export async function castPsiApp(actor, app) {
   const hi = s.max + comp;
   const success = total >= lo && total <= hi;
 
-  const updates = { "system.combat.psiCollected": 0 };
-  await actor.update(updates);
+  const updates = {};
+  if (collected !== 0) updates["system.combat.psiCollected"] = 0;
+  if (success && isTimeless) {
+    updates["system.combat.zeitpool"] = ks;
+    updates["system.combat.zeitpoolMax"] = ks;
+  }
+  if (Object.keys(updates).length) await actor.update(updates);
   // KS der letzten gelungenen Wirkung merken (Defensivaktion, Barrierenstärke)
   if (success) await app.update({ "flags.noreturn.psiKs": ks, ...(s.hold > 0 ? { "system.held": true } : {}) });
-  if (success && isTimeless) await actor.update({ "system.combat.zeitpool": ks, "system.combat.zeitpoolMax": ks });
 
   let fail = null;
   const damageForFail = s.damageMult ? {
@@ -175,7 +180,7 @@ export async function castPsiApp(actor, app) {
 
   const content2 = await renderTemplate("systems/noreturn/templates/chat/psi-card.hbs", {
     app, power, ks, comp, total, lo, hi, success, probe: opts.probe, malus, pool,
-    dice: diceSummary(res.roll), effectHtml, description: s.effect ? "" : await enrich(s.description, app),
+    dice: diceSummary(res.roll), effectHtml, description: s.effect ? "" : await enrichHTML(s.description, app),
     extraTargets: opts.extraTargets, meta,
     fail, held: success && s.hold > 0, hold: actor.system.psiHold(app), targets: Array.from(game.user.targets).map(t => ({ uuid: t.document.uuid, name: t.name })),
     damage: damagePayload
@@ -210,17 +215,17 @@ async function applyAppTiming(actor, app, ks, timing) {
         const mod = psiTargetModifier(t, app.system.power, ks, ks);
         if (mod.blocked) {
           const key = mod.blocked === "immune" ? "NR.Psi.Immune" : "NR.Psi.Resisted";
-          blockedNotes.push(game.i18n.format(key, { name: foundry.utils.escapeHTML(t.name), app: foundry.utils.escapeHTML(app.name) }));
+          blockedNotes.push(game.i18n.format(key, { name: esc(t.name), app: esc(app.name) }));
           continue;
         }
         if (mod.amount !== ks) {
           const reduced = appTiming(app, mod.amount);
-          if (!reduced) { blockedNotes.push(game.i18n.format("NR.Psi.Resisted", { name: foundry.utils.escapeHTML(t.name), app: foundry.utils.escapeHTML(app.name) })); continue; }
+          if (!reduced) { blockedNotes.push(game.i18n.format("NR.Psi.Resisted", { name: esc(t.name), app: esc(app.name) })); continue; }
           useSpec = appEffectSpec(app, mod.amount, reduced);
         }
       }
       const result = await applyBuffTo(t.uuid, { kind: "timed", spec: useSpec });
-      (result === "unavailable" ? failed : done).push(foundry.utils.escapeHTML(t.name));
+      (result === "unavailable" ? failed : done).push(esc(t.name));
     }
     const notes = [];
     if (done.length) notes.push(game.i18n.format("NR.Timed.AppliedTo", { names: done.join(", ") }));
@@ -252,12 +257,12 @@ async function spawnPsiWeapons(actor, app, ks) {
     system: {
       category: "nahkampf", damageType: w.damageType, attackDice, parryDice, twoHanded: !!w.twoHanded, equipped: true,
       damage: { strength: !!w.strength, points },
-      description: `<p>${foundry.utils.escapeHTML(app.name)} (KS ${ks})</p>`
+      description: `<p>${esc(app.name)} (KS ${ks})</p>`
     },
     flags: { [SYSTEM_ID]: { [PSI_WEAPON_FLAG]: app.id, noSync: true } }
   }));
   const created = await actor.createEmbeddedDocuments("Item", data, { nrSkipGrants: true });
-  const parts = [`${created.length}× ${foundry.utils.escapeHTML(name)}`];
+  const parts = [`${created.length}× ${esc(name)}`];
   if (attackDice) parts.push(game.i18n.format("NR.Psi.WeaponAttack", { n: attackDice }));
   if (parryDice) parts.push(game.i18n.format("NR.Psi.WeaponParry", { n: parryDice }));
   parts.push(created[0]?.system.damageLabel ?? "");
@@ -356,11 +361,6 @@ async function resetZeitpool(app) {
   await actor.update({ "system.combat.zeitpool": 0, "system.combat.zeitpoolMax": 0 });
 }
 
-async function enrich(html, doc) {
-  const TE = foundry.applications.ux.TextEditor.implementation;
-  return TE.enrichHTML(html ?? "", { relativeTo: doc, secrets: doc.isOwner });
-}
-
 /**
  * Würfle auf der PSI-Fehlschlagtabelle (S. 196).
  * @returns {{results: {roll: number, text: string}[], rolls: Roll[]}}
@@ -394,8 +394,6 @@ export async function rollPsiFail(ks, { post = true, actor = null, depth = 0, ov
   }
   return out;
 }
-
-const esc = text => foundry.utils.escapeHTML(String(text ?? ""));
 
 /** Zufällige Auswahl von bis zu n Elementen ohne Zurücklegen. */
 function pickRandom(list, n) {

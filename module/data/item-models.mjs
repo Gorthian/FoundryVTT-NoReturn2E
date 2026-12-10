@@ -1,10 +1,7 @@
 import { NR } from "../config.mjs";
-import { int, num, str } from "./fields.mjs";
+import { int, num, str, bool, html } from "./fields.mjs";
 
 const fields = foundry.data.fields;
-
-const bool = (initial = false) => new fields.BooleanField({ initial });
-const html = () => new fields.HTMLField({ required: true, blank: true });
 
 /** Generische Modifikatoren: {target, value} – siehe NR.modifierTargets. */
 const modifiers = () => new fields.ArrayField(new fields.SchemaField({

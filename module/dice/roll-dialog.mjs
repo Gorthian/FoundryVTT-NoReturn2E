@@ -18,7 +18,7 @@ export async function poolDialog({ title, actor, dice, woundMalus = 0, mw = 10, 
   const content = await renderTemplate("systems/noreturn/templates/dialog/roll-dialog.hbs", {
     dice, woundMalus, resist, mw, difficulties: NR.difficulties, customMw: !(mw in NR.difficulties),
     adrenalinLeft: sys.adrenalinLeft ?? 0, adrenalinBonus: sys.adrenalinBonus ?? 0,
-    meditationLeft: sys.meditationLeft ?? 0, meditationBonus: Math.min(5, sys.meditationMax ?? 0),
+    meditationLeft: sys.meditationLeft ?? 0, meditationBonus: sys.meditationBonus ?? 0,
     zeitpoolLeft: sys.combat?.zeitpool ?? 0, zeitpoolBonus: sys.zeitpoolBonus ?? 0,
     allowPass, attrChoices, attrKey, extraBonus, extraPoints, extraContent, support,
     malusDetail: sys.malus ? buildMalusDetail(sys.malus) : ""

@@ -1,4 +1,5 @@
 import { NR } from "../config.mjs";
+import { enrichHTML } from "../util.mjs";
 
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -31,7 +32,6 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
-    const TE = foundry.applications.ux.TextEditor.implementation;
     Object.assign(context, {
       actor: this.actor, system: this.actor.system,
       fields: this.actor.system.schema.fields,
@@ -39,7 +39,7 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       mkOptions: NR.materialCategories, tsOptions: NR.techLevels,
       weapons: this.actor.items.filter(i => i.type === "weapon"),
       otherItems: this.actor.items.filter(i => i.type !== "weapon"),
-      enrichedDescription: await TE.enrichHTML(this.actor.system.description ?? "", { relativeTo: this.actor, secrets: this.actor.isOwner }),
+      enrichedDescription: await enrichHTML(this.actor.system.description, this.actor),
       hpPct: this.actor.system.hp.max ? Math.round(this.actor.system.hp.value / this.actor.system.hp.max * 100) : 0
     });
     return context;
@@ -56,18 +56,29 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return { boden: "bodenfahrzeuge", wasser: "wasserfahrzeuge", luft: "fluggeraete", raum: "raumschiff" }[this.actor.system.category];
   }
 
-  /** Steuern gegen Handling (MW = Handling; Unterwürfeln → Crash). */
-  static async #onDrive() {
-    const driver = this._driver();
+  _itemFrom(target) {
+    return this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+  }
+
+  /** Gemeinsame Fahrzeugprobe (Steuern, Crash, Stunt) mit der passenden Fahrzeugfertigkeit des Fahrers. */
+  _rollVehicleCheck(labelKey, { driver = this._driver(), mw = this.actor.system.effHandling, extraPoints = 0, withSubtitle = false } = {}) {
     if (!driver) return;
     const s = this.actor.system;
     const key = this._skillKey();
     const sk = driver.system.skillList[key];
+    const subtitle = withSubtitle
+      ? `${sk.label} ${sk.value} · ${game.i18n.format("NR.Vehicle.ManeuverSub", { v: `${s.effManeuver >= 0 ? "+" : ""}${s.effManeuver}` })}`
+      : undefined;
     return driver.rollCheck({
-      label: `${game.i18n.localize("NR.Vehicle.Drive")}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
-      subtitle: `${sk.label} ${sk.value} · ${game.i18n.format("NR.Vehicle.ManeuverSub", { v: `${s.effManeuver >= 0 ? "+" : ""}${s.effManeuver}` })}`,
-      mw: s.effHandling, extraBonus: s.effManeuver, skillValue: sk.value, untrained: !sk.trained, skillKey: key
+      label: `${game.i18n.localize(labelKey)}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
+      ...(subtitle ? { subtitle } : {}),
+      mw, extraBonus: s.effManeuver, ...(extraPoints ? { extraPoints } : {}), skillValue: sk.value, untrained: !sk.trained, skillKey: key
     });
+  }
+
+  /** Steuern gegen Handling (MW = Handling; Unterwürfeln → Crash). */
+  static async #onDrive() {
+    return this._rollVehicleCheck("NR.Vehicle.Drive", { withSubtitle: true });
   }
 
   /** Crash: Reaktion (SL-MW), dann Fahrzeugprobe + Manöver (S. 105). */
@@ -76,27 +87,14 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!driver) return;
     const r1 = await driver.rollSkill("reaktion");
     if (!r1 || !r1.success) return;
-    const s = this.actor.system;
-    const key = this._skillKey();
-    const sk = driver.system.skillList[key];
-    return driver.rollCheck({
-      label: `${game.i18n.localize("NR.Vehicle.Crash")}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
-      mw: s.effHandling, extraBonus: s.effManeuver, skillValue: sk.value, untrained: !sk.trained, skillKey: key
-    });
+    return this._rollVehicleCheck("NR.Vehicle.Crash", { driver });
   }
 
   /** Stunt: ab MW 20 (S. 105). */
   static async #onStunt() {
     const driver = this._driver();
     if (!driver) return;
-    const s = this.actor.system;
-    const key = this._skillKey();
-    const sk = driver.system.skillList[key];
-    const drift = driver.styleLevel("driftKing") > 0;
-    return driver.rollCheck({
-      label: `${game.i18n.localize("NR.Vehicle.Stunt")}: ${this.actor.name}`, dice: sk.pool, attrKey: sk.attr,
-      mw: 20, extraBonus: s.effManeuver, extraPoints: drift ? 10 : 0, skillValue: sk.value, untrained: !sk.trained, skillKey: key
-    });
+    return this._rollVehicleCheck("NR.Vehicle.Stunt", { driver, mw: 20, extraPoints: driver.styleLevel("driftKing") > 0 ? 10 : 0 });
   }
 
   static async #onDamage() {
@@ -125,7 +123,7 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onUseItem(event, target) {
-    const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    const item = this._itemFrom(target);
     if (!item) return;
     if (item.type !== "weapon") return item.toChat();
     // Fahrzeugwaffen werden vom Schützen (kontrollierter Charakter) abgefeuert
@@ -136,12 +134,12 @@ export class NRVehicleSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onEditItem(event, target) {
-    this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId)?.sheet.render(true);
+    this._itemFrom(target)?.sheet.render(true);
   }
 
   static async #onDeleteItem(event, target) {
     if (!this.isEditable) return;
-    const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
+    const item = this._itemFrom(target);
     if (!item) return;
     const ok = await DialogV2.confirm({
       window: { title: game.i18n.localize("NR.Sheet.DeleteTitle") },

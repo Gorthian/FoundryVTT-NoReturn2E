@@ -1,5 +1,5 @@
 import { NR } from "../config.mjs";
-import { int, str } from "./fields.mjs";
+import { int, str, bool, html } from "./fields.mjs";
 
 const fields = foundry.data.fields;
 
@@ -26,7 +26,7 @@ function creatureSchema() {
     zones[key] = new fields.SchemaField({
       damage: int(0, { min: 0 }),
       chronic: int(0, { min: 0 }),
-      destroyed: new fields.BooleanField({ initial: false })
+      destroyed: bool(false)
     });
   }
 
@@ -81,9 +81,9 @@ function creatureSchema() {
       origin: str(),
       languages: str()
     }),
-    biography: new fields.HTMLField({ required: true, blank: true }),
-    notes: new fields.HTMLField({ required: true, blank: true }),
-    wanted: new fields.HTMLField({ required: true, blank: true })
+    biography: html(),
+    notes: html(),
+    wanted: html()
   };
 }
 
@@ -219,6 +219,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     sys.adrenalinBonus = Math.min(5, sys.adrenalinMax);
     sys.meditationMax = Math.max(0, sys.special.meditation.value + (mods.meditation ?? 0));
     sys.meditationLeft = Math.max(0, sys.meditationMax - sys.special.meditation.used);
+    sys.meditationBonus = Math.min(5, sys.meditationMax);
     sys.zeitpoolBonus = Math.min(5, sys.combat.zeitpoolMax);
     sys.adrenalin = { value: sys.adrenalinLeft, max: sys.adrenalinMax };
 
@@ -424,7 +425,7 @@ export class CharacterData extends CreatureData {
         powerLevel: str("standard", { choices: Object.keys(NR.powerLevels) }),
         gpMoney: int(0, { min: 0 }),
         gpExtra: int(0),
-        pns: new fields.BooleanField({ initial: false })
+        pns: bool(false)
       }),
       money: int(0)
     };
@@ -466,12 +467,12 @@ export class VehicleData extends foundry.abstract.TypeDataModel {
       equipment: str(""),
       vitals: new fields.ArrayField(new fields.SchemaField({
         name: str(""),
-        destroyed: new fields.BooleanField({ initial: false }),
-        visible: new fields.BooleanField({ initial: true })
+        destroyed: bool(false),
+        visible: bool(true)
       })),
       ts: int(0, { min: 0, max: 5 }),
       price: int(0, { min: 0 }),
-      description: new fields.HTMLField({ required: true, blank: true })
+      description: html()
     };
   }
 

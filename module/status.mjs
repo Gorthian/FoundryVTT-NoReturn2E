@@ -8,12 +8,6 @@ import { addChange, controlledActors, esc } from "./util.mjs";
 
 const ICON = "icons/svg/";
 
-/**
- * Änderung „addiere n auf system.timedMalus“. Bewusst nicht tempMalus: Das Bogenfeld
- * system.tempMalus ist eine Eingabe; ein abgeleiteter Wert würde beim Speichern dauerhaft hineingeschrieben.
- */
-const timedMalus = n => addChange("system.timedMalus", n);
-
 /** Definition der Systemzustände. Namen kommen aus NR.Condition.<id>. */
 const STATUS_DEFS = [
   { id: "nrTemp1", img: `${ICON}frozen.svg`, malus: 1 },
@@ -51,7 +45,8 @@ export function registerStatusEffects() {
       _id: def.id.padEnd(16, "0").slice(0, 16),
       name: `NR.Condition.${def.id}`,
       img: def.img,
-      ...(def.malus ? { changes: [timedMalus(def.malus)] } : {})
+      // Bewusst system.timedMalus (nicht tempMalus, das als Eingabefeld beim Speichern dauerhaft festgeschrieben würde).
+      ...(def.malus ? { changes: [addChange("system.timedMalus", def.malus)] } : {})
     });
   }
 }

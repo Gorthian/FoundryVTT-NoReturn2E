@@ -6,10 +6,10 @@ import { downloadMannifest, promptImport } from "../apps/mannifest.mjs";
 import { openCharacterGenerator } from "../apps/character-generator.mjs";
 import { timedEffects, endTimedEffect } from "../timed.mjs";
 import { openCompendiumSync } from "../sync.mjs";
+import { enrichHTML } from "../util.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
-const TE = () => foundry.applications.ux.TextEditor.implementation;
 
 /**
  * Charakterbogen für Charaktere und NSC/Kreaturen.
@@ -135,8 +135,6 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       thighR: z["4"], thighL: z["10"], legR: z["3"], legL: z["11"]
     };
 
-    const enrich = async html => TE().enrichHTML(html ?? "", { relativeTo: actor, secrets: actor.isOwner });
-
     Object.assign(context, {
       actor, system: sys,
       isCharacter: actor.type === "character", isNpc: actor.type === "npc",
@@ -154,9 +152,9 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       hasSplit: actor.styleLevel("split") > 0, clinch: actor.getFlag("noreturn", "clinch") ?? null, styleSkills: rows("styleSkill"), augments: rows("augment"), diseases: rows("disease"),
       gear: rows("gear"), ammo: rows("ammo"), timedEffects: timedEffects(actor),
       adrenalinPips: Array.from({ length: sys.adrenalinMax }, (_, i) => ({ used: i >= sys.adrenalinLeft })),
-      enrichedBiography: await enrich(sys.biography),
-      enrichedNotes: await enrich(sys.notes),
-      enrichedWanted: await enrich(sys.wanted),
+      enrichedBiography: await enrichHTML(sys.biography, actor),
+      enrichedNotes: await enrichHTML(sys.notes, actor),
+      enrichedWanted: await enrichHTML(sys.wanted, actor),
       fields: actor.system.schema.fields,
       powerLevels: Object.fromEntries(Object.entries(NR.powerLevels).map(([k, v]) => [k, `${v.label} (${v.gp} GP, 1 GP = ${v.money} N$)`])),
       butterflyOptions: Object.fromEntries(Object.entries(NR.butterflyEffects).map(([k, v]) => [k, v.label])),

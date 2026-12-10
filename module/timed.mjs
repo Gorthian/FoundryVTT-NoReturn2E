@@ -10,7 +10,7 @@
 import { NR } from "./config.mjs";
 import { TIME, advance } from "./time.mjs";
 import { rollHitZone } from "./dice/pool.mjs";
-import { esc, controlledActors } from "./util.mjs";
+import { esc, controlledActors, isActiveGM } from "./util.mjs";
 
 const SYSTEM_ID = "noreturn";
 const L = key => game.i18n.localize(key);
@@ -64,7 +64,6 @@ export function allActors() {
 }
 
 const isCreature = actor => actor && actor.type !== "vehicle";
-const gmOnly = () => game.user.isGM && game.users.activeGM?.id === game.user.id;
 
 /**
  * Meldungen je Actor an die Spielleitung und die Besitzer dieses Actors flüstern. Actors mit gleichem Besitzerkreis
@@ -329,7 +328,7 @@ let queue = Promise.resolve();
 
 /** Reaktion auf `noreturn.timeAdvanced` (läuft nur auf dem aktiven GM-Client). Vorwärtssprünge werden nacheinander abgearbeitet. */
 async function onTimeAdvanced(info) {
-  if (!gmOnly()) return;
+  if (!isActiveGM()) return;
   const { from, to, delta } = info;
   await expireByTime(to);
   if (delta <= 0 || !game.settings.get(SYSTEM_ID, "timedAutomation")) return;
@@ -432,7 +431,7 @@ export function registerTimedHooks() {
     }
   });
   Hooks.on("updateCombat", (combat, changed, options) => {
-    if (!gmOnly() || !("round" in changed)) return;
+    if (!isActiveGM() || !("round" in changed)) return;
     if (options?.direction === -1 || !(changed.round > 1)) return; // zurückgeblättert oder Kampfstart (0 → 1): noch kein Rundenwechsel
     queue = queue.then(() => onCombatRound(combat, 1)).catch(err => console.error("NoReturn 2E | Kampfrunde:", err));
   });

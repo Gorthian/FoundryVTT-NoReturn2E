@@ -3,6 +3,7 @@ import { rollPool, postPoolMessage, applyChatMode, buildFormula } from "../dice/
 import { poolDialog } from "../dice/roll-dialog.mjs";
 import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
+import { esc } from "../util.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -283,7 +284,7 @@ export class NRActor extends foundry.documents.Actor {
         styleNotes.push(game.i18n.localize("NR.Style.Skill.rageApplied"));
       }
     }
-    if (opts.useMeditation && await this.spendAdrenalin("meditation")) bonus += Math.min(5, this.system.meditationMax);
+    if (opts.useMeditation && await this.spendAdrenalin("meditation")) bonus += this.system.meditationBonus;
     if (opts.useZeitpool) bonus += await this.spendZeitpool();
 
     // Robotik-Overdrive (S. 217): gespeicherte Bonuspunkte auf die nächste Stärke-Aktion
@@ -506,7 +507,7 @@ export class NRActor extends foundry.documents.Actor {
     const unit = game.i18n.localize(rounds ? "NR.Damage.UnconsciousRounds" : "NR.Damage.UnconsciousMin");
     const msgData = {
       speaker: ChatMessage.getSpeaker({ actor: this }), rolls: [roll],
-      content: `<div class="nr-card"><p class="nr-alert"><i class="fa-solid fa-bed-pulse"></i> ${game.i18n.format("NR.Damage.UnconsciousText", { name: foundry.utils.escapeHTML(this.name), n: roll.total, unit })}</p><p class="nr-hint">${game.i18n.localize("NR.Damage.UnconsciousHint")}</p></div>`
+      content: `<div class="nr-card"><p class="nr-alert"><i class="fa-solid fa-bed-pulse"></i> ${game.i18n.format("NR.Damage.UnconsciousText", { name: esc(this.name), n: roll.total, unit })}</p><p class="nr-hint">${game.i18n.localize("NR.Damage.UnconsciousHint")}</p></div>`
     };
     applyChatMode(msgData);
     return ChatMessage.create(msgData);
