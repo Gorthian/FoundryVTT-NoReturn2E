@@ -28,6 +28,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       openGenerator: NRActorSheet.#onOpenGenerator,
       syncCompendium: NRActorSheet.#onSyncCompendium,
       rollSkill: NRActorSheet.#onRollSkill,
+      trainCreature: NRActorSheet.#onTrainCreature,
       useItem: NRActorSheet.#onUseItem,
       editItem: NRActorSheet.#onEditItem,
       deleteItem: NRActorSheet.#onDeleteItem,
@@ -217,6 +218,22 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onRollSkill(event, target) {
     return this.actor.rollSkill(target.dataset.skill);
+  }
+
+  /**
+   * Dressurversuch gegen diese Kreatur (eigene Auslegung #128): Der Trainer (markiertes/ausgewähltes
+   * Token ungleich dieser Kreatur, sonst der zugewiesene Spielercharakter) würfelt die normale
+   * Dressieren-Probe; das Ergebnis geht in `applyTrainingAttempt` (Sturheit-Fortschritt, Beastmaster).
+   */
+  static async #onTrainCreature() {
+    if (!this.isEditable) return;
+    const actor = this.actor;
+    const trainer = (canvas?.tokens?.controlled ?? []).map(t => t.actor).find(a => a && a !== actor)
+      ?? (game.user.character && game.user.character !== actor ? game.user.character : null);
+    if (!trainer) return ui.notifications.warn(game.i18n.localize("NR.Notify.NoActor"));
+    const result = await trainer.rollSkill("dressieren");
+    if (!result) return null;
+    return actor.applyTrainingAttempt({ success: result.success, trainer });
   }
 
   _getItem(target) {

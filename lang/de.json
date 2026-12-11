@@ -79,6 +79,8 @@
       "instinctHint": "Komplexität des instinktiven Verhaltens einer Kreatur.",
       "stubbornness": "Sturheit",
       "stubbornnessHint": "Gegenpart zu Willenskraft/Dressieren: so viele Dressieren-Proben müssen gelingen.",
+      "stubbornProgress": "Dressur-Fortschritt",
+      "stubbornProgressHint": "Bereits erfolgreiche Dressieren-Proben (nie mehr als Sturheit). Beastmaster senkt die effektiv nötige Anzahl um zwei.",
       "occupation": "Tätigkeit",
       "age": "Alter",
       "gender": "Geschlecht",
@@ -99,7 +101,9 @@
       "Psyche": "Psyche",
       "Unconscious": "Bewusstlos – Malus erreicht Konstitution (2W6 Minuten, mit Regeneration 2W6 KR)",
       "Immobile": "Kann nicht gehen – Malus erreicht Beweglichkeit",
-      "LethalZone": "Letale Körperzone zerstört – der Charakter ist in der Regel tot!"
+      "LethalZone": "Letale Körperzone zerstört – der Charakter ist in der Regel tot!",
+      "Tamed": "Dressiert",
+      "Wild": "Wild"
     },
     "Sheet": {
       "KomfortMove": "→ −{n}W Bewegung",
@@ -116,6 +120,8 @@
       "RestoreAdrenalin": "Adrenalin zurückgeben",
       "Rest": "Rast",
       "RestHint": "6 h Schlaf & Nahrung: Adrenalin, Meditation und Regenerationspool auffüllen",
+      "TrainAttempt": "Dressurversuch",
+      "TrainAttemptHint": "Würfelt eine Dressieren-Probe für das markierte/ausgewählte Token (sonst den zugewiesenen Charakter) und wertet sie gegen die Sturheit dieser Kreatur aus.",
       "BaseValue": "Gekaufte Stufe",
       "BonusValue": "Bonus (Spezies etc.)",
       "Leiden": "Leiden-Stufe (Degeneration)",
