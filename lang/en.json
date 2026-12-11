@@ -79,6 +79,8 @@
       "instinctHint": "Complexity of a creature’s instinctive behaviour.",
       "stubbornness": "Stubbornness",
       "stubbornnessHint": "Counterpart to Willpower/Training: this many successful Training checks are needed.",
+      "stubbornProgress": "Training Progress",
+      "stubbornProgressHint": "Already successful Training checks (never more than Stubbornness). Beastmaster lowers the effective number needed by two.",
       "occupation": "Occupation",
       "age": "Age",
       "gender": "Gender",
@@ -99,7 +101,9 @@
       "Psyche": "Psyche",
       "Unconscious": "Unconscious – penalty reaches Constitution",
       "Immobile": "Cannot walk – penalty reaches Agility",
-      "LethalZone": "Lethal body zone destroyed – the character is usually dead!"
+      "LethalZone": "Lethal body zone destroyed – the character is usually dead!",
+      "Tamed": "Tamed",
+      "Wild": "Wild"
     },
     "Sheet": {
       "KomfortMove": "→ −{n}D movement",
@@ -116,6 +120,8 @@
       "RestoreAdrenalin": "Restore adrenaline",
       "Rest": "Rest",
       "RestHint": "6 h sleep & food: refill adrenaline, meditation and regeneration pool",
+      "TrainAttempt": "Training Attempt",
+      "TrainAttemptHint": "Rolls a Training check for the targeted/controlled token (otherwise the assigned character) and evaluates it against this creature's Stubbornness.",
       "BaseValue": "Bought level",
       "BonusValue": "Bonus (species etc.)",
       "Leiden": "Affliction level (degeneration)",

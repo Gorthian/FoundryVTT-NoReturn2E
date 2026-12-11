@@ -22,11 +22,11 @@ SPECIAL = {
 
 
 def creature(name, ge, st, ko, be, wa, instinct, stubborn, tp, adr, skills, armor=None, weapons=None, traits=None,
-             note="", ch=None, regen=None, ir=2, pain=5, species="Kreatur"):
+             note="", ch=None, regen=None, ir=2, pain=5, species="Kreatur", small_target=False):
     return {"name": name, "attr": {"ge": ge, "st": st, "ko": ko, "be": be, "wa": wa, "ch": ch},
             "instinct": instinct, "stubborn": stubborn, "tp": tp, "adr": adr, "skills": skills,
             "armor": armor or [], "weapons": weapons or [], "traits": traits or [], "note": note,
-            "regen": regen, "ir": ir, "pain": pain, "species": species}
+            "regen": regen, "ir": ir, "pain": pain, "species": species, "small_target": small_target}
 
 
 def creatures():
@@ -93,7 +93,7 @@ def creatures():
         weapons=[("Krallen (körpereigen)", 20, "klinge")],
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."), ("Atemratio", "Besonders effiziente Atmung."),
                 ("Herdeninstinkt", "In der Gruppe steigen Instinkt auf 10 und Sturheit auf 15."),
-                ("Kleine Zielfläche", "Angriffe gelten als Körperhälfte (−1 Würfel).")]))
+                ("Kleine Zielfläche", "Angriffe gelten als Körperhälfte (−1 Würfel).")], small_target=True))
     C.append(creature(
         "Grollhorn", 2, 10, 10, 2, 4, 4, 4, 50, 0,
         {"Ausdauer": 5, "Einschüchtern": 2, "Nahkampf": 4, "Rennen": 6, "Riechen": 4, "Stemmen": 10},
@@ -114,13 +114,13 @@ def creatures():
                 ("Gift", "−5 Würfel auf alle Attribute für 1 Minute (−1 je Giftresistenzstufe); Nemo-Virus. "
                  "Fallen Attribute unter 0, erleidet jede Zone je Würfel 1 Schaden ohne Widerstand."),
                 ("Kleine Zielfläche", "Angriffe gegen die Kreatur erhalten −1 Würfel.")],
-        note="Die Stachelhaare wirken über KO+15; Rennen zählt doppelt."))
+        note="Die Stachelhaare wirken über KO+15; Rennen zählt doppelt.", small_target=True))
     C.append(creature(
         "Lochdingo", 2, 3, 3, 5, 5, 6, 6, 20, 0,
         {"Ausweichen": 3, "Heimlichkeit": 3, "Klettern": 3, "Nahkampf": 3, "Rennen": 5, "Riechen": 2},
         weapons=[("Krallen (körpereigen)", 20, "klinge"), ("Zähne (körpereigen)", 30, "stich")],
         traits=[("Kleine Zielfläche", "Angriffe gelten wie auf eine Körperzone.")],
-        note="Rennen zählt doppelt (Vierbeiner)."))
+        note="Rennen zählt doppelt (Vierbeiner).", small_target=True))
     C.append(creature(
         "Nemoratte", 2, 4, 5, 3, 4, 5, 7, 30, 0,
         {"Ausdauer": 3, "Ausweichen": 1, "Heimlichkeit": 1, "Klettern": 1, "Nahkampf": 4, "Reaktion": 3,
@@ -136,7 +136,7 @@ def creatures():
         weapons=[("Krallen (körpereigen)", 15, "klinge"), ("Zähne (körpereigen)", 30, "stich")],
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."), ("Nemo-Überträger", "Überträgt das Nemo-Virus."),
                 ("Kleine Zielfläche", "Angriffe gelten wie auf eine Körperzone.")],
-        note="Fliegen zählt doppelt für die Geschwindigkeit."))
+        note="Fliegen zählt doppelt für die Geschwindigkeit.", small_target=True))
     C.append(creature(
         "Oryx", 1, 7, 9, 2, 2, 5, 8, 50, 0,
         {"Ausdauer": 10, "Nahkampf": 4, "Rennen": 2, "Riechen": 5, "Stemmen": 8},
@@ -167,7 +167,7 @@ def creatures():
                 ("Schwarm", "Im Schwarm steigt die Sturheit auf 8."),
                 ("Kleine Zielfläche", "Angriffe gelten wie auf eine Körperzone.")],
         note="Ausweichen und Nahkampf gelten im Flug, ebenso der Schnabelangriff ohne Malus (am Boden −5). "
-             "Im Flugangriff sind +5 Schaden enthalten. Sehen +4 bei gedämpftem Licht."))
+             "Im Flugangriff sind +5 Schaden enthalten. Sehen +4 bei gedämpftem Licht.", small_target=True))
     C.append(creature(
         "Stein-/Grascobra", 1, 2, 3, 3, 3, 9, 9, 20, 0,
         {"Ausweichen": 5, "Heimlichkeit": 4, "Nahkampf": 9, "Schlängeln": 1, "Schwimmen": 7, "Spucken": 4},
@@ -222,6 +222,8 @@ def actor_system(c):
     system["details"] = {"species": c["species"], "concept": "Wildlife"}
     system["instinct"] = c["instinct"]
     system["stubbornness"] = c["stubborn"]
+    if c.get("small_target"):
+        system["smallTarget"] = True
     bio = p("Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, "
             "gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig.", PAGES)
     if c["note"]:

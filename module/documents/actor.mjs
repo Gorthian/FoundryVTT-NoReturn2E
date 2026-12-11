@@ -4,6 +4,7 @@ import { poolDialog } from "../dice/roll-dialog.mjs";
 import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
 import { esc } from "../util.mjs";
+import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -151,6 +152,29 @@ export class NRActor extends foundry.documents.Actor {
    */
   styleLevel(key) {
     return this.system.styles?.[key] ?? 0;
+  }
+
+  /**
+   * Wende einen abgeschlossenen Dressieren-Versuch gegen diese Kreatur an (Sturheit als Gegenpart zu
+   * Willenskraft/Dressieren, Wildlife S. 24; die konkrete Fortschrittsmechanik selbst ist eigene
+   * Auslegung aus Issue #128, keine Buchseite). Reine, UI-unabhängige Zustandsänderung: der Aufrufer
+   * würfelt die Dressieren-Probe (z. B. `trainer.rollSkill("dressieren")`) und übergibt nur das Ergebnis.
+   * Beastmaster (Style-Skill des Trainers) senkt die effektive Schwelle um zwei Proben (S. tamed-Flag in
+   * `prepareDerivedData()`), ändert aber nie den Rohwert `stubbornness` selbst.
+   * @param {object} options
+   * @param {boolean} options.success   Ergebnis der Dressieren-Probe
+   * @param {Actor}   [options.trainer] Ausführender Actor (für das Beastmaster-Talent)
+   * @returns {Promise<boolean>} true, wenn der Versuch gültig war (Kreaturen-Actor, Trainer vorhanden)
+   */
+  async applyTrainingAttempt({ success, trainer } = {}) {
+    if (typeof this.system.stubbornness !== "number") return false;
+    if (!trainer) return false;
+    if (success !== true) return false;
+    const current = clampNonNegativeInt(this.system.stubbornProgress);
+    const next = nextStubbornProgress(this.system.stubbornness, current);
+    if (next !== current) await this.update({ "system.stubbornProgress": next });
+    await this.setFlag("noreturn", "trainedByBeastmaster", !!trainer?.styleLevel?.("beastmaster"));
+    return true;
   }
 
   /**

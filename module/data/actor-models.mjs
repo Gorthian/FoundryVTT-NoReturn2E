@@ -1,5 +1,6 @@
 import { NR } from "../config.mjs";
 import { int, str, bool, html } from "./fields.mjs";
+import { effectiveStubbornness, isTamed } from "./training.mjs";
 
 const fields = foundry.data.fields;
 
@@ -341,6 +342,19 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     sys.hasRobotics = awakened || roboticCount > 0;
 
     if (actor.type === "character") this._prepareProgress();
+    if (actor.type === "npc") this._prepareTraining();
+  }
+
+  /**
+   * Sturheit/Dressur-Fortschritt (NpcData-Felder; eigene Auslegung #128, kein Seitenverweis im Buch für die
+   * Mechanik selbst). `effectiveStubbornness` nutzt den Flag `noreturn.trainedByBeastmaster` (gesetzt vom
+   * letzten `applyTrainingAttempt`-Aufruf), da `prepareDerivedData()` keinen Live-Trainer-Kontext hat.
+   */
+  _prepareTraining() {
+    const sys = this;
+    const beastmasterTrained = !!sys.parent?.getFlag?.("noreturn", "trainedByBeastmaster");
+    sys.effectiveStubbornness = effectiveStubbornness(sys.stubbornness, beastmasterTrained);
+    sys.tamed = isTamed(sys.stubbornProgress, sys.effectiveStubbornness);
   }
 
   /** GP-Bilanz der Charaktererschaffung (S. 134–136). */
@@ -437,6 +451,10 @@ export class NpcData extends CreatureData {
       instinct: int(0, { min: 0 }),
       /** Kreaturen: Gegenpart zu Willenskraft/Dressieren (Anzahl erfolgreicher Dressieren-Proben). */
       stubbornness: int(0, { min: 0 }),
+      /** Dressur-Fortschritt: bereits erfolgreiche Dressieren-Proben (persistent, nie > stubbornness; eigene Auslegung #128). */
+      stubbornProgress: int(0, { min: 0 }),
+      /** Kleine Zielfläche (eigene Auslegung #128): hebt den Zielhilfe-Malus „Zufällig“ im Nahkampf auf „Körperhälfte“. */
+      smallTarget: bool(false),
       money: int(0)
     };
   }

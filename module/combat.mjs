@@ -212,13 +212,18 @@ export async function attackWithWeapon(actor, weapon) {
   if (opts.useMeditation && opts.multi === 1 && await actor.spendAdrenalin("meditation")) bonus += actor.system.meditationBonus;
   if (opts.useZeitpool && opts.multi === 1) bonus += await actor.spendZeitpool();
 
+  // Kleine Zielfläche (eigene Auslegung, S. 24–39 Wildlife – Trait bisher nur Text): „Zufällig“ wird
+  // mindestens zur „Körperhälfte“ angehoben; „Körperzone“/„Exakte Stelle“ bleiben unverändert (bereits höher).
+  const targetActor = targets[0]?.token?.actor ?? null;
+  let effectiveAim = opts.aim;
+  if (targetActor?.system?.smallTarget && effectiveAim === "random") effectiveAim = "half";
   let aimMalus = 0;
-  if (!mode?.noAim) aimMalus = melee ? NR.aiming[opts.aim].melee : NR.aiming[opts.aim].ranged;
+  if (!mode?.noAim) aimMalus = melee ? NR.aiming[effectiveAim].melee : NR.aiming[effectiveAim].ranged;
   const aim = mode?.noAim ? "random" : opts.aim;
 
   // Gezielte Angriffe auf Fahrzeuge: pauschal −2W statt der Körperzonen-Mali (sichtbare Komponenten, S. 105). Aim for the Heart hebt den Malus auf
   // und erlaubt auch nicht sichtbare vitale Stellen.
-  const vehicleTarget = targets[0]?.token?.actor?.type === "vehicle";
+  const vehicleTarget = targetActor?.type === "vehicle";
   let aimVital = false;
   const sollbruch = vehicleTarget && !!opts.sollbruch && actor.styleLevel("sollbruchstelle") > 0;
   if (sollbruch) styleNotes.push(game.i18n.localize("NR.Style.SollbruchNote"));

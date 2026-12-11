@@ -20,6 +20,14 @@
       <label data-tooltip="{{localize 'NR.Detail.stubbornnessHint'}}">{{localize "NR.Detail.stubbornness"}}
         <input type="number" name="system.stubbornness" value="{{system.stubbornness}}" min="0">
       </label>
+      <label data-tooltip="{{localize 'NR.Detail.stubbornProgressHint'}}">{{localize "NR.Detail.stubbornProgress"}}
+        <span class="nr-chip">{{system.stubbornProgress}}/{{system.stubbornness}}</span>
+      </label>
+      {{#if system.tamed}}<span class="nr-chip good">{{localize "NR.Status.Tamed"}}</span>
+      {{else}}<span class="nr-chip warn">{{localize "NR.Status.Wild"}}</span>{{/if}}
+      <a class="nr-btn small" data-action="trainCreature" data-tooltip="{{localize 'NR.Sheet.TrainAttemptHint'}}">
+        <i class="fa-solid fa-paw"></i> {{localize "NR.Sheet.TrainAttempt"}}
+      </a>
       {{/if}}
     </div>
     <div class="nr-status-strip nr-vitals">
