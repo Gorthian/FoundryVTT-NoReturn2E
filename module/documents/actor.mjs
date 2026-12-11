@@ -173,7 +173,11 @@ export class NRActor extends foundry.documents.Actor {
     const current = clampNonNegativeInt(this.system.stubbornProgress);
     const next = nextStubbornProgress(this.system.stubbornness, current);
     if (next !== current) await this.update({ "system.stubbornProgress": next });
-    await this.setFlag("noreturn", "trainedByBeastmaster", !!trainer?.styleLevel?.("beastmaster"));
+    // Monoton: ein bereits erreichter Beastmaster-Rabatt darf durch einen späteren Erfolg eines
+    // Nicht-Beastmaster-Trainers nicht wieder verloren gehen (Korrekturrunde 1 von #128/PR #223).
+    const wasBeastmaster = !!this.getFlag("noreturn", "trainedByBeastmaster");
+    const isBeastmasterThisAttempt = !!trainer?.styleLevel?.("beastmaster");
+    if (!wasBeastmaster && isBeastmasterThisAttempt) await this.setFlag("noreturn", "trainedByBeastmaster", true);
     return true;
   }
 

@@ -257,6 +257,7 @@
       "NoAmmo": "{name}: not enough ammunition!",
       "Reload": "Reload",
       "Aim": "Aiming",
+      "SmallTargetFlat": "Small target (−1D)",
       "TargetZone": "Target zone",
       "Half": "Body half",
       "RangeMw": "Range TN",

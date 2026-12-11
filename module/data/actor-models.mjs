@@ -443,6 +443,16 @@ export class CharacterData extends CreatureData {
 }
 
 export class NpcData extends CreatureData {
+  /** Migration: altes Boolean-Feld `smallTarget` (vor Korrekturrunde 1 von PR #223) → gestuftes `smallTargetTier`.
+   *  Fallback „half“ entspricht der bisherigen Anhebungslogik (Abwärtskompatibilität). */
+  static migrateData(source) {
+    if (source.smallTarget !== undefined && source.smallTargetTier === undefined) {
+      source.smallTargetTier = source.smallTarget ? "half" : "";
+      delete source.smallTarget;
+    }
+    return super.migrateData(source);
+  }
+
   static defineSchema() {
     return {
       ...creatureSchema(),
@@ -453,8 +463,12 @@ export class NpcData extends CreatureData {
       stubbornness: int(0, { min: 0 }),
       /** Dressur-Fortschritt: bereits erfolgreiche Dressieren-Proben (persistent, nie > stubbornness; eigene Auslegung #128). */
       stubbornProgress: int(0, { min: 0 }),
-      /** Kleine Zielfläche (eigene Auslegung #128): hebt den Zielhilfe-Malus „Zufällig“ im Nahkampf auf „Körperhälfte“. */
-      smallTarget: bool(false),
+      /**
+       * Kleine Zielfläche (eigene Auslegung #128, Buch nennt „Körperhälfte“/„Körperzone“ nur als Trait-Text,
+       * keine Mechanik-Seite): hebt den Zielhilfe-Malus „Zufällig“ im Nahkampf an ("half"/"zone") oder erzwingt
+       * einen eigenständigen, aim-unabhängigen Malus ("flat", Knochenspinne – Trait-Text gilt pauschal).
+       */
+      smallTargetTier: str("", { choices: ["", "half", "zone", "flat"] }),
       money: int(0)
     };
   }
