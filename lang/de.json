@@ -257,6 +257,7 @@
       "NoAmmo": "{name}: nicht genug Munition!",
       "Reload": "Nachladen",
       "Aim": "Zielen",
+      "SmallTargetFlat": "Kleine Zielfläche (−1W)",
       "TargetZone": "Zielzone (bei gezielt)",
       "Half": "Körperhälfte (bei Hälfte)",
       "RangeMw": "Reichweiten-MW",

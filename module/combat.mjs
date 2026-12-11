@@ -136,7 +136,7 @@ export async function attackWithWeapon(actor, weapon) {
           mode: f.mode?.value ?? null,
           aim: f.aim.value,
           zone: f.zone?.value ?? "7",
-          half: f.half?.value ?? "oben",
+          half: f.half?.value ?? "oben", // Default „oben“: greift auch, wenn aim=random durch Kleine Zielfläche auf half/zone angehoben wird
           rangeMw: f.rangeMw ? Number(f.rangeMw.value) : 0,
           bonusDice: Number(f.bonusDice.value) || 0,
           malusDice: Number(f.malusDice.value) || 0,
@@ -212,14 +212,18 @@ export async function attackWithWeapon(actor, weapon) {
   if (opts.useMeditation && opts.multi === 1 && await actor.spendAdrenalin("meditation")) bonus += actor.system.meditationBonus;
   if (opts.useZeitpool && opts.multi === 1) bonus += await actor.spendZeitpool();
 
-  // Kleine Zielfläche (eigene Auslegung, S. 24–39 Wildlife – Trait bisher nur Text): „Zufällig“ wird
-  // mindestens zur „Körperhälfte“ angehoben; „Körperzone“/„Exakte Stelle“ bleiben unverändert (bereits höher).
+  // Kleine Zielfläche (eigene Auslegung, S. 24–39 Wildlife – Trait-Text; Korrekturrunde 1 von #128/PR #223):
+  // „half“/„zone“ heben `random` mindestens auf die Stufe der Kreatur an; `zone`/`exact` bleiben unverändert (bereits ≥ Stufe).
+  // „flat“ (Knochenspinne, Trait-Text pauschal „−1 Würfel“): eigenständiger, von `aim`/Nah-Fern unabhängiger Malus.
   const targetActor = targets[0]?.token?.actor ?? null;
+  const smallTargetTier = targetActor?.system?.smallTargetTier || "";
   let effectiveAim = opts.aim;
-  if (targetActor?.system?.smallTarget && effectiveAim === "random") effectiveAim = "half";
+  if ((smallTargetTier === "half" || smallTargetTier === "zone") && effectiveAim === "random") effectiveAim = smallTargetTier;
+  const smallTargetMalus = smallTargetTier === "flat" ? 1 : 0;
+  if (smallTargetMalus) styleNotes.push(game.i18n.localize("NR.Combat.SmallTargetFlat"));
   let aimMalus = 0;
   if (!mode?.noAim) aimMalus = melee ? NR.aiming[effectiveAim].melee : NR.aiming[effectiveAim].ranged;
-  const aim = mode?.noAim ? "random" : opts.aim;
+  const aim = mode?.noAim ? "random" : effectiveAim;
 
   // Gezielte Angriffe auf Fahrzeuge: pauschal −2W statt der Körperzonen-Mali (sichtbare Komponenten, S. 105). Aim for the Heart hebt den Malus auf
   // und erlaubt auch nicht sichtbare vitale Stellen.
@@ -258,7 +262,7 @@ export async function attackWithWeapon(actor, weapon) {
   // Zusatztätigkeit neben konzentrationsintensiver Handlung bzw. Rennen + andere Aktion: −2W (S. 88)
   const sideMalus = opts.sideTask ? 2 : 0;
   if (sideMalus) styleNotes.push(game.i18n.localize("NR.Roll.SideTaskNote"));
-  const malus = actor.getMalus({ boosted: [skillKey, skill?.attr && `attr.${skill.attr}`].filter(Boolean) }) + opts.malusDice + opts.disadvantages * 2 + sideMalus + aimMalus + recoilMalus + strengthMalusDice + physMalus;
+  const malus = actor.getMalus({ boosted: [skillKey, skill?.attr && `attr.${skill.attr}`].filter(Boolean) }) + opts.malusDice + opts.disadvantages * 2 + sideMalus + aimMalus + smallTargetMalus + recoilMalus + strengthMalusDice + physMalus;
   // Schadenswürfel aus Style-Skills (Bonuswürfel auf die Schadensprobe, nie Hazard-Di)
   let styleDamageDice = styleDice(actor, "damage", groups);
   if (clinchBonus) styleDamageDice += 2;
