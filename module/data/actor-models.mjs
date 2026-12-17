@@ -1,6 +1,10 @@
 import { NR } from "../config.mjs";
 import { int, str, bool, html } from "./fields.mjs";
-import { effectiveStubbornness, isTamed } from "./training.mjs";
+import { clampNonNegativeInt, effectiveStubbornness, isTamed } from "./training.mjs";
+import {
+  effectiveInstinct, effectiveBaseStubbornness, psiShadowAttributeBase,
+  zoneWoundState, computeWoundMalus, computeMovement
+} from "./creature-rules.mjs";
 
 const fields = foundry.data.fields;
 
@@ -170,12 +174,15 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const awakened = !!speciesItem?.system.awakened;
     sys.awakened = awakened;
 
-    // Attribute (biologischer Wert)
+    const isNpc = actor.type === "npc";
+
+    // Attribute (biologischer Wert; bei Schatten-PSI-NSCs aus psiKs × 2 abgeleitet)
     sys.attr = {};
     for (const [key, cfg] of Object.entries(NR.attributes)) {
       const a = sys.attributes[key];
-      const bio = Math.max(0, a.value + a.bonus + (mods[`attributes.${key}`] ?? 0));
-      sys.attr[key] = { key, label: cfg.label, abbr: cfg.abbr, base: a.value, bonus: a.bonus + (mods[`attributes.${key}`] ?? 0), bio, total: bio, leiden: a.leiden };
+      const base = isNpc ? psiShadowAttributeBase(sys.psiKs, key, a.value) : a.value;
+      const bio = Math.max(0, base + a.bonus + (mods[`attributes.${key}`] ?? 0));
+      sys.attr[key] = { key, label: cfg.label, abbr: cfg.abbr, base, bonus: a.bonus + (mods[`attributes.${key}`] ?? 0), bio, total: bio, leiden: a.leiden };
     }
 
     // Robotik-Durchschnitt (S. 82): GE, ST, KO, BE über 11 Zonen, WA über Tastsinn
@@ -242,6 +249,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     sys.zoneData = {};
     const capacityMax = NR.awakened.capacity + (mods.capacity ?? 0);
     const fullBodyCap = augments.filter(a => a.system.fullBody).reduce((acc, a) => acc + (a.system.capacityCost || 0) * (a.system.quantity || 1), 0);
+    const creaturePain = isNpc && sys.creaturePain === true;
+    const ignoreMalus = isNpc && sys.ignoreMalus === true;
     let woundZones = 0;
     let hpSum = 0;
     let hpMax = 0;
@@ -262,9 +271,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       if (zoneArmorMod) layers.push({ rw: zoneArmorMod, mk: "A", name: "Körperpanzer", natural: true });
       const armor = layers.reduce((acc, l) => acc + l.rw, 0);
       const mk = layers.reduce((best, l) => NR.mkRank[l.mk] > NR.mkRank[best] ? l.mk : best, "");
-      const threshold = Math.floor(max * pain * 0.1);
       const damage = zd.damage + zd.chronic;
-      const wounded = damage > threshold;
+      const { threshold, wounded } = zoneWoundState({ max, damage, pain, creaturePain });
       if (wounded) woundZones++;
       const remaining = max - damage;
       const lethal = awakened ? NR.awakened.lethalZones.includes(z) : NR.zones[z].lethal;
@@ -284,29 +292,40 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       };
     }
     sys.health = { value: hpSum, max: hpMax };
-    sys.threshold = Math.floor(tpBio * pain * 0.1);
+    sys.threshold = creaturePain ? Math.ceil(tpBio / 2) : Math.floor(tpBio * pain * 0.1);
 
-    // Mali (S. 84, 99, 100)
-    const woundMalus = woundZones * 2;
+    // Mali (S. 84, 99, 100; Kreaturen-Schmerztoleranz / Malus-Immunität: Wildlife, S. 24–39)
+    const woundMalus = computeWoundMalus({ woundZones, creaturePain, ignoreMalus });
     const nlMalus = pain >= 10 ? 0 : Math.floor(sys.nonLethal / 10);
     const holdMalus = actor.items.filter(i => i.type === "psiApp" && i.system.held).reduce((acc, i) => acc + sys.psiHold(i), 0);
     sys.bonusDice = Math.max(0, sys.tempBonus) + Math.max(0, sys.timedBonus);
     const tempMalus = sys.tempMalus + sys.timedMalus;
-    sys.malus = {
-      wounds: woundMalus,
-      nonLethal: nlMalus,
-      temp: tempMalus,
-      psiCollect: sys.combat.psiCollected,
-      hold: holdMalus,
-      physical: woundMalus + nlMalus + Math.max(0, tempMalus),
-      total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus)
-    };
-    sys.unconscious = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.ko.total;
-    sys.immobile = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.be.total;
+    if (ignoreMalus) {
+      sys.malus = { wounds: 0, nonLethal: 0, temp: 0, psiCollect: 0, hold: 0, physical: 0, total: 0 };
+      sys.unconscious = false;
+      sys.immobile = false;
+    } else {
+      sys.malus = {
+        wounds: woundMalus,
+        nonLethal: nlMalus,
+        temp: tempMalus,
+        psiCollect: sys.combat.psiCollected,
+        hold: holdMalus,
+        physical: woundMalus + nlMalus + Math.max(0, tempMalus),
+        total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus)
+      };
+      sys.unconscious = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.ko.total;
+      sys.immobile = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.be.total;
+    }
     sys.lethalDestroyed = zoneKeys.some(z => sys.zoneData[z].lethal && sys.zoneData[z].destroyed);
 
-    // Bewegung (S. 88)
-    sys.movement = Math.max(0, sys.attr.be.total + sys.skillList.rennen.value + (mods.movement ?? 0));
+    // Bewegung (S. 88; Vierbeiner-Rennen ×2: Wildlife, S. 24–39)
+    sys.movement = computeMovement({
+      be: sys.attr.be.total,
+      rennen: sys.skillList.rennen.value,
+      modMovement: mods.movement ?? 0,
+      runDouble: isNpc && sys.runDouble === true
+    });
 
     // Organismus & Psyche (S. 115–116)
     const orgLoss = augments.reduce((acc, a) => acc + (a.system.orgLoss || 0), 0);
@@ -353,7 +372,10 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
   _prepareTraining() {
     const sys = this;
     const beastmasterTrained = !!sys.parent?.getFlag?.("noreturn", "trainedByBeastmaster");
-    sys.effectiveStubbornness = effectiveStubbornness(sys.stubbornness, beastmasterTrained);
+    sys.hasHerdInstinct = clampNonNegativeInt(sys.herd?.instinct) > 0 || clampNonNegativeInt(sys.herd?.stubbornness) > 0;
+    sys.effectiveInstinct = effectiveInstinct(sys.instinct, sys.herd);
+    sys.effectiveBaseStubbornness = effectiveBaseStubbornness(sys.stubbornness, sys.herd);
+    sys.effectiveStubbornness = effectiveStubbornness(sys.effectiveBaseStubbornness, beastmasterTrained);
     sys.tamed = isTamed(sys.stubbornProgress, sys.effectiveStubbornness);
   }
 
@@ -461,8 +483,22 @@ export class NpcData extends CreatureData {
       instinct: int(0, { min: 0 }),
       /** Kreaturen: Gegenpart zu Willenskraft/Dressieren (Anzahl erfolgreicher Dressieren-Proben). */
       stubbornness: int(0, { min: 0 }),
-      /** Dressur-Fortschritt: bereits erfolgreiche Dressieren-Proben (persistent, nie > stubbornness; eigene Auslegung #128). */
+      /** Dressur-Fortschritt: bereits erfolgreiche Dressieren-Proben (persistent; eigene Auslegung #128). */
       stubbornProgress: int(0, { min: 0 }),
+      /** Herdeninstinkt / Schwarm (Wildlife, S. 24–39; Umschalt-Mechanik: System-Auslegung #128). */
+      herd: new fields.SchemaField({
+        active: bool(false),
+        instinct: int(0, { min: 0 }),
+        stubbornness: int(0, { min: 0 })
+      }),
+      /** Schatten (PSI): Kraftstufe des erzeugenden PSI-Anwenders (0 = deaktiviert; Wildlife, S. 24–39). */
+      psiKs: int(0, { min: 0 }),
+      /** Vereinfachte Kreaturen-Schmerztoleranz: Zone ≥ 50 % TP verloren → −1W je Zone (Wildlife, S. 24–39). */
+      creaturePain: bool(false),
+      /** Vierbeiner-Bewegung: Rennen zählt doppelt für die Bewegung (Wildlife, S. 24–39). */
+      runDouble: bool(false),
+      /** Malus-Immunität (z. B. Schatten PSI, Wildlife, S. 24–39): erleidet keinen Malus. */
+      ignoreMalus: bool(false),
       /**
        * Kleine Zielfläche (eigene Auslegung #128, Buch nennt „Körperhälfte“/„Körperzone“ nur als Trait-Text,
        * keine Mechanik-Seite): hebt den Zielhilfe-Malus „Zufällig“ im Nahkampf an ("half"/"zone") oder erzwingt

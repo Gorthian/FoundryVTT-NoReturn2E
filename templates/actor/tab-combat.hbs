@@ -31,7 +31,7 @@
       </div>
       <div class="nr-body-meta">
         <label>{{localize "NR.Sheet.TpBase"}} <input type="number" name="system.tpBase" value="{{system.tpBase}}" min="1"></label>
-        <span>{{localize "NR.Sheet.Threshold"}}: {{system.threshold}}</span>
+        <span data-tooltip="{{#if system.creaturePain}}{{localize 'NR.Sheet.CreatureThresholdHint'}}{{else}}{{localize 'NR.Sheet.ThresholdHint'}}{{/if}}">{{localize "NR.Sheet.Threshold"}}: {{system.threshold}}</span>
       </div>
       <div class="nr-button-row">
         <a class="nr-btn" data-action="manualDamage"><i class="fa-solid fa-heart-crack"></i> {{localize "NR.Damage.Manual"}}</a>
@@ -54,7 +54,7 @@
         {{#if system.timedBonus}}<label>{{localize "NR.Timed.BonusActive"}}</label><span class="nr-derived nr-good">+{{system.timedBonus}}W</span>{{/if}}
         {{#if system.timedMalus}}<label>{{localize "NR.Timed.MalusActive"}}</label><span class="nr-derived nr-bad">−{{system.timedMalus}}W</span>{{/if}}
         <label>{{localize "NR.Combat.Defenses"}}</label><span><span class="nr-derived">{{system.combat.defenses}}</span> <a data-action="resetDefenses" data-tooltip="{{localize 'NR.Combat.ResetDefenses'}}"><i class="fa-solid fa-rotate-left"></i></a></span>
-        <label>{{localize "NR.Status.Movement"}}</label><span class="nr-derived">{{system.movement}} m ({{localize "NR.Sheet.RunHint"}})</span>
+        <label>{{localize "NR.Status.Movement"}}</label><span class="nr-derived">{{system.movement}} m ({{#if system.runDouble}}{{localize "NR.Sheet.RunDoubleHint"}}{{else}}{{localize "NR.Sheet.RunHint"}}{{/if}})</span>
         <label>{{localize "NR.Sheet.Komfort"}}</label><span class="nr-derived {{#if komfortMalus}}nr-bad{{/if}}">{{komfort}}{{#if komfortMalus}} {{localize "NR.Sheet.KomfortMove" n=komfortMalus}}{{/if}}</span>
         {{#if system.hasRegeneration}}
         <label>{{localize "NR.Sheet.Regeneration"}}</label>{{> "systems/noreturn/templates/actor/parts/regeneration.hbs"}}

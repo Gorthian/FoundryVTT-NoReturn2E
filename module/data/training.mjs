@@ -16,11 +16,15 @@ export function effectiveStubbornness(stubbornness, beastmaster = false) {
   return Math.max(0, clampNonNegativeInt(stubbornness) - (beastmaster ? 2 : 0));
 }
 
-/** Dressur-Fortschritt nach einem erfolgreichen Versuch: +1, nie über den Rohwert stubbornness hinaus. */
+/**
+ * Dressur-Fortschritt nach einem erfolgreichen Versuch: +1 bis maximal stubbornness.
+ * Liegt der bestehende Fortschritt bereits darüber (z. B. nach Deaktivieren von Herdeninstinkt),
+ * bleibt er unverändert und wird nie zurückgesetzt.
+ */
 export function nextStubbornProgress(stubbornness, stubbornProgress) {
   const s = clampNonNegativeInt(stubbornness);
   const p = clampNonNegativeInt(stubbornProgress);
-  return Math.min(s, p + 1);
+  return Math.max(p, Math.min(s, p + 1));
 }
 
 /** Ist die Kreatur (bezogen auf die effektive Schwelle) bereits dressiert? */
