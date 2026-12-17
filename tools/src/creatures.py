@@ -23,13 +23,13 @@ SPECIAL = {
 
 def creature(name, ge, st, ko, be, wa, instinct, stubborn, tp, adr, skills, armor=None, weapons=None, traits=None,
              note="", ch=None, regen=None, ir=2, pain=5, species="Kreatur", small_target_tier="",
-             herd=None, psi_ks=0, creature_pain=True, run_double=False, ignore_malus=False):
+             herd=None, psi_ks=0, creature_pain=True, run_double=False, no_untrained_malus=False):
     return {"name": name, "attr": {"ge": ge, "st": st, "ko": ko, "be": be, "wa": wa, "ch": ch},
             "instinct": instinct, "stubborn": stubborn, "tp": tp, "adr": adr, "skills": skills,
             "armor": armor or [], "weapons": weapons or [], "traits": traits or [], "note": note,
             "regen": regen, "ir": ir, "pain": pain, "species": species, "small_target_tier": small_target_tier,
             "herd": herd, "psi_ks": psi_ks, "creature_pain": creature_pain,
-            "run_double": run_double, "ignore_malus": ignore_malus}
+            "run_double": run_double, "no_untrained_malus": no_untrained_malus}
 
 
 def creatures():
@@ -160,9 +160,9 @@ def creatures():
         weapons=[("Krallen (körpereigen)", 20, "klinge"), ("Zähne (körpereigen)", 30, "stich")], ir=1,
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."),
                 ("Nicht biologisch", "Erleidet durch Licht und Hitze doppelten Schaden.")],
-        note="Alle Attribute entsprechen dem doppelten KS des erzeugenden PSI-Anwenders. Die hinterlegten 10 gelten für KS 5; "
-             "passe GE, ST, KO, BE und WA an. Der Schatten hat keine Fertigkeiten und erleidet keinen Malus.",
-        psi_ks=5, ignore_malus=True, creature_pain=False))
+        note="Alle Attribute (GE, ST, KO, BE, WA) entsprechen dem doppelten KS des erzeugenden PSI-Anwenders (über PSI-KS anpassbar; "
+             "Voreinstellung KS 5 = 10). Der Schatten besitzt keine Fertigkeiten, erleidet aber keinen Ungeübt-Malus (−2W) auf Attributproben.",
+        psi_ks=5, no_untrained_malus=True))
     C.append(creature(
         "Skorpionskrähe", 1, 2, 2, 1, 4, 4, 4, 1, 0,
         {"Ausweichen": 4, "Fliegen": 5, "Nahkampf": 5, "Sehen": 2},
@@ -237,8 +237,8 @@ def actor_system(c):
         system["creaturePain"] = True
     if c.get("run_double"):
         system["runDouble"] = True
-    if c.get("ignore_malus"):
-        system["ignoreMalus"] = True
+    if c.get("no_untrained_malus"):
+        system["noUntrainedMalus"] = True
     if c.get("small_target_tier"):
         system["smallTargetTier"] = c["small_target_tier"]
     bio = p("Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, "

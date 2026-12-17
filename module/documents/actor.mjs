@@ -5,7 +5,7 @@ import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
 import { esc } from "../util.mjs";
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
-import { effectiveBaseStubbornness } from "../data/creature-rules.mjs";
+import { effectiveBaseStubbornness, computeSkillPool } from "../data/creature-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -95,7 +95,7 @@ export class NRActor extends foundry.documents.Actor {
 
   /** Maluswürfel für eine Probe. options.resist → keine Mali (Schadenswiderstand). */
   getMalus({ resist = false, psi = false, boosted = [] } = {}) {
-    if (resist || this.type === "vehicle" || this.system.ignoreMalus) return 0;
+    if (resist || this.type === "vehicle") return 0;
     const m = this.system.malus;
     const total = psi ? m.total - m.psiCollect : m.total;
     return Math.max(0, total - this.holdExempt(boosted));
@@ -252,7 +252,8 @@ export class NRActor extends foundry.documents.Actor {
    */
   async rollCheck({ label, dice, attrKey = null, subtitle = "", mw = 10, hazard = true, allowPass = true,
     skipDialog = false, resist = false, psi = false, extraBonus = 0, extraPoints = 0, altAttr = null,
-    skillValue = null, untrained = false, flags = {}, extraHtml = "", skillKey = null, support = false, useOverdrive = true } = {}) {
+    skillValue = null, untrained = false, flags = {}, extraHtml = "", skillKey = null, support = false, useOverdrive = true,
+    multiplier = null } = {}) {
 
     const malus = this.getMalus({ resist, psi, boosted: [skillKey, attrKey && `attr.${attrKey}`].filter(Boolean) });
     const effects = skillStyleEffects(this, skillKey);
@@ -293,7 +294,8 @@ export class NRActor extends foundry.documents.Actor {
     if (opts.attr && attrKey && opts.attr !== attrKey && skillValue !== null) {
       attrUsed = opts.attr;
       const a = this.system.attr[attrUsed].total;
-      baseDice = untrained ? Math.max(1, a - 2) : a + skillValue;
+      const noUntrainedMalus = this.type === "npc" && this.system.noUntrainedMalus === true;
+      baseDice = untrained ? computeSkillPool(a, 0, { noUntrainedMalus }) : a + skillValue;
     }
 
     let bonus = opts.bonusDice;
@@ -358,10 +360,13 @@ export class NRActor extends foundry.documents.Actor {
       res.message = await postPoolMessage(res);
       return res;
     }
+    const effMultiplier = Number.isFinite(multiplier) && multiplier > 0
+      ? multiplier
+      : (skillKey === "rennen" && this.type === "npc" && this.system.runDouble === true ? 2 : 1);
     return rollPool({
       actor: this, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal,
-      points: opts.points, mw: opts.mw, hazard, pass: opts.pass, leiden, flags, extraHtml,
-      rerollData: { actorUuid: this.uuid, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal, points: opts.points, mw: opts.mw, hazard, leiden, flags }
+      points: opts.points, mw: opts.mw, hazard, pass: opts.pass, leiden, multiplier: effMultiplier, flags, extraHtml,
+      rerollData: { actorUuid: this.uuid, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal, points: opts.points, mw: opts.mw, hazard, leiden, multiplier: effMultiplier, flags }
     });
   }
 
@@ -374,10 +379,16 @@ export class NRActor extends foundry.documents.Actor {
     const s = this.system.skillList[key];
     const a = this.system.attr[s.attr];
     const cfg = NR.skills[key];
-    const subtitle = s.trained ? `${a.abbr} ${a.total} + ${s.label} ${s.value}` : `${a.abbr} ${a.total} − 2 (ungeübt)`;
+    const noUntrainedMalus = this.type === "npc" && this.system.noUntrainedMalus === true;
+    const subtitle = s.trained
+      ? `${a.abbr} ${a.total} + ${s.label} ${s.value}`
+      : (noUntrainedMalus
+        ? `${a.abbr} ${a.total} (${game.i18n.localize("NR.Roll.UntrainedNoMalus")})`
+        : `${a.abbr} ${a.total} − 2 (${game.i18n.localize("NR.Roll.Untrained")})`);
+    const multiplier = key === "rennen" && this.type === "npc" && this.system.runDouble === true ? 2 : 1;
     return this.rollCheck({
       label: s.label, dice: s.pool, attrKey: s.attr, altAttr: cfg.alt ?? null, subtitle,
-      skillValue: s.value, untrained: !s.trained, skillKey: key, ...options
+      skillValue: s.value, untrained: !s.trained, skillKey: key, multiplier, ...options
     });
   }
 
@@ -388,8 +399,15 @@ export class NRActor extends foundry.documents.Actor {
       return null;
     }
     const a = s.attribute ? this.system.attr[s.attribute] : null;
-    const dice = a ? (s.value > 0 ? a.total + s.value : Math.max(1, a.total - 2)) : s.value;
-    const subtitle = a ? `${a.abbr} ${a.total} + ${item.name} ${s.value}` : `${item.name} ${s.value}`;
+    const noUntrainedMalus = this.type === "npc" && this.system.noUntrainedMalus === true;
+    const dice = a ? computeSkillPool(a.total, s.value, { noUntrainedMalus }) : s.value;
+    const subtitle = a
+      ? (s.value > 0
+        ? `${a.abbr} ${a.total} + ${item.name} ${s.value}`
+        : (noUntrainedMalus
+          ? `${a.abbr} ${a.total} (${game.i18n.localize("NR.Roll.UntrainedNoMalus")})`
+          : `${a.abbr} ${a.total} − 2 (${game.i18n.localize("NR.Roll.Untrained")})`))
+      : `${item.name} ${s.value}`;
     return this.rollCheck({ label: item.name, dice, attrKey: s.attribute || null, subtitle, skillValue: s.value, untrained: !!a && s.value === 0, ...options });
   }
 

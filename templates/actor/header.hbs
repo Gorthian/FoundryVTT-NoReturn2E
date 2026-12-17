@@ -16,7 +16,7 @@
       </label>
       {{#if (gt system.psiKs 0)}}
       <label data-tooltip="{{localize 'NR.Detail.psiKsHint'}}">{{localize "NR.Detail.psiKs"}}
-        <input type="number" data-actor-field="system.psiKs" value="{{system.psiKs}}" min="0">
+        <input type="number" data-actor-field="system.psiKs" value="{{system.psiKs}}" min="0" step="1">
       </label>
       {{/if}}
       {{#if system.hasHerdInstinct}}

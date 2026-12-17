@@ -3,7 +3,7 @@ import { int, str, bool, html } from "./fields.mjs";
 import { clampNonNegativeInt, effectiveStubbornness, isTamed } from "./training.mjs";
 import {
   effectiveInstinct, effectiveBaseStubbornness, psiShadowAttributeBase,
-  zoneWoundState, computeWoundMalus, computeMovement
+  zoneWoundState, computeSkillPool, computeWoundMalus, computeMovement
 } from "./creature-rules.mjs";
 
 const fields = foundry.data.fields;
@@ -230,6 +230,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     sys.adrenalin = { value: sys.adrenalinLeft, max: sys.adrenalinMax };
 
     // Fertigkeiten
+    const noUntrainedMalus = isNpc && sys.noUntrainedMalus === true;
     sys.skillList = {};
     for (const [key, cfg] of Object.entries(NR.skills)) {
       const value = Math.max(0, sys.skills[key].value + (mods[`skills.${key}`] ?? 0));
@@ -238,7 +239,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       sys.skillList[key] = {
         key, label: cfg.label, attr: cfg.attr, base: sys.skills[key].value,
         value, trained, defensive: !!cfg.defensive,
-        pool: trained ? attr.total + value : Math.max(1, attr.total - 2)
+        pool: computeSkillPool(attr.total, value, { noUntrainedMalus })
       };
     }
 
@@ -250,7 +251,6 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const capacityMax = NR.awakened.capacity + (mods.capacity ?? 0);
     const fullBodyCap = augments.filter(a => a.system.fullBody).reduce((acc, a) => acc + (a.system.capacityCost || 0) * (a.system.quantity || 1), 0);
     const creaturePain = isNpc && sys.creaturePain === true;
-    const ignoreMalus = isNpc && sys.ignoreMalus === true;
     let woundZones = 0;
     let hpSum = 0;
     let hpMax = 0;
@@ -294,29 +294,23 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     sys.health = { value: hpSum, max: hpMax };
     sys.threshold = creaturePain ? Math.ceil(tpBio / 2) : Math.floor(tpBio * pain * 0.1);
 
-    // Mali (S. 84, 99, 100; Kreaturen-Schmerztoleranz / Malus-Immunität: Wildlife, S. 24–39)
-    const woundMalus = computeWoundMalus({ woundZones, creaturePain, ignoreMalus });
+    // Mali (S. 84, 99, 100; Kreaturen-Schmerztoleranz: Wildlife, S. 24–39)
+    const woundMalus = computeWoundMalus({ woundZones, creaturePain });
     const nlMalus = pain >= 10 ? 0 : Math.floor(sys.nonLethal / 10);
     const holdMalus = actor.items.filter(i => i.type === "psiApp" && i.system.held).reduce((acc, i) => acc + sys.psiHold(i), 0);
     sys.bonusDice = Math.max(0, sys.tempBonus) + Math.max(0, sys.timedBonus);
     const tempMalus = sys.tempMalus + sys.timedMalus;
-    if (ignoreMalus) {
-      sys.malus = { wounds: 0, nonLethal: 0, temp: 0, psiCollect: 0, hold: 0, physical: 0, total: 0 };
-      sys.unconscious = false;
-      sys.immobile = false;
-    } else {
-      sys.malus = {
-        wounds: woundMalus,
-        nonLethal: nlMalus,
-        temp: tempMalus,
-        psiCollect: sys.combat.psiCollected,
-        hold: holdMalus,
-        physical: woundMalus + nlMalus + Math.max(0, tempMalus),
-        total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus)
-      };
-      sys.unconscious = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.ko.total;
-      sys.immobile = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.be.total;
-    }
+    sys.malus = {
+      wounds: woundMalus,
+      nonLethal: nlMalus,
+      temp: tempMalus,
+      psiCollect: sys.combat.psiCollected,
+      hold: holdMalus,
+      physical: woundMalus + nlMalus + Math.max(0, tempMalus),
+      total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus)
+    };
+    sys.unconscious = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.ko.total;
+    sys.immobile = sys.malus.physical > 0 && sys.malus.physical >= sys.attr.be.total;
     sys.lethalDestroyed = zoneKeys.some(z => sys.zoneData[z].lethal && sys.zoneData[z].destroyed);
 
     // Bewegung (S. 88; Vierbeiner-Rennen ×2: Wildlife, S. 24–39)
@@ -472,6 +466,10 @@ export class NpcData extends CreatureData {
       source.smallTargetTier = source.smallTarget ? "half" : "";
       delete source.smallTarget;
     }
+    if (source.ignoreMalus !== undefined && source.noUntrainedMalus === undefined) {
+      source.noUntrainedMalus = Boolean(source.ignoreMalus);
+      delete source.ignoreMalus;
+    }
     return super.migrateData(source);
   }
 
@@ -495,10 +493,10 @@ export class NpcData extends CreatureData {
       psiKs: int(0, { min: 0 }),
       /** Vereinfachte Kreaturen-Schmerztoleranz: Zone ≥ 50 % TP verloren → −1W je Zone (Wildlife, S. 24–39). */
       creaturePain: bool(false),
-      /** Vierbeiner-Bewegung: Rennen zählt doppelt für die Bewegung (Wildlife, S. 24–39). */
+      /** Vierbeiner-Bewegung: (BE + Rennen) × 2 für die Bewegung und Rennen-Proben × 2 (Wildlife, S. 24–39). */
       runDouble: bool(false),
-      /** Malus-Immunität (z. B. Schatten PSI, Wildlife, S. 24–39): erleidet keinen Malus. */
-      ignoreMalus: bool(false),
+      /** Kein Ungeübt-Malus (z. B. Schatten PSI, Wildlife, S. 24–39): ungeübte Fertigkeiten nutzen das volle Attribut ohne −2W. */
+      noUntrainedMalus: bool(false),
       /**
        * Kleine Zielfläche (eigene Auslegung #128, Buch nennt „Körperhälfte“/„Körperzone“ nur als Trait-Text,
        * keine Mechanik-Seite): hebt den Zielhilfe-Malus „Zufällig“ im Nahkampf an ("half"/"zone") oder erzwingt
