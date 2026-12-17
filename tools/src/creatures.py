@@ -22,11 +22,14 @@ SPECIAL = {
 
 
 def creature(name, ge, st, ko, be, wa, instinct, stubborn, tp, adr, skills, armor=None, weapons=None, traits=None,
-             note="", ch=None, regen=None, ir=2, pain=5, species="Kreatur", small_target_tier=""):
+             note="", ch=None, regen=None, ir=2, pain=5, species="Kreatur", small_target_tier="",
+             herd=None, psi_ks=0, creature_pain=True, run_double=False, ignore_malus=False):
     return {"name": name, "attr": {"ge": ge, "st": st, "ko": ko, "be": be, "wa": wa, "ch": ch},
             "instinct": instinct, "stubborn": stubborn, "tp": tp, "adr": adr, "skills": skills,
             "armor": armor or [], "weapons": weapons or [], "traits": traits or [], "note": note,
-            "regen": regen, "ir": ir, "pain": pain, "species": species, "small_target_tier": small_target_tier}
+            "regen": regen, "ir": ir, "pain": pain, "species": species, "small_target_tier": small_target_tier,
+            "herd": herd, "psi_ks": psi_ks, "creature_pain": creature_pain,
+            "run_double": run_double, "ignore_malus": ignore_malus}
 
 
 def creatures():
@@ -52,7 +55,7 @@ def creatures():
         weapons=[("Scharfe Zähne (körpereigen)", 25, "stich"), ("Einziehbare Krallen (körpereigen)", 15, "klinge")],
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."),
                 ("Vierbeiner", "Rennen zählt doppelt für die Geschwindigkeit.")],
-        note="Klettern erhält +2 Würfel."))
+        note="Klettern erhält +2 Würfel.", run_double=True))
     C.append(creature(
         "Crawler", 4, 6, 6, 4, 4, 8, 10, 50, 5,
         {"Ausweichen": 6, "Einschüchtern": 4, "Nahkampf": 6, "Rennen": 6, "Überreden": 3}, ch=3, ir=1,
@@ -63,7 +66,7 @@ def creatures():
                 ("PSI Kat. B: Schleier der Hast, Unaufhaltsamer Schatten", "Beherrscht diese beiden Kräfte der Kategorie B."),
                 ("Wunden: Flugnekrose", "Wunden dieser Kreatur übertragen Flugnekrose (Infektionsresistenz gegen 6)."),
                 ("Fiktives Charisma", "CH 3 gilt nur für Imitation und Überreden.")],
-        note="Ausweichen, Nahkampf und Rennen erhalten +10 Punkte, BE gilt mit +10 Punkten; Rennen zählt doppelt."))
+        note="Ausweichen, Nahkampf und Rennen erhalten +10 Punkte, BE gilt mit +10 Punkten; Rennen zählt doppelt.", run_double=True))
     C.append(creature(
         "Gargoyle (Schlüpfling)", 2, 4, 4, 3, 3, 3, 5, 30, 0,
         {"Ausweichen": 3, "Heimlichkeit": 2, "Klettern": 1, "Nahkampf": 1, "Springen": 1},
@@ -93,7 +96,8 @@ def creatures():
         weapons=[("Krallen (körpereigen)", 20, "klinge")],
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."), ("Atemratio", "Besonders effiziente Atmung."),
                 ("Herdeninstinkt", "In der Gruppe steigen Instinkt auf 10 und Sturheit auf 15."),
-                ("Kleine Zielfläche", "Angriffe gelten als Körperhälfte (−1 Würfel).")], small_target_tier="half"))
+                ("Kleine Zielfläche", "Angriffe gelten als Körperhälfte (−1 Würfel).")],
+        small_target_tier="half", herd=(10, 15)))
     C.append(creature(
         "Grollhorn", 2, 10, 10, 2, 4, 4, 4, 50, 0,
         {"Ausdauer": 5, "Einschüchtern": 2, "Nahkampf": 4, "Rennen": 6, "Riechen": 4, "Stemmen": 10},
@@ -102,7 +106,7 @@ def creatures():
         traits=[("Roar", "Einschüchterndes Gebrüll."),
                 ("Herdeninstinkt", "In der Gruppe steigen Instinkt und Sturheit auf je 9."),
                 ("Vierbeiner", "Rennen zählt doppelt für die Geschwindigkeit.")],
-        note="Einschüchtern +5 Punkte als Zusatzwert."))
+        note="Einschüchtern +5 Punkte als Zusatzwert.", herd=(9, 9), run_double=True))
     C.append(creature(
         "Knochenspinne", 3, 5, 3, 5, 5, 7, 10, 20, 0,
         {"Heimlichkeit": 5, "Klettern": 10, "Nahkampf": 3, "Rennen": 9, "Spinnenseide (Werfen)": 3,
@@ -114,13 +118,13 @@ def creatures():
                 ("Gift", "−5 Würfel auf alle Attribute für 1 Minute (−1 je Giftresistenzstufe); Nemo-Virus. "
                  "Fallen Attribute unter 0, erleidet jede Zone je Würfel 1 Schaden ohne Widerstand."),
                 ("Kleine Zielfläche", "Angriffe gegen die Kreatur erhalten −1 Würfel.")],
-        note="Die Stachelhaare wirken über KO+15; Rennen zählt doppelt.", small_target_tier="flat"))
+        note="Die Stachelhaare wirken über KO+15; Rennen zählt doppelt.", small_target_tier="flat", run_double=True))
     C.append(creature(
         "Lochdingo", 2, 3, 3, 5, 5, 6, 6, 20, 0,
         {"Ausweichen": 3, "Heimlichkeit": 3, "Klettern": 3, "Nahkampf": 3, "Rennen": 5, "Riechen": 2},
         weapons=[("Krallen (körpereigen)", 20, "klinge"), ("Zähne (körpereigen)", 30, "stich")],
         traits=[("Kleine Zielfläche", "Angriffe gelten wie auf eine Körperzone.")],
-        note="Rennen zählt doppelt (Vierbeiner).", small_target_tier="zone"))
+        note="Rennen zählt doppelt (Vierbeiner).", small_target_tier="zone", run_double=True))
     C.append(creature(
         "Nemoratte", 2, 4, 5, 3, 4, 5, 7, 30, 0,
         {"Ausdauer": 3, "Ausweichen": 1, "Heimlichkeit": 1, "Klettern": 1, "Nahkampf": 4, "Reaktion": 3,
@@ -129,7 +133,7 @@ def creatures():
         weapons=[("Zähne mit Zermalmenden Kiefern (körpereigen)", 40, "stich"), ("Krallen (körpereigen)", 15, "klinge")],
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."), ("Nemo-Virus", "Überträgt das Nemo-Virus."),
                 ("Herdeninstinkt", "In der Gruppe steigen Instinkt auf 6 und Sturheit auf 10.")],
-        note="Klettern +2 Würfel, Rennen zählt doppelt."))
+        note="Klettern +2 Würfel, Rennen zählt doppelt.", herd=(6, 10), run_double=True))
     C.append(creature(
         "Nemotaube", 2, 3, 3, 4, 4, 2, 3, 20, 0,
         {"Ausdauer": 3, "Ausweichen": 2, "Fliegen": 6, "Heimlichkeit": 1, "Nahkampf": 2, "Sehen": 3},
@@ -142,7 +146,7 @@ def creatures():
         {"Ausdauer": 10, "Nahkampf": 4, "Rennen": 2, "Riechen": 5, "Stemmen": 8},
         weapons=[("Hörner (körpereigen)", 40, "stich")],
         traits=[("Hitzeresistenz 3W", "Dämpft Hitze um 3 Würfel.")],
-        note="Rennen zählt doppelt."))
+        note="Rennen zählt doppelt.", run_double=True))
     C.append(creature(
         "Pyräne", 3, 8, 6, 4, 3, 7, 5, 50, 3,
         {"Ausweichen": 3, "Einschüchtern": 2, "Heimlichkeit": 3, "Hören & Sehen": 5, "Nahkampf": 4, "Reaktion": 2,
@@ -150,14 +154,15 @@ def creatures():
         armor=[("Körperpanzer", 15, "A", ALL_ZONES)],
         weapons=[("Krallen (körpereigen)", 20, "klinge"), ("Zähne (körpereigen)", 30, "stich")],
         traits=[("Elektroresistenz 10W", "Widersteht elektrischem Schaden."), ("Giftresistenz 2", "Dämpft Gifte um 2 Stufen.")],
-        note="Rennen zählt doppelt."))
+        note="Rennen zählt doppelt.", run_double=True))
     C.append(creature(
         "Schatten (PSI)", 10, 10, 10, 10, 10, 0, 0, 30, 0, {},
         weapons=[("Krallen (körpereigen)", 20, "klinge"), ("Zähne (körpereigen)", 30, "stich")], ir=1,
         traits=[("Nachtsicht", "Sieht auch bei sehr wenig Licht."),
                 ("Nicht biologisch", "Erleidet durch Licht und Hitze doppelten Schaden.")],
         note="Alle Attribute entsprechen dem doppelten KS des erzeugenden PSI-Anwenders. Die hinterlegten 10 gelten für KS 5; "
-             "passe GE, ST, KO, BE und WA an. Der Schatten hat keine Fertigkeiten und erleidet keinen Malus."))
+             "passe GE, ST, KO, BE und WA an. Der Schatten hat keine Fertigkeiten und erleidet keinen Malus.",
+        psi_ks=5, ignore_malus=True, creature_pain=False))
     C.append(creature(
         "Skorpionskrähe", 1, 2, 2, 1, 4, 4, 4, 1, 0,
         {"Ausweichen": 4, "Fliegen": 5, "Nahkampf": 5, "Sehen": 2},
@@ -167,7 +172,8 @@ def creatures():
                 ("Schwarm", "Im Schwarm steigt die Sturheit auf 8."),
                 ("Kleine Zielfläche", "Angriffe gelten wie auf eine Körperzone.")],
         note="Ausweichen und Nahkampf gelten im Flug, ebenso der Schnabelangriff ohne Malus (am Boden −5). "
-             "Im Flugangriff sind +5 Schaden enthalten. Sehen +4 bei gedämpftem Licht.", small_target_tier="zone"))
+             "Im Flugangriff sind +5 Schaden enthalten. Sehen +4 bei gedämpftem Licht.",
+        small_target_tier="zone", herd=(0, 8)))
     C.append(creature(
         "Stein-/Grascobra", 1, 2, 3, 3, 3, 9, 9, 20, 0,
         {"Ausweichen": 5, "Heimlichkeit": 4, "Nahkampf": 9, "Schlängeln": 1, "Schwimmen": 7, "Spucken": 4},
@@ -222,6 +228,17 @@ def actor_system(c):
     system["details"] = {"species": c["species"], "concept": "Wildlife"}
     system["instinct"] = c["instinct"]
     system["stubbornness"] = c["stubborn"]
+    if c.get("herd"):
+        h = c["herd"]
+        system["herd"] = {"active": False, "instinct": h[0], "stubbornness": h[1]}
+    if c.get("psi_ks"):
+        system["psiKs"] = c["psi_ks"]
+    if c.get("creature_pain"):
+        system["creaturePain"] = True
+    if c.get("run_double"):
+        system["runDouble"] = True
+    if c.get("ignore_malus"):
+        system["ignoreMalus"] = True
     if c.get("small_target_tier"):
         system["smallTargetTier"] = c["small_target_tier"]
     bio = p("Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, "

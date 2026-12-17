@@ -5,6 +5,7 @@ import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
 import { esc } from "../util.mjs";
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
+import { effectiveBaseStubbornness } from "../data/creature-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -94,7 +95,7 @@ export class NRActor extends foundry.documents.Actor {
 
   /** Maluswürfel für eine Probe. options.resist → keine Mali (Schadenswiderstand). */
   getMalus({ resist = false, psi = false, boosted = [] } = {}) {
-    if (resist || this.type === "vehicle") return 0;
+    if (resist || this.type === "vehicle" || this.system.ignoreMalus) return 0;
     const m = this.system.malus;
     const total = psi ? m.total - m.psiCollect : m.total;
     return Math.max(0, total - this.holdExempt(boosted));
@@ -171,7 +172,8 @@ export class NRActor extends foundry.documents.Actor {
     if (!trainer) return false;
     if (success !== true) return false;
     const current = clampNonNegativeInt(this.system.stubbornProgress);
-    const next = nextStubbornProgress(this.system.stubbornness, current);
+    const limit = effectiveBaseStubbornness(this.system.stubbornness, this.system.herd);
+    const next = nextStubbornProgress(limit, current);
     if (next !== current) await this.update({ "system.stubbornProgress": next });
     // Monoton: ein bereits erreichter Beastmaster-Rabatt darf durch einen späteren Erfolg eines
     // Nicht-Beastmaster-Trainers nicht wieder verloren gehen (Korrekturrunde 1 von #128/PR #223).

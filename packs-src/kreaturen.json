@@ -73,6 +73,7 @@
    },
    "instinct": 5,
    "stubbornness": 14,
+   "creaturePain": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Krallen und Zähne treten häufig auf; die Waffen liegen deshalb als körpereigene Angriffe bei.</p>"
   },
   "effects": [],
@@ -372,6 +373,7 @@
    },
    "instinct": 3,
    "stubbornness": 6,
+   "creaturePain": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Klettern erhält einen Bonus von +2 Würfeln.</p>"
   },
   "effects": [],
@@ -635,6 +637,8 @@
    },
    "instinct": 5,
    "stubbornness": 5,
+   "creaturePain": true,
+   "runDouble": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Klettern erhält +2 Würfel.</p>"
   },
   "effects": [],
@@ -928,6 +932,8 @@
    },
    "instinct": 8,
    "stubbornness": 10,
+   "creaturePain": true,
+   "runDouble": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Ausweichen, Nahkampf und Rennen erhalten +10 Punkte, BE gilt mit +10 Punkten; Rennen zählt doppelt.</p>"
   },
   "effects": [],
@@ -1317,6 +1323,7 @@
    },
    "instinct": 3,
    "stubbornness": 5,
+   "creaturePain": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p>"
   },
   "effects": [],
@@ -1532,6 +1539,7 @@
    },
    "instinct": 5,
    "stubbornness": 9,
+   "creaturePain": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p>"
   },
   "effects": [],
@@ -1800,6 +1808,7 @@
    },
    "instinct": 7,
    "stubbornness": 13,
+   "creaturePain": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Einschüchtern +5 und Heimlichkeit +40 Punkte als Zusatzwerte.</p>"
   },
   "effects": [],
@@ -2233,6 +2242,12 @@
    },
    "instinct": 5,
    "stubbornness": 8,
+   "herd": {
+    "active": false,
+    "instinct": 10,
+    "stubbornness": 15
+   },
+   "creaturePain": true,
    "smallTargetTier": "half",
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p>"
   },
@@ -2514,6 +2529,13 @@
    },
    "instinct": 4,
    "stubbornness": 4,
+   "herd": {
+    "active": false,
+    "instinct": 9,
+    "stubbornness": 9
+   },
+   "creaturePain": true,
+   "runDouble": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Einschüchtern +5 Punkte als Zusatzwert.</p>"
   },
   "effects": [],
@@ -2879,6 +2901,8 @@
    },
    "instinct": 7,
    "stubbornness": 10,
+   "creaturePain": true,
+   "runDouble": true,
    "smallTargetTier": "flat",
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Die Stachelhaare wirken über KO+15; Rennen zählt doppelt.</p>"
   },
@@ -3305,6 +3329,8 @@
    },
    "instinct": 6,
    "stubbornness": 6,
+   "creaturePain": true,
+   "runDouble": true,
    "smallTargetTier": "zone",
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Rennen zählt doppelt (Vierbeiner).</p>"
   },
@@ -3566,6 +3592,13 @@
    },
    "instinct": 5,
    "stubbornness": 7,
+   "herd": {
+    "active": false,
+    "instinct": 6,
+    "stubbornness": 10
+   },
+   "creaturePain": true,
+   "runDouble": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Klettern +2 Würfel, Rennen zählt doppelt.</p>"
   },
   "effects": [],
@@ -3934,6 +3967,7 @@
    },
    "instinct": 2,
    "stubbornness": 3,
+   "creaturePain": true,
    "smallTargetTier": "zone",
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Fliegen zählt doppelt für die Geschwindigkeit.</p>"
   },
@@ -4289,6 +4323,8 @@
    },
    "instinct": 5,
    "stubbornness": 8,
+   "creaturePain": true,
+   "runDouble": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Rennen zählt doppelt.</p>"
   },
   "effects": [],
@@ -4505,6 +4541,8 @@
    },
    "instinct": 7,
    "stubbornness": 5,
+   "creaturePain": true,
+   "runDouble": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Rennen zählt doppelt.</p>"
   },
   "effects": [],
@@ -4826,6 +4864,8 @@
    },
    "instinct": 0,
    "stubbornness": 0,
+   "psiKs": 5,
+   "ignoreMalus": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Alle Attribute entsprechen dem doppelten KS des erzeugenden PSI-Anwenders. Die hinterlegten 10 gelten für KS 5; passe GE, ST, KO, BE und WA an. Der Schatten hat keine Fertigkeiten und erleidet keinen Malus.</p>"
   },
   "effects": [],
@@ -5070,6 +5110,12 @@
    },
    "instinct": 4,
    "stubbornness": 4,
+   "herd": {
+    "active": false,
+    "instinct": 0,
+    "stubbornness": 8
+   },
+   "creaturePain": true,
    "smallTargetTier": "zone",
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Ausweichen und Nahkampf gelten im Flug, ebenso der Schnabelangriff ohne Malus (am Boden −5). Im Flugangriff sind +5 Schaden enthalten. Sehen +4 bei gedämpftem Licht.</p>"
   },
@@ -5493,6 +5539,7 @@
    },
    "instinct": 9,
    "stubbornness": 9,
+   "creaturePain": true,
    "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p>"
   },
   "effects": [],

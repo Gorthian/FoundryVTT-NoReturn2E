@@ -36,7 +36,7 @@
         <div class="nr-special-row">
           <label>{{localize "NR.Special.schmerztoleranz"}}</label>
           <input type="number" name="system.special.schmerztoleranz.value" value="{{system.special.schmerztoleranz.value}}" min="0" max="10">
-          <span class="nr-derived" data-tooltip="{{localize 'NR.Sheet.ThresholdHint'}}">{{system.pain}} · {{localize "NR.Sheet.Threshold"}} {{system.threshold}}</span>
+          <span class="nr-derived" data-tooltip="{{#if system.creaturePain}}{{localize 'NR.Sheet.CreatureThresholdHint'}}{{else}}{{localize 'NR.Sheet.ThresholdHint'}}{{/if}}">{{system.pain}} · {{localize "NR.Sheet.Threshold"}} {{system.threshold}}</span>
           {{#if isCharacter}}<a data-action="advance" data-type="special" data-key="schmerztoleranz" data-tooltip="{{specialCosts.schmerztoleranz}} EP"><i class="fa-solid fa-circle-up"></i></a>{{/if}}
         </div>
         <div class="nr-special-row">
@@ -57,6 +57,18 @@
         {{else}}
         <p class="nr-hint"><i class="fa-solid fa-robot"></i> {{localize "NR.Awakened.StatsHint"}}</p>
         {{/unless}}
+        {{#if isNpc}}
+        <div class="nr-special-row">
+          <label data-tooltip="{{localize 'NR.Detail.psiKsHint'}}">{{localize "NR.Detail.psiKs"}}</label>
+          <input type="number" name="system.psiKs" value="{{system.psiKs}}" min="0">
+          <span class="nr-hint">{{localize "NR.Detail.psiKsShort"}}</span>
+        </div>
+        <div class="nr-creature-options nr-inline-checks">
+          <label data-tooltip="{{localize 'NR.Detail.creaturePainHint'}}"><input type="checkbox" name="system.creaturePain" {{checked system.creaturePain}}> {{localize "NR.Detail.creaturePain"}}</label>
+          <label data-tooltip="{{localize 'NR.Detail.runDoubleHint'}}"><input type="checkbox" name="system.runDouble" {{checked system.runDouble}}> {{localize "NR.Detail.runDouble"}}</label>
+          <label data-tooltip="{{localize 'NR.Detail.ignoreMalusHint'}}"><input type="checkbox" name="system.ignoreMalus" {{checked system.ignoreMalus}}> {{localize "NR.Detail.ignoreMalus"}}</label>
+        </div>
+        {{/if}}
       </div>
 
       <h3 class="nr-section-title">{{localize "NR.Section.CustomSkills"}}

@@ -14,14 +14,25 @@
       <label>{{localize "NR.Detail.threat"}}
         <input type="text" name="system.threat" value="{{system.threat}}">
       </label>
+      {{#if (gt system.psiKs 0)}}
+      <label data-tooltip="{{localize 'NR.Detail.psiKsHint'}}">{{localize "NR.Detail.psiKs"}}
+        <input type="number" data-actor-field="system.psiKs" value="{{system.psiKs}}" min="0">
+      </label>
+      {{/if}}
+      {{#if system.hasHerdInstinct}}
+      <label class="nr-herd-toggle" data-tooltip="{{localize 'NR.Detail.herdActiveHint'}}">
+        <input type="checkbox" name="system.herd.active" {{checked system.herd.active}}> {{localize "NR.Detail.herdActive"}}
+      </label>
+      {{/if}}
       <label data-tooltip="{{localize 'NR.Detail.instinctHint'}}">{{localize "NR.Detail.instinct"}}
         <input type="number" name="system.instinct" value="{{system.instinct}}" min="0">
+        {{#if (and system.herd.active (ne system.effectiveInstinct system.instinct))}}<span class="nr-chip">→ {{system.effectiveInstinct}}</span>{{/if}}
       </label>
       <label data-tooltip="{{localize 'NR.Detail.stubbornnessHint'}}">{{localize "NR.Detail.stubbornness"}}
         <input type="number" name="system.stubbornness" value="{{system.stubbornness}}" min="0">
       </label>
       <label data-tooltip="{{localize 'NR.Detail.stubbornProgressHint'}}">{{localize "NR.Detail.stubbornProgress"}}
-        <span class="nr-chip">{{system.stubbornProgress}}/{{system.stubbornness}}</span>
+        <span class="nr-chip">{{system.stubbornProgress}}/{{system.effectiveBaseStubbornness}}</span>
       </label>
       {{#if system.tamed}}<span class="nr-chip good">{{localize "NR.Status.Tamed"}}</span>
       {{else}}<span class="nr-chip warn">{{localize "NR.Status.Wild"}}</span>{{/if}}

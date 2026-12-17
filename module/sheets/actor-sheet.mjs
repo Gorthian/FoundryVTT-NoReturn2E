@@ -449,6 +449,17 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       item.update({ [input.dataset.itemField]: value });
       return;
     }
+    if (input?.dataset?.actorField) {
+      event.stopPropagation();
+      if (!this.isEditable) return;
+      let value = input.type === "checkbox" ? input.checked : input.value;
+      if (input.type === "number") {
+        const n = Number(value);
+        value = Number.isFinite(n) ? (input.min !== "" ? Math.max(Number(input.min), n) : n) : 0;
+      }
+      this.actor.update({ [input.dataset.actorField]: value });
+      return;
+    }
     return super._onChangeForm(formConfig, event);
   }
 }
