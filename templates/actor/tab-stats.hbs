@@ -60,7 +60,7 @@
         {{#if isNpc}}
         <div class="nr-special-row">
           <label data-tooltip="{{localize 'NR.Detail.psiKsHint'}}">{{localize "NR.Detail.psiKs"}}</label>
-          <input type="number" name="system.psiKs" value="{{system.psiKs}}" min="0">
+          <input type="number" data-actor-field="system.psiKs" value="{{system.psiKs}}" min="0" step="1">
           <span class="nr-hint">{{localize "NR.Detail.psiKsShort"}}</span>
         </div>
         <div class="nr-creature-options nr-inline-checks">
