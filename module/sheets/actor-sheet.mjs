@@ -7,6 +7,7 @@ import { openCharacterGenerator } from "../apps/character-generator.mjs";
 import { timedEffects, endTimedEffect } from "../timed.mjs";
 import { openCompendiumSync } from "../sync.mjs";
 import { enrichHTML } from "../util.mjs";
+import { computeSkillPool } from "../data/creature-rules.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -105,9 +106,10 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }))
     }));
 
+    const noUntrainedMalus = actor.type === "npc" && sys.noUntrainedMalus === true;
     const customSkills = byType("skill").map(i => {
       const a = i.system.attribute ? sys.attr[i.system.attribute] : null;
-      return { item: i, attrAbbr: a?.abbr ?? "–", pool: a ? (i.system.value > 0 ? a.total + i.system.value : Math.max(1, a.total - 2)) : i.system.value, category: NR.customSkillCategories[i.system.category],
+      return { item: i, attrAbbr: a?.abbr ?? "–", pool: a ? computeSkillPool(a.total, i.system.value, { noUntrainedMalus }) : i.system.value, category: NR.customSkillCategories[i.system.category],
         cost: actor.type === "character" ? actor.advancementCost("custom", i.system.value, { item: i }) : null };
     });
 
@@ -455,10 +457,18 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       let value = input.type === "checkbox" ? input.checked : input.value;
       if (input.type === "number") {
         const n = Number(value);
-        value = Number.isFinite(n) ? (input.min !== "" ? Math.max(Number(input.min), n) : n) : 0;
+        const step = input.step;
+        const allowDecimal = step === "any" || (step !== "" && Number.isFinite(Number(step)) && !Number.isInteger(Number(step)));
+        const min = input.min !== "" && Number.isFinite(Number(input.min)) ? Number(input.min) : null;
+        if (Number.isFinite(n)) {
+          const normalized = allowDecimal ? n : Math.floor(n);
+          value = min !== null ? Math.max(min, normalized) : normalized;
+        } else {
+          value = min !== null ? min : 0;
+        }
+        input.value = String(value);
       }
-      this.actor.update({ [input.dataset.actorField]: value });
-      return;
+      return this.actor.update({ [input.dataset.actorField]: value });
     }
     return super._onChangeForm(formConfig, event);
   }

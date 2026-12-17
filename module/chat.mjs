@@ -127,6 +127,7 @@ async function rerollWithAdrenalin(message) {
   return rollPool({
     actor, label: `${data.label} (${kind === "adrenalin" ? "Adrenalin" : "Meditation"}: Wiederholung)`,
     subtitle: data.subtitle, dice: data.dice, bonusDice: data.bonusDice, malusDice: data.malusDice,
-    points: data.points, mw: data.mw, hazard: data.hazard, leiden: data.leiden, flags: data.flags
+    points: data.points, mw: data.mw, hazard: data.hazard, leiden: data.leiden,
+    multiplier: data.multiplier ?? 1, flags: data.flags
   });
 }

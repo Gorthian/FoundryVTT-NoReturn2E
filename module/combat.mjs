@@ -268,7 +268,12 @@ export async function attackWithWeapon(actor, weapon) {
   if (clinchBonus) styleDamageDice += 2;
   if (styleDamageDice) styleNotes.push(game.i18n.format("NR.Style.DamageBonus", { n: styleDamageDice }));
   const dice = skill.pool;
-  const subtitle = `${attr.abbr} ${attr.total}${skill.trained ? ` + ${skill.label} ${skill.value}` : " − 2 (ungeübt)"}`;
+  const noUntrainedMalus = actor.type === "npc" && actor.system.noUntrainedMalus === true;
+  const subtitle = skill.trained
+    ? `${attr.abbr} ${attr.total} + ${skill.label} ${skill.value}`
+    : (noUntrainedMalus
+      ? `${attr.abbr} ${attr.total} (${game.i18n.localize("NR.Roll.UntrainedNoMalus")})`
+      : `${attr.abbr} ${attr.total} − 2 (${game.i18n.localize("NR.Roll.Untrained")})`);
 
   // Schadensprofil
   const dmg = {

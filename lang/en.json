@@ -89,9 +89,9 @@
       "creaturePain": "Creature Pain",
       "creaturePainHint": "Simplified creature pain tolerance: zone ≥ 50% HP lost → −1D per zone.",
       "runDouble": "Running ×2",
-      "runDoubleHint": "Quadruped movement: Running counts double for movement.",
-      "ignoreMalus": "No Penalty",
-      "ignoreMalusHint": "Penalty immunity (e.g. PSI Shadow): suffers no penalty dice and cannot fall unconscious or immobile.",
+      "runDoubleHint": "Quadruped movement: (AGI + Running) × 2 for movement and Running checks × 2.",
+      "noUntrainedMalus": "No Untrained Penalty",
+      "noUntrainedMalusHint": "Untrained skills use the full attribute without −2D (e.g. PSI Shadow).",
       "occupation": "Occupation",
       "age": "Age",
       "gender": "Gender",
@@ -149,7 +149,7 @@
       "TpBase": "HP per zone",
       "Regenerate": "Regenerate",
       "RunHint": "AGI + Running",
-      "RunDoubleHint": "AGI + 2 × Running",
+      "RunDoubleHint": "(AGI + Running) × 2, Running check × 2",
       "Komfort": "Comfort (armor)",
       "Regeneration": "Regeneration",
       "RegPerRound": "{speed}/round",
@@ -236,7 +236,9 @@
       "Intensity": "Intensity (TN)",
       "Resist": "Damage resistance",
       "ResistPrompt": "{amount} damage to {zone}. Armor: {armor} points.",
-      "UseAdrenalin": "Adrenaline (+{n} dice, {left} left)"
+      "UseAdrenalin": "Adrenaline (+{n} dice, {left} left)",
+      "Untrained": "untrained",
+      "UntrainedNoMalus": "untrained, no penalty"
     },
     "Combat": {
       "HalfTop": "top",

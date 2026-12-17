@@ -89,9 +89,9 @@
       "creaturePain": "Kreaturen-Schmerz",
       "creaturePainHint": "Vereinfachte Kreaturen-Schmerztoleranz: Zone ≥ 50 % TP verloren → −1W je Zone.",
       "runDouble": "Rennen ×2",
-      "runDoubleHint": "Vierbeiner-Bewegung: Rennen zählt doppelt für die Bewegung.",
-      "ignoreMalus": "Kein Malus",
-      "ignoreMalusHint": "Malus-Immunität (z. B. Schatten PSI): erleidet keine Maluswürfel und wird nicht bewusstlos oder bewegungsunfähig.",
+      "runDoubleHint": "Vierbeiner-Bewegung: (BE + Rennen) × 2 für die Bewegung und Rennen-Proben × 2.",
+      "noUntrainedMalus": "Kein Ungeübt-Malus",
+      "noUntrainedMalusHint": "Ungeübte Fertigkeiten nutzen das volle Attribut ohne −2W (z. B. Schatten PSI).",
       "occupation": "Tätigkeit",
       "age": "Alter",
       "gender": "Geschlecht",
@@ -149,7 +149,7 @@
       "TpBase": "TP je Zone",
       "Regenerate": "Regenerieren",
       "RunHint": "BE + Rennen, Rennen-Probe = Ergebnis in m",
-      "RunDoubleHint": "BE + 2 × Rennen",
+      "RunDoubleHint": "(BE + Rennen) × 2, Rennen-Probe × 2",
       "Komfort": "Komfort (Rüstung)",
       "Regeneration": "Regeneration",
       "RegPerRound": "{speed}/Runde",
@@ -236,7 +236,9 @@
       "Intensity": "Intensität (MW)",
       "Resist": "Schadenswiderstand",
       "ResistPrompt": "{amount} Schaden an {zone}. Rüstung: {armor} Punkte.",
-      "UseAdrenalin": "Adrenalin (+{n}W, noch {left})"
+      "UseAdrenalin": "Adrenalin (+{n}W, noch {left})",
+      "Untrained": "ungeübt",
+      "UntrainedNoMalus": "ungeübt, ohne Malus"
     },
     "Combat": {
       "HalfTop": "oben",

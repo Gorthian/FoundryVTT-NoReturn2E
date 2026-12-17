@@ -59,21 +59,31 @@ export function zoneWoundState({ max, damage, pain, creaturePain } = {}) {
 }
 
 /**
- * Wundmalus aus der Anzahl verwundeter Zonen: −1W je Zone bei Kreaturen-Schmerztoleranz,
- * sonst −2W je Zone; 0 bei Malus-Immunität.
+ * Würfelpool einer Fertigkeit: geübt `attr + value`, ungeübt `max(1, attr − 2)` bzw.
+ * bei `noUntrainedMalus` ohne den −2W-Abzug (`max(1, attr)`).
  */
-export function computeWoundMalus({ woundZones, creaturePain, ignoreMalus } = {}) {
-  if (ignoreMalus === true) return 0;
+export function computeSkillPool(attrTotal, skillValue, { noUntrainedMalus = false } = {}) {
+  const a = clampNonNegativeInt(attrTotal);
+  const v = clampNonNegativeInt(skillValue);
+  if (v > 0) return a + v;
+  return Math.max(1, noUntrainedMalus === true ? a : a - 2);
+}
+
+/**
+ * Wundmalus aus der Anzahl verwundeter Zonen: −1W je Zone bei Kreaturen-Schmerztoleranz,
+ * sonst −2W je Zone.
+ */
+export function computeWoundMalus({ woundZones, creaturePain } = {}) {
   return clampNonNegativeInt(woundZones) * (creaturePain === true ? 1 : 2);
 }
 
 /**
- * Bewegungsweite (m): BE + Rennen (bei Vierbeinern Rennen × 2) + Modifikator, mindestens 0.
+ * Bewegungsweite (m): BE + Rennen (bei Vierbeinern (BE + Rennen) × 2) + Modifikator, mindestens 0.
  */
 export function computeMovement({ be, rennen, modMovement = 0, runDouble = false } = {}) {
   const b = clampNonNegativeInt(be);
   const r = clampNonNegativeInt(rennen);
   const m = Number(modMovement);
   const mod = Number.isFinite(m) ? m : 0;
-  return Math.max(0, b + r * (runDouble === true ? 2 : 1) + mod);
+  return Math.max(0, (b + r) * (runDouble === true ? 2 : 1) + mod);
 }

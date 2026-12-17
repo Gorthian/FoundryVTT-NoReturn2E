@@ -4865,8 +4865,9 @@
    "instinct": 0,
    "stubbornness": 0,
    "psiKs": 5,
-   "ignoreMalus": true,
-   "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Alle Attribute entsprechen dem doppelten KS des erzeugenden PSI-Anwenders. Die hinterlegten 10 gelten für KS 5; passe GE, ST, KO, BE und WA an. Der Schatten hat keine Fertigkeiten und erleidet keinen Malus.</p>"
+   "creaturePain": true,
+   "noUntrainedMalus": true,
+   "biography": "<p>Kreatur aus dem Wildlife-Kapitel. Schmerztoleranz vereinfacht: Hat eine Zone die Hälfte ihrer TP verloren, gilt −1 Würfel auf alle Aktionen; bei Konstitution 0 oder weniger ist die Kreatur kampfunfähig. <em class=\"nr-ref\">(NoReturn 2E, S. 24–39)</em></p><p>Alle Attribute (GE, ST, KO, BE, WA) entsprechen dem doppelten KS des erzeugenden PSI-Anwenders (über PSI-KS anpassbar; Voreinstellung KS 5 = 10). Der Schatten besitzt keine Fertigkeiten, erleidet aber keinen Ungeübt-Malus (−2W) auf Attributproben.</p>"
   },
   "effects": [],
   "folder": null,
