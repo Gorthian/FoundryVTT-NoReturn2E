@@ -6,6 +6,7 @@ import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs"
 import { esc } from "../util.mjs";
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
 import { effectiveBaseStubbornness, computeSkillPool } from "../data/creature-rules.mjs";
+import { computeNaturalHealAmount, filterShieldedZones } from "../data/damage-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -458,35 +459,107 @@ export class NRActor extends foundry.documents.Actor {
    * @param {object} [dmg.attack]   pierce, damageType, noDamageVs, nonLethal, structure, continuous
    * @param {number} [dmg.resistMalus]  Kumulativer Malus bei andauerndem Schaden
    */
-  async resistDamage({ amount, zones = ["7"], attack = {}, resistMalus = 0, label = null, skipDialog = false } = {}) {
-    if (this.type === "vehicle") return this.resistVehicleDamage({ amount, attack });
+  async resistDamage({ amount, zones = ["7"], attack = {}, resistMalus = 0, label = null, skipDialog = false, continuousMode = null, isContinuousTick = false } = {}) {
+    const baseAmount = clampNonNegativeInt(amount);
+    if (baseAmount <= 0) return null;
+    if (this.type === "vehicle") return this.resistVehicleDamage({ amount: baseAmount, attack });
+    const zoneList = Array.isArray(zones) && zones.length ? zones.map(String) : ["7"];
+    const effectiveContinuousMode = (continuousMode === "continuous" || continuousMode === "recurring")
+      ? continuousMode
+      : (attack?.continuous ? "continuous" : null);
     const ko = this.system.attr.ko;
-    const primary = zones[0];
+    const primary = zoneList[0];
     const armor = this.armorAgainst(primary, attack);
     const structure = !!attack.structure;
-    const effAmount = structure ? amount * 250 : amount;
+    const effAmount = structure ? baseAmount * 250 : baseAmount;
 
     let bonusDice = 0;
     let usedAdrenalin = false;
+    let effectiveZones = [...zoneList];
+    let shieldedLabel = "";
+    let shieldFailed = "";
     // Kick-Boxen: Treffer ausschließlich an den Beinen → Bonuswürfel auf den Widerstand (resist.leg)
-    const legBonus = zones.length && zones.every(z => LEG_ZONES.includes(String(z))) ? (this.system.mods?.["resist.leg"] ?? 0) : 0;
+    const legBonus = zoneList.length && zoneList.every(z => LEG_ZONES.includes(String(z))) ? (this.system.mods?.["resist.leg"] ?? 0) : 0;
     bonusDice += legBonus;
     if (!skipDialog) {
+      const canShield = zoneList.length > 1;
+      const defaultShield = zoneList.includes("12") ? "12" : zoneList[0];
+      const shieldOptions = canShield
+        ? zoneList.map(z => `<option value="${esc(z)}" ${z === defaultShield ? "selected" : ""}>${esc(z)}: ${esc(NR.zones[z]?.label ?? z)}</option>`).join("")
+        : "";
+      const reactPool = this.system.skillList?.reaktion?.pool ?? 0;
+      const defCount = this.system.combat?.defenses ?? 0;
+      const shieldHtml = canShield ? `<hr>
+        <div class="form-group"><label data-tooltip="${esc(game.i18n.localize("NR.Damage.ShieldZoneHint"))}">${esc(game.i18n.format("NR.Damage.ShieldZone", { pool: reactPool }))}</label><input type="checkbox" name="shieldZone"></div>
+        <div class="form-group"><label>${esc(game.i18n.localize("NR.Damage.ShieldTarget"))}</label><select name="shieldTarget">${shieldOptions}</select></div>
+        <div class="form-group"><label>${esc(game.i18n.localize("NR.Damage.ShieldMw"))}</label><input type="number" name="shieldMw" value="10" min="1"></div>
+        <p class="nr-hint">${esc(game.i18n.format("NR.Damage.ShieldDefensesHint", { count: defCount }))}</p>` : "";
       const choice = await foundry.applications.api.DialogV2.wait({
         window: { title: game.i18n.localize("NR.Roll.Resist"), icon: "fa-solid fa-shield-heart" },
         classes: ["noreturn", "nr-roll-dialog"],
-        content: `<p>${game.i18n.format("NR.Roll.ResistPrompt", { amount: effAmount, zone: zones.map(z => NR.zones[z].label).join(", "), armor: armor.points })}</p>
+        content: `<p>${game.i18n.format("NR.Roll.ResistPrompt", { amount: effAmount, zone: zoneList.map(z => NR.zones[z]?.label ?? z).join(", "), armor: armor.points })}</p>
           ${armor.notes.length ? `<p class="nr-hint">${armor.notes.join("<br>")}</p>` : ""}
           ${legBonus ? `<p class="nr-hint"><i class="fa-solid fa-star"></i> ${game.i18n.format("NR.Style.LegResist", { n: legBonus })}</p>` : ""}
           <div class="form-group"><label>${game.i18n.localize("NR.Roll.BonusDice")}</label><input type="number" name="bonus" value="0"></div>
-          ${this.system.adrenalinLeft > 0 ? `<div class="form-group"><label>${game.i18n.format("NR.Roll.UseAdrenalin", { n: this.system.adrenalinBonus, left: this.system.adrenalinLeft })}</label><input type="checkbox" name="adrenalin"></div>` : ""}`,
+          ${this.system.adrenalinLeft > 0 ? `<div class="form-group"><label>${game.i18n.format("NR.Roll.UseAdrenalin", { n: this.system.adrenalinBonus, left: this.system.adrenalinLeft })}</label><input type="checkbox" name="adrenalin"></div>` : ""}
+          ${shieldHtml}`,
         buttons: [{
           action: "roll", label: game.i18n.localize("NR.Roll.Roll"), default: true,
-          callback: (event, button) => ({ bonus: Number(button.form.elements.bonus.value) || 0, adrenalin: button.form.elements.adrenalin?.checked ?? false })
+          callback: (event, button) => {
+            const f = button.form.elements;
+            return {
+              bonus: Number(f.bonus.value) || 0,
+              adrenalin: f.adrenalin?.checked ?? false,
+              shieldZone: f.shieldZone?.checked ?? false,
+              shieldTarget: f.shieldTarget?.value ?? "",
+              shieldMw: Math.max(1, clampNonNegativeInt(f.shieldMw?.value) || 10)
+            };
+          }
         }, { action: "cancel", label: game.i18n.localize("Cancel") }]
       }).catch(() => null);
       if (!choice || choice === "cancel") return null;
-      bonusDice = legBonus + choice.bonus;
+      if (choice.shieldZone && choice.shieldTarget) {
+        const count = this.system.combat?.defenses ?? 0;
+        await this.update({ "system.combat.defenses": count + 1 });
+        const react = this.system.skillList.reaktion;
+        const sitBonus = this.system.mods?.["dice.reaktion"] ?? 0;
+        const tempBonus = this.system.bonusDice ?? 0;
+        const physMalus = this.physicalMalus("wa");
+        const malus = this.getMalus({ boosted: ["reaktion", "attr.wa"] }) + count + physMalus;
+        const effective = react.pool + sitBonus + tempBonus - malus;
+        const targetLabel = NR.zones[choice.shieldTarget]?.label ?? choice.shieldTarget;
+        if (effective >= 1) {
+          const wa = this.system.attr.wa;
+          const noUntrainedMalus = this.type === "npc" && this.system.noUntrainedMalus === true;
+          const reactSubtitle = react.trained
+            ? `${wa.abbr} ${wa.total} + ${react.label} ${react.value}`
+            : (noUntrainedMalus
+              ? `${wa.abbr} ${wa.total} (${game.i18n.localize("NR.Roll.UntrainedNoMalus")})`
+              : `${wa.abbr} ${wa.total} − 2 (${game.i18n.localize("NR.Roll.Untrained")})`);
+          const shieldRes = await rollPool({
+            actor: this,
+            label: game.i18n.format("NR.Damage.ShieldRollLabel", { zone: targetLabel }),
+            subtitle: reactSubtitle,
+            dice: react.pool,
+            bonusDice: sitBonus + tempBonus,
+            malusDice: malus,
+            mw: choice.shieldMw,
+            oneDieRule: false,
+            leiden: wa?.leiden ?? 0,
+            chat: true
+          });
+          if (shieldRes.success === true) {
+            effectiveZones = filterShieldedZones(zoneList, [choice.shieldTarget]);
+            shieldedLabel = targetLabel;
+          } else {
+            shieldFailed = targetLabel;
+          }
+        } else {
+          shieldFailed = targetLabel;
+        }
+      }
+      const effLegBonus = effectiveZones.length && effectiveZones.every(z => LEG_ZONES.includes(String(z))) ? (this.system.mods?.["resist.leg"] ?? 0) : 0;
+      bonusDice = effLegBonus + choice.bonus;
       if (choice.adrenalin && await this.spendAdrenalin()) { bonusDice += this.system.adrenalinBonus; usedAdrenalin = true; }
     }
 
@@ -495,7 +568,7 @@ export class NRActor extends foundry.documents.Actor {
     const roll = await new Roll(formula).evaluate();
     const updates = {};
     let totalApplied = 0;
-    for (const z of zones) {
+    for (const z of effectiveZones) {
       const zArmor = this.armorAgainst(z, attack);
       const resist = roll.total + zArmor.points;
       let through = zArmor.noEffect ? 0 : Math.max(0, effAmount - resist);
@@ -513,6 +586,41 @@ export class NRActor extends foundry.documents.Actor {
     }
     if (Object.keys(updates).length) await this.update(updates);
 
+    // Andauernder / wiederkehrender Schaden (S. 100): Effekt zur Verfolgung je eigener Kampfrunde anlegen
+    if (!isContinuousTick && (effectiveContinuousMode === "continuous" || effectiveContinuousMode === "recurring") && !this.system.lethalDestroyed && effectiveZones.length) {
+      const naked = this.effects.filter(e => e.statuses.has("nrContinuous") && !e.getFlag("noreturn", "continuous")).map(e => e.id);
+      if (naked.length) await this.deleteEmbeddedDocuments("ActiveEffect", naked);
+      const effectLabel = label ?? game.i18n.localize(effectiveContinuousMode === "recurring" ? "NR.Damage.Recurring" : "NR.Damage.Continuous");
+      await addTimedEffect(this, {
+        name: effectLabel,
+        img: "icons/svg/acid.svg",
+        value: null,
+        tick: null,
+        statuses: ["nrContinuous"],
+        source: effectLabel,
+        description: game.i18n.localize(effectiveContinuousMode === "recurring" ? "NR.Damage.RecurringHint" : "NR.Damage.ContinuousHint"),
+        flags: {
+          continuous: {
+            mode: effectiveContinuousMode,
+            ticks: 0,
+            amount: baseAmount,
+            zones: [...effectiveZones],
+            attack: {
+              pierce: attack.pierce ?? "",
+              damageType: attack.damageType ?? "hitze",
+              noDamageVs: attack.noDamageVs ?? "",
+              nonLethal: !!attack.nonLethal,
+              structure: !!attack.structure,
+              continuous: effectiveContinuousMode === "continuous"
+            },
+            label: effectLabel,
+            startedKey: game.combat?.round > 0 ? `${game.combat.id}:${game.combat.round}:${game.combat.turn ?? 0}` : "",
+            lastTickKey: ""
+          }
+        }
+      });
+    }
+
     // Folgen ermitteln
     const after = results.map(r => {
       const zd = this.system.zoneData[r.zone];
@@ -522,7 +630,8 @@ export class NRActor extends foundry.documents.Actor {
       actor: this, label: label ?? game.i18n.localize("NR.Chat.DamageResistance"), amount: effAmount,
       rollTotal: roll.total, results: after, nonLethal: !!attack.nonLethal, nlAdded, usedAdrenalin,
       unconscious: this.system.unconscious, immobile: this.system.immobile, malus: this.system.malus.physical,
-      dead: this.system.lethalDestroyed, continuous: !!attack.continuous, resistMalus
+      dead: this.system.lethalDestroyed, continuous: effectiveContinuousMode === "continuous",
+      recurring: effectiveContinuousMode === "recurring", resistMalus, shieldedLabel, shieldFailed
     });
     const msgData = { speaker: ChatMessage.getSpeaker({ actor: this }), content, rolls: [roll], sound: CONFIG.sounds.dice };
     applyChatMode(msgData);
@@ -592,13 +701,18 @@ export class NRActor extends foundry.documents.Actor {
   /** Heilung (S. 103): natürliche Heilung = KO je Zone, mit Medizin verdoppelt. */
   async healNatural({ doubled = false, days = 1, silent = false } = {}) {
     if (this.system.awakened) return silent ? 0 : ui.notifications.warn(game.i18n.localize("NR.Awakened.NoHealing"));
-    const good = this.items.some(i => i.type === "advantage" && i.name.toLowerCase().includes("heilfleisch"));
-    const bad = this.items.some(i => i.type === "advantage" && i.name.toLowerCase().includes("verdorbenes"));
-    let perDay = good ? 20 : this.system.attr.ko.total;
-    if (doubled && !bad) perDay *= 2;
-    const immun = this.items.some(i => i.type === "abnormality" && i.name.toLowerCase().startsWith("immunit"));
-    if (immun && !bad) perDay *= 2;
-    const heal = perDay * days;
+    const goodHealing = this.items.some(i => i.type === "advantage" && i.name.toLowerCase().includes("heilfleisch"));
+    const badHealing = this.items.some(i => i.type === "advantage" && i.name.toLowerCase().includes("verdorbenes"));
+    const immunity = this.items.some(i => i.type === "abnormality" && i.name.toLowerCase().startsWith("immunit"));
+    const heal = computeNaturalHealAmount({
+      ko: this.system.attr.ko.total,
+      days,
+      doubled: !!doubled,
+      goodHealing,
+      badHealing,
+      immunity
+    });
+    if (heal <= 0) return 0;
     const updates = {};
     for (const z of Object.keys(NR.zones)) {
       const d = this.system.zones[z].damage;

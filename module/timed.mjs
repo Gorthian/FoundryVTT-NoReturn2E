@@ -118,9 +118,12 @@ export async function addTimedEffect(actor, spec) {
     tick: spec.tick ?? null, ticks: 0,
     source: spec.source ?? spec.name
   };
+  const nrFlags = spec.flags && typeof spec.flags === "object" && !Array.isArray(spec.flags)
+    ? { ...spec.flags, timed }
+    : { timed };
   const data = {
     name: spec.name, img: spec.img ?? "icons/svg/clockwork.svg", description: spec.description ?? "",
-    changes: spec.changes ?? [], statuses: spec.statuses ?? [], flags: { [SYSTEM_ID]: { timed } }
+    changes: spec.changes ?? [], statuses: spec.statuses ?? [], flags: { [SYSTEM_ID]: nrFlags }
   };
   const v14 = game.release?.generation >= 14;
   const withDuration = seconds == null ? data : { ...data, duration: v14 ? { value: seconds, units: "seconds" } : { seconds } };
@@ -144,7 +147,8 @@ export function timedEffects(actor) {
     let remaining = null;
     if (t.rounds != null && !auto) remaining = F("NR.Timed.Short.rounds", { n: Math.max(0, t.roundsLeft ?? 0) });
     else if (t.expiresAt != null) remaining = remainingText(t.expiresAt - now);
-    return { id: e.id, name: e.name, img: e.img, remaining: remaining ?? L("NR.Timed.Open"), tick: !!t.tick };
+    const cont = e.getFlag(SYSTEM_ID, "continuous");
+    return { id: e.id, name: e.name, img: e.img, remaining: remaining ?? L("NR.Timed.Open"), tick: !!(t.tick || cont) };
   });
 }
 

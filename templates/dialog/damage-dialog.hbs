@@ -1,5 +1,23 @@
 <div class="nr-dialog">
-  <div class="form-group"><label>{{localize "NR.Damage.Amount"}}</label><input type="number" name="amount" value="10" min="0" autofocus></div>
+  <div class="form-group">
+    <label>{{localize "NR.Damage.Kind"}}</label>
+    <select name="kind">
+      <option value="manual" selected>{{localize "NR.Damage.KindManual"}}</option>
+      <option value="fall">{{localize "NR.Damage.KindFall"}}</option>
+      <option value="impact">{{localize "NR.Damage.KindImpact"}}</option>
+    </select>
+  </div>
+  <div class="form-group" data-kind-group="manual"><label>{{localize "NR.Damage.Amount"}}</label><input type="number" name="amount" value="10" min="0" autofocus></div>
+  <div class="form-group hidden" data-kind-group="fall"><label>{{localize "NR.Damage.FallHeight"}}</label><input type="number" name="fallHeight" value="3" min="0"></div>
+  <div class="form-group hidden" data-kind-group="impact"><label>{{localize "NR.Damage.ImpactSpeed"}}</label><input type="number" name="impactSpeed" value="20" min="0"></div>
+  {{#unless isVehicle}}
+  <div class="form-group hidden" data-kind-group="fall-impact">
+    <label>{{localize "NR.Damage.UseAcrobatics" pool=acrobaticsPool}}</label>
+    <input type="checkbox" name="useAcrobatics">
+  </div>
+  {{#if hasParkour}}<p class="nr-hint hidden" data-kind-group="fall"><i class="fa-solid fa-star"></i> {{localize "NR.Damage.ParkourFallHint" n=parkourSpringen}}</p>{{/if}}
+  {{#if hasAikidoRoll}}<p class="nr-hint hidden" data-kind-group="fall"><i class="fa-solid fa-star"></i> {{localize "NR.Damage.AikidoFallHint"}}</p>{{/if}}
+  {{/unless}}
   <div class="form-group">
     <label>{{localize "NR.Damage.Zones"}}</label>
     <select name="zoneMode">
@@ -14,6 +32,14 @@
     <select name="damageType">{{selectOptions types selected="wucht"}}</select></div>
   <div class="form-group"><label>{{localize "NR.Weapon.Pierce"}}</label>
     <select name="pierce">{{selectOptions pierce}}</select></div>
+  <div class="form-group">
+    <label>{{localize "NR.Damage.ContinuousMode"}}</label>
+    <select name="continuousMode">
+      <option value="" selected>{{localize "NR.Damage.ModeOnce"}}</option>
+      <option value="continuous">{{localize "NR.Damage.ModeContinuous"}}</option>
+      <option value="recurring">{{localize "NR.Damage.ModeRecurring"}}</option>
+    </select>
+  </div>
   <div class="form-group"><label>{{localize "NR.Damage.Continuous"}}: {{localize "NR.Damage.ResistMalus"}}</label><input type="number" name="resistMalus" value="0" min="0"></div>
   <div class="form-group"><label>NL</label><input type="checkbox" name="nonLethal"></div>
   <div class="form-group"><label>{{localize "NR.Damage.Structure"}}</label><input type="checkbox" name="structure"></div>
