@@ -20,6 +20,13 @@
     <select name="gearId"><option value="">–</option>{{#each gear as |g|}}<option value="{{g.id}}">{{localize "NR.Weapon.GearOption" name=g.name p=g.system.parryDice b=g.system.blockDice}}</option>{{/each}}</select>
   </div>
   {{/if}}
+  {{#if isArea}}
+  <div class="form-group">
+    <label data-tooltip="{{localize 'NR.Combat.AreaEscapeHint'}}">{{localize "NR.Combat.AreaDistance"}}</label>
+    <input type="number" name="areaDistance" value="0" min="0">
+  </div>
+  <p class="nr-hint"><i class="fa-solid fa-person-running"></i> {{localize "NR.Combat.AreaEscapeHint"}}{{#if hasParkour}} · {{localize "NR.Combat.AreaParkourHint"}}{{/if}}</p>
+  {{/if}}
   <div class="form-group"><label>{{localize "NR.Roll.BonusDice"}}</label><input type="number" name="bonusDice" value="0"></div>
   <div class="form-group"><label>{{localize "NR.Roll.MalusDice"}}</label><input type="number" name="malusDice" value="0" min="0"></div>
   {{#if adrenalinLeft}}<div class="form-group"><label>{{localize "NR.Roll.Adrenalin"}} (+{{adrenalinBonus}}W)</label><input type="checkbox" name="useAdrenalin"></div>{{/if}}

@@ -15,9 +15,12 @@
     {{#if r.notes.length}}<tr class="notes"><td colspan="4">{{nrJoin r.notes "; "}}</td></tr>{{/if}}
     {{/each}}
   </table>
+  {{#if shieldedLabel}}<p class="nr-good"><i class="fa-solid fa-shield-halved"></i> {{localize "NR.Damage.ShieldSuccess" zone=shieldedLabel}}</p>{{/if}}
+  {{#if shieldFailed}}<p class="nr-warn"><i class="fa-solid fa-shield-halved"></i> {{localize "NR.Damage.ShieldFailed" zone=shieldFailed}}</p>{{/if}}
   {{#if nonLethal}}<p class="nr-hint">{{localize "NR.Damage.NlApplied"}}: {{nlAdded}}</p>{{/if}}
   {{#if dead}}<p class="nr-alert dead"><i class="fa-solid fa-skull"></i> {{localize "NR.Status.LethalZone"}}</p>
   {{else if unconscious}}<p class="nr-alert"><i class="fa-solid fa-bed-pulse"></i> {{localize "NR.Status.Unconscious"}} (−{{malus}}W)</p>
   {{else if immobile}}<p class="nr-alert">{{localize "NR.Status.Immobile"}}</p>{{/if}}
-  {{#if continuous}}<p class="nr-hint">{{localize "NR.Damage.ContinuousHint"}}</p>{{/if}}
+  {{#if continuous}}<p class="nr-hint">{{localize "NR.Damage.ContinuousHint"}}</p>
+  {{else if recurring}}<p class="nr-hint">{{localize "NR.Damage.RecurringHint"}}</p>{{/if}}
 </div>
