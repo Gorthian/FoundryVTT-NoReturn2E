@@ -463,6 +463,7 @@ export class NRActor extends foundry.documents.Actor {
     const baseAmount = clampNonNegativeInt(amount);
     if (baseAmount <= 0) return null;
     if (this.type === "vehicle") return this.resistVehicleDamage({ amount: baseAmount, attack });
+    const baseResistMalus = clampNonNegativeInt(resistMalus);
     const zoneList = Array.isArray(zones) && zones.length ? zones.map(String) : ["7"];
     const effectiveContinuousMode = (continuousMode === "continuous" || continuousMode === "recurring")
       ? continuousMode
@@ -564,7 +565,7 @@ export class NRActor extends foundry.documents.Actor {
     }
 
     const results = [];
-    const { formula } = buildFormula({ dice: ko.total, bonusDice, malusDice: resistMalus, hazard: true });
+    const { formula } = buildFormula({ dice: ko.total, bonusDice, malusDice: baseResistMalus, hazard: true });
     const roll = await new Roll(formula).evaluate();
     const updates = {};
     let totalApplied = 0;
@@ -602,7 +603,7 @@ export class NRActor extends foundry.documents.Actor {
         flags: {
           continuous: {
             mode: effectiveContinuousMode,
-            ticks: 0,
+            ticks: effectiveContinuousMode === "continuous" ? baseResistMalus : 0,
             amount: baseAmount,
             zones: [...effectiveZones],
             attack: {
@@ -631,7 +632,7 @@ export class NRActor extends foundry.documents.Actor {
       rollTotal: roll.total, results: after, nonLethal: !!attack.nonLethal, nlAdded, usedAdrenalin,
       unconscious: this.system.unconscious, immobile: this.system.immobile, malus: this.system.malus.physical,
       dead: this.system.lethalDestroyed, continuous: effectiveContinuousMode === "continuous",
-      recurring: effectiveContinuousMode === "recurring", resistMalus, shieldedLabel, shieldFailed
+      recurring: effectiveContinuousMode === "recurring", resistMalus: baseResistMalus, shieldedLabel, shieldFailed
     });
     const msgData = { speaker: ChatMessage.getSpeaker({ actor: this }), content, rolls: [roll], sound: CONFIG.sounds.dice };
     applyChatMode(msgData);

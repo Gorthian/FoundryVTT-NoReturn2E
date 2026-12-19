@@ -334,7 +334,7 @@
       "ImpactSpeed": "Impact speed (m/round)",
       "UseAcrobatics": "Acrobatics roll to reduce damage ({pool}D)",
       "ParkourFallHint": "Parkour: +{n}D (Jump) on Acrobatics for falls (p. 183)",
-      "AikidoFallHint": "Aikido 2: −20 fall damage by rolling (p. 185)",
+      "AikidoFallHint": "Aikido 2: −20 fall damage by rolling (p. 186)",
       "FallLabel": "Fall ({n} m)",
       "ImpactLabel": "Impact ({n} m/round)",
       "FallMitigatedTitle": "Fall/impact damage absorbed",
