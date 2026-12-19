@@ -334,7 +334,7 @@
       "ImpactSpeed": "Aufprallgeschwindigkeit (m/KR)",
       "UseAcrobatics": "Akrobatik-Probe zur Schadensminderung ({pool}W)",
       "ParkourFallHint": "Parkour: +{n}W (Springen) auf Akrobatik beim Sturz (S. 183)",
-      "AikidoFallHint": "Aikido 2: −20 Sturzschaden durch Abrollen (S. 185)",
+      "AikidoFallHint": "Aikido 2: −20 Sturzschaden durch Abrollen (S. 186)",
       "FallLabel": "Sturz ({n} m)",
       "ImpactLabel": "Aufprall ({n} m/KR)",
       "FallMitigatedTitle": "Sturz-/Aufprallschaden abgefangen",

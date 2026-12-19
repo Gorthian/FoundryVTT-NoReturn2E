@@ -543,7 +543,6 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     // Flächeneffekt verlassen per Springen/Akrobatik gegen MW 10 je Meter (S. 99, 109–110)
     const isAreaEscape = isArea && opts.areaDistance > 0 && type === "skill" && ["springen", "akrobatik"].includes(key);
     const parkourAuto = isAreaEscape && key === "springen" && actor.styleLevel("parkour") > 0 && areaEscapeMw(opts.areaDistance) < 30;
-    if (opts.useAdrenalin && attack.multi === 1 && !parkourAuto && await actor.spendAdrenalin()) bonus += actor.system.adrenalinBonus;
 
     // Parade gegen Fernkampf: nur Blademaster (Klinge ≥ 30 cm, Nachteil −2W)
     let extraMalus = 0;
@@ -565,29 +564,36 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
       if (freeRide) styleNotes.push(game.i18n.localize("NR.Style.SameDefenseAction"));
     }
 
-    if (parkourAuto) {
-      if (!freeRide) await actor.update({ "system.combat.defenses": count + 1 });
+    // Steigender Malus je weiterer Defensivaktion – ohne 1-Würfel-Regel
+    // Clinch-Malus gilt für jede Verteidigung, auch Custom/PSI (dort ohne Attribut: nur Clinch)
+    const physMalus = actor.physicalMalus(defAttr);
+    if (physMalus) styleNotes.push(game.i18n.format("NR.Style.PhysicalMalus", { n: physMalus }));
+    const malus = actor.getMalus({ boosted: [skillKey, skillKey && actor.system.skillList[skillKey]?.attr && `attr.${actor.system.skillList[skillKey].attr}`, type === "psi" ? "psi" : null].filter(Boolean) }) + opts.malusDice + actionMalus + extraMalus + physMalus;
+    let effective = dice + bonus - malus;
+    // Parkour unter MW 30 verbraucht kein Adrenalin, sofern bereits ohne Adrenalin mind. 1 Würfel verfügbar ist
+    if (opts.useAdrenalin && attack.multi === 1 && !(parkourAuto && effective >= 1) && await actor.spendAdrenalin()) {
+      bonus += actor.system.adrenalinBonus;
+      effective = dice + bonus - malus;
+    }
+
+    if (!freeRide) await actor.update({ "system.combat.defenses": count + 1 });
+    if (effective < 1) {
+      defTotal = 0;
+      defLabel += ` – ${game.i18n.localize("NR.Combat.NoDiceLeft")}`;
+      if (isAreaEscape) {
+        const evalRes = evaluateAreaEscape({ total: defTotal, meters: opts.areaDistance });
+        areaEscape = { mw: evalRes.mw, distance: opts.areaDistance, escaped: evalRes.escaped, auto: false };
+      }
+    } else if (parkourAuto) {
       const evalRes = evaluateAreaEscape({ meters: opts.areaDistance, parkourAuto: true });
       defTotal = evalRes.mw;
       areaEscape = { mw: evalRes.mw, distance: opts.areaDistance, escaped: true, auto: true };
       styleNotes.push(game.i18n.format("NR.Style.Skill.parkourAuto", { mw: evalRes.mw }));
     } else {
-      // Steigender Malus je weiterer Defensivaktion – ohne 1-Würfel-Regel
-      // Clinch-Malus gilt für jede Verteidigung, auch Custom/PSI (dort ohne Attribut: nur Clinch)
-      const physMalus = actor.physicalMalus(defAttr);
-      if (physMalus) styleNotes.push(game.i18n.format("NR.Style.PhysicalMalus", { n: physMalus }));
-      const malus = actor.getMalus({ boosted: [skillKey, skillKey && actor.system.skillList[skillKey]?.attr && `attr.${actor.system.skillList[skillKey].attr}`, type === "psi" ? "psi" : null].filter(Boolean) }) + opts.malusDice + actionMalus + extraMalus + physMalus;
-      const effective = dice + bonus - malus;
-      if (!freeRide) await actor.update({ "system.combat.defenses": count + 1 });
-      if (effective < 1) {
-        defTotal = 0;
-        defLabel += ` – ${game.i18n.localize("NR.Combat.NoDiceLeft")}`;
-      } else {
-        const res = await rollPool({ actor, label: defLabel, dice, bonusDice: bonus, malusDice: malus, chat: false, oneDieRule: false, leiden: leidenAttr ? (actor.system.attr[leidenAttr]?.leiden ?? 0) : 0 });
-        defTotal = res.total;
-        defRoll = res.roll;
-        if (res.options.leiden > 0) leidenInfo = { leiden: res.options.leiden, leidenValue: res.leidenRoll?.total, leidenTriggered: res.leidenTriggered };
-      }
+      const res = await rollPool({ actor, label: defLabel, dice, bonusDice: bonus, malusDice: malus, chat: false, oneDieRule: false, leiden: leidenAttr ? (actor.system.attr[leidenAttr]?.leiden ?? 0) : 0 });
+      defTotal = res.total;
+      defRoll = res.roll;
+      if (res.options.leiden > 0) leidenInfo = { leiden: res.options.leiden, leidenValue: res.leidenRoll?.total, leidenTriggered: res.leidenTriggered };
       if (isAreaEscape) {
         const evalRes = evaluateAreaEscape({ total: defTotal, meters: opts.areaDistance });
         areaEscape = { mw: evalRes.mw, distance: opts.areaDistance, escaped: evalRes.escaped, auto: false };
@@ -851,7 +857,7 @@ export async function manualDamageDialog(actor) {
           damageType: f.damageType.value, pierce: f.pierce.value,
           continuousMode: f.continuousMode?.value || "",
           nonLethal: f.nonLethal.checked, structure: f.structure.checked,
-          direct: f.direct.checked, resistMalus: Number(f.resistMalus.value) || 0
+          direct: f.direct.checked, resistMalus: clampNonNegativeInt(f.resistMalus?.value)
         };
       }
     }, { action: "cancel", label: game.i18n.localize("Cancel") }],
@@ -959,7 +965,7 @@ function postDirectDamage(actor, amount, zones) {
   return ChatMessage.create(msgData);
 }
 
-/** Chatkarte für vollständig abgefangenen Sturz-/Aufprallschaden (S. 100, 183, 185). */
+/** Chatkarte für vollständig abgefangenen Sturz-/Aufprallschaden (S. 100, 183, 186). */
 function postFallMitigated(actor, label, mitigation) {
   const parts = [];
   if (mitigation.acrobaticsReduction > 0) parts.push(game.i18n.format("NR.Damage.FallBreakdownAcro", { n: mitigation.acrobaticsReduction }));

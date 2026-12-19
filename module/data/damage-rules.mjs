@@ -1,6 +1,6 @@
 /**
  * Reine Rechen- und Entscheidungslogik für Schadensfolgen (Corebook 2E, Kap. 2,
- * S. 98–103, 109–110, 183, 185; Issue #26): andauernder/wiederkehrender Schaden,
+ * S. 98–103, 109–110, 183, 186; Issue #26): andauernder/wiederkehrender Schaden,
  * Sturz/Aufprall inkl. Parkour & Aikido 2, Medizin-Heilung und Flächeneffekte.
  *
  * Ohne Foundry-Importe, damit alle Funktionen direkt per Node-ESM ohne UI-/Dokument-Stubs
@@ -75,7 +75,7 @@ export function fallAcrobaticsBonusDice(opts = {}) {
 
 /**
  * Schadensminderung bei Sturz/Aufprall durch Akrobatik-Probe (S. 100) und Aikido Stufe 2
- * (Abrollen −20 Sturzschaden, S. 185).
+ * (Abrollen −20 Sturzschaden, S. 186).
  */
 export function applyFallMitigation(opts = {}) {
   const { rawDamage = 0, acrobaticsTotal = 0, aikidoRoll = false } = opts ?? {};
