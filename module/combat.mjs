@@ -7,6 +7,11 @@ import {
 import { resolveKsText } from "./psi.mjs";
 import { evalFormula } from "./timed.mjs";
 import { esc, isActiveGM, targetOrControlledTokens } from "./util.mjs";
+import { clampNonNegativeInt } from "./data/training.mjs";
+import {
+  shouldTriggerContinuousTick, computeFallImpactDamage, fallAcrobaticsBonusDice,
+  applyFallMitigation, areaEscapeMw, evaluateAreaEscape
+} from "./data/damage-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 const { DialogV2 } = foundry.applications.api;
@@ -418,6 +423,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
   // Fahrzeuge haben keine Verteidigungsaktionen: der Angriff gilt als ungeblockt
   if (actor.type === "vehicle") none = true;
 
+  const isArea = attack.zonesMode === "all";
   let defTotal = 0;
   let defLabel = game.i18n.localize("NR.Combat.NoDefense");
   let defRoll = null;
@@ -425,6 +431,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
   let blocked = false;
   let skillKey = null;
   let parryGear = null;
+  let areaEscape = null;
   const styleNotes = [];
 
   if (!none && !attack.rangeFail) {
@@ -442,6 +449,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     const tally = actor.getFlag("noreturn", "defTally");
     const content = await renderTemplate("systems/noreturn/templates/dialog/defense-dialog.hbs", {
       actor, attack, skills, custom, psiApps, gear, count, defenseMalus: count, blockAsNahkampf,
+      isArea, hasParkour: actor.styleLevel("parkour") > 0,
       woundMalus: actor.getMalus(), adrenalinLeft: actor.system.adrenalinLeft, adrenalinBonus: actor.system.adrenalinBonus,
       suggested: "ausweichen",
       multiInfo: attack.multi > 1 ? game.i18n.format("NR.Style.DefendMulti", { i: index, n: attack.multi }) : null,
@@ -458,6 +466,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
           const f = button.form.elements;
           return {
             choice: f.choice.value, gearId: f.gearId?.value ?? "",
+            areaDistance: clampNonNegativeInt(f.areaDistance?.value),
             bonusDice: Number(f.bonusDice.value) || 0, malusDice: Number(f.malusDice.value) || 0,
             useAdrenalin: f.useAdrenalin?.checked ?? false
           };
@@ -531,7 +540,9 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     if (tempBonus) { bonus += tempBonus; styleNotes.push(game.i18n.format("NR.Style.TempBonus", { n: tempBonus })); }
     if (styleBonus) { bonus += styleBonus; styleNotes.push(game.i18n.format("NR.Style.DefenseBonus", { n: styleBonus })); }
     if (isParry) parryGear = g;
-    if (opts.useAdrenalin && attack.multi === 1 && await actor.spendAdrenalin()) bonus += actor.system.adrenalinBonus;
+    // Flächeneffekt verlassen per Springen/Akrobatik gegen MW 10 je Meter (S. 99, 109–110)
+    const isAreaEscape = isArea && opts.areaDistance > 0 && type === "skill" && ["springen", "akrobatik"].includes(key);
+    const parkourAuto = isAreaEscape && key === "springen" && actor.styleLevel("parkour") > 0 && areaEscapeMw(opts.areaDistance) < 30;
 
     // Parade gegen Fernkampf: nur Blademaster (Klinge ≥ 30 cm, Nachteil −2W)
     let extraMalus = 0;
@@ -558,31 +569,60 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     const physMalus = actor.physicalMalus(defAttr);
     if (physMalus) styleNotes.push(game.i18n.format("NR.Style.PhysicalMalus", { n: physMalus }));
     const malus = actor.getMalus({ boosted: [skillKey, skillKey && actor.system.skillList[skillKey]?.attr && `attr.${actor.system.skillList[skillKey].attr}`, type === "psi" ? "psi" : null].filter(Boolean) }) + opts.malusDice + actionMalus + extraMalus + physMalus;
-    const effective = dice + bonus - malus;
+    let effective = dice + bonus - malus;
+    // Parkour unter MW 30 verbraucht kein Adrenalin, sofern bereits ohne Adrenalin mind. 1 Würfel verfügbar ist
+    if (opts.useAdrenalin && attack.multi === 1 && !(parkourAuto && effective >= 1) && await actor.spendAdrenalin()) {
+      bonus += actor.system.adrenalinBonus;
+      effective = dice + bonus - malus;
+    }
+
     if (!freeRide) await actor.update({ "system.combat.defenses": count + 1 });
     if (effective < 1) {
       defTotal = 0;
       defLabel += ` – ${game.i18n.localize("NR.Combat.NoDiceLeft")}`;
+      if (isAreaEscape) {
+        const evalRes = evaluateAreaEscape({ total: defTotal, meters: opts.areaDistance });
+        areaEscape = { mw: evalRes.mw, distance: opts.areaDistance, escaped: evalRes.escaped, auto: false };
+      }
+    } else if (parkourAuto) {
+      const evalRes = evaluateAreaEscape({ meters: opts.areaDistance, parkourAuto: true });
+      defTotal = evalRes.mw;
+      areaEscape = { mw: evalRes.mw, distance: opts.areaDistance, escaped: true, auto: true };
+      styleNotes.push(game.i18n.format("NR.Style.Skill.parkourAuto", { mw: evalRes.mw }));
     } else {
       const res = await rollPool({ actor, label: defLabel, dice, bonusDice: bonus, malusDice: malus, chat: false, oneDieRule: false, leiden: leidenAttr ? (actor.system.attr[leidenAttr]?.leiden ?? 0) : 0 });
       defTotal = res.total;
       defRoll = res.roll;
       if (res.options.leiden > 0) leidenInfo = { leiden: res.options.leiden, leidenValue: res.leidenRoll?.total, leidenTriggered: res.leidenTriggered };
+      if (isAreaEscape) {
+        const evalRes = evaluateAreaEscape({ total: defTotal, meters: opts.areaDistance });
+        areaEscape = { mw: evalRes.mw, distance: opts.areaDistance, escaped: evalRes.escaped, auto: false };
+      }
     }
     blocked = isBlock;
   }
 
-  const hit = !attack.rangeFail && attack.total > defTotal;
-  const diff = attack.total - defTotal;
+  let hit;
+  let diff;
   let goodHits = 0;
-  if (hit && !attack.noGoodHits && !blocked) goodHits = Math.floor(diff / (attack.goodHitStep || 10));
   let blockNote = "";
   let blockedAll = false;
-  if (blocked && !hit) {
-    blockedAll = defTotal >= attack.total + 20;
-    blockNote = blockedAll ? game.i18n.localize("NR.Combat.BlockPerfect") : game.i18n.localize("NR.Combat.BlockHit");
+  let damageAllowed;
+  if (areaEscape) {
+    hit = !attack.rangeFail && !areaEscape.escaped;
+    diff = defTotal - areaEscape.mw;
+    goodHits = 0;
+    damageAllowed = hit;
+  } else {
+    hit = !attack.rangeFail && attack.total > defTotal;
+    diff = attack.total - defTotal;
+    if (hit && !attack.noGoodHits && !blocked) goodHits = Math.floor(diff / (attack.goodHitStep || 10));
+    if (blocked && !hit) {
+      blockedAll = defTotal >= attack.total + 20;
+      blockNote = blockedAll ? game.i18n.localize("NR.Combat.BlockPerfect") : game.i18n.localize("NR.Combat.BlockHit");
+    }
+    damageAllowed = hit || (blocked && !blockedAll && !attack.rangeFail);
   }
-  const damageAllowed = hit || (blocked && !blockedAll && !attack.rangeFail);
 
   const outcome = {
     kind: "defense",
@@ -591,6 +631,7 @@ export async function defendAgainst(message, tokenUuid, none = false, index = 1)
     attack,
     defender: { tokenUuid, actorUuid: actor.uuid, name: tokenDoc.name },
     defTotal, defLabel, hit, diff, goodHits, blocked: blocked && !hit, blockedAll, damageAllowed,
+    areaEscapeMw: areaEscape?.mw ?? 0, areaDistance: areaEscape?.distance ?? 0, areaEscaped: areaEscape?.escaped ?? false,
     canClinch: hit && attack.melee && actor.type !== "vehicle" && (await fromUuid(attack.actorUuid))?.styleLevel?.("ringen") >= 1
   };
   const content = await renderTemplate("systems/noreturn/templates/chat/defense-card.hbs", {
@@ -789,8 +830,14 @@ export async function resistFromMessage(message) {
 
 /** Manuelle Schadenseingabe (Aufprall, Sturz, Umgebung …). */
 export async function manualDamageDialog(actor) {
+  const isVehicle = actor.type === "vehicle";
+  const hasParkour = !isVehicle && actor.styleLevel("parkour") > 0;
+  const parkourSpringen = !isVehicle ? (actor.system.skillList?.springen?.value ?? 0) : 0;
+  const hasAikidoRoll = !isVehicle && actor.styleLevel("aikido") >= 2;
+  const acrobaticsPool = !isVehicle ? (actor.system.skillList?.akrobatik?.pool ?? 0) : 0;
   const content = await renderTemplate("systems/noreturn/templates/dialog/damage-dialog.hbs", {
-    zones: NR.zones, pierce: NR.armorPiercing, types: NR.damageTypes
+    zones: NR.zones, pierce: NR.armorPiercing, types: NR.damageTypes,
+    isVehicle, hasParkour, parkourSpringen, hasAikidoRoll, acrobaticsPool
   });
   const res = await DialogV2.wait({
     window: { title: game.i18n.localize("NR.Damage.Manual"), icon: "fa-solid fa-heart-crack" },
@@ -800,32 +847,107 @@ export async function manualDamageDialog(actor) {
       action: "apply", label: game.i18n.localize("NR.Damage.Resist"), default: true,
       callback: (event, button) => {
         const f = button.form.elements;
-        const zoneMode = f.zoneMode.value;
         return {
-          amount: Number(f.amount.value) || 0, zoneMode, zone: f.zone.value,
-          damageType: f.damageType.value, pierce: f.pierce.value, nonLethal: f.nonLethal.checked,
-          structure: f.structure.checked, direct: f.direct.checked, resistMalus: Number(f.resistMalus.value) || 0
+          kind: f.kind?.value || "manual",
+          amount: Number(f.amount?.value) || 0,
+          fallHeight: Number(f.fallHeight?.value) || 0,
+          impactSpeed: Number(f.impactSpeed?.value) || 0,
+          useAcrobatics: f.useAcrobatics?.checked ?? false,
+          zoneMode: f.zoneMode.value, zone: f.zone.value,
+          damageType: f.damageType.value, pierce: f.pierce.value,
+          continuousMode: f.continuousMode?.value || "",
+          nonLethal: f.nonLethal.checked, structure: f.structure.checked,
+          direct: f.direct.checked, resistMalus: clampNonNegativeInt(f.resistMalus?.value)
         };
       }
-    }, { action: "cancel", label: game.i18n.localize("Cancel") }]
+    }, { action: "cancel", label: game.i18n.localize("Cancel") }],
+    render: (event, dialog) => {
+      const el = dialog.element;
+      const kindSel = el.querySelector("[name=kind]");
+      const acroCheck = el.querySelector("[name=useAcrobatics]");
+      if (!kindSel) return;
+      const sync = (changed = false) => {
+        const k = kindSel.value;
+        for (const node of el.querySelectorAll("[data-kind-group]")) {
+          const g = node.dataset.kindGroup;
+          const show = g === k || (g === "fall-impact" && (k === "fall" || k === "impact"));
+          node.classList.toggle("hidden", !show);
+        }
+        if (changed && acroCheck) acroCheck.checked = k === "fall";
+      };
+      kindSel.addEventListener("change", () => sync(true));
+      sync(false);
+    }
   }).then(r => (r === "cancel" ? null : r)).catch(() => null);
-  if (!res || res.amount <= 0) return;
+  if (!res) return null;
+  const rawValue = res.kind === "fall" ? res.fallHeight : res.kind === "impact" ? res.impactSpeed : res.amount;
+  const rawDamage = computeFallImpactDamage({ kind: res.kind, value: rawValue });
+  if (rawDamage <= 0) return null;
+
+  let finalAmount = rawDamage;
+  let damageLabel = null;
+  if (res.kind === "fall") damageLabel = game.i18n.format("NR.Damage.FallLabel", { n: clampNonNegativeInt(res.fallHeight) });
+  else if (res.kind === "impact") damageLabel = game.i18n.format("NR.Damage.ImpactLabel", { n: clampNonNegativeInt(res.impactSpeed) });
+
+  if ((res.kind === "fall" || res.kind === "impact") && !isVehicle && !res.direct) {
+    let acrobaticsTotal = 0;
+    if (res.useAcrobatics) {
+      const acro = actor.system.skillList.akrobatik;
+      const be = actor.system.attr.be;
+      const parkourBonus = res.kind === "fall"
+        ? fallAcrobaticsBonusDice({ hasParkour, springenValue: parkourSpringen })
+        : 0;
+      const sitBonus = actor.system.mods?.["dice.akrobatik"] ?? 0;
+      const tempBonus = actor.system.bonusDice ?? 0;
+      const physMalus = actor.physicalMalus("be");
+      const malus = actor.getMalus({ boosted: ["akrobatik", "attr.be"] }) + physMalus;
+      const noUntrainedMalus = actor.type === "npc" && actor.system.noUntrainedMalus === true;
+      const acroSubtitle = acro.trained
+        ? `${be.abbr} ${be.total} + ${acro.label} ${acro.value}`
+        : (noUntrainedMalus
+          ? `${be.abbr} ${be.total} (${game.i18n.localize("NR.Roll.UntrainedNoMalus")})`
+          : `${be.abbr} ${be.total} − 2 (${game.i18n.localize("NR.Roll.Untrained")})`);
+      let extraHtml = "";
+      if (parkourBonus) extraHtml += `<p class="nr-good"><i class="fa-solid fa-star"></i> ${esc(game.i18n.format("NR.Damage.ParkourBonusNote", { n: parkourBonus }))}</p>`;
+      if (sitBonus) extraHtml += `<p class="nr-good"><i class="fa-solid fa-paw"></i> ${esc(game.i18n.format("NR.Chat.SituationalDice", { n: sitBonus }))}</p>`;
+      if (tempBonus) extraHtml += `<p class="nr-good"><i class="fa-solid fa-star"></i> ${esc(game.i18n.format("NR.Style.TempBonus", { n: tempBonus }))}</p>`;
+      if (physMalus) extraHtml += `<p class="nr-warn"><i class="fa-solid fa-star"></i> ${esc(game.i18n.format("NR.Style.PhysicalMalus", { n: physMalus }))}</p>`;
+      const acroRes = await rollPool({
+        actor, label: `${acro.label} (${damageLabel})`, subtitle: acroSubtitle,
+        dice: acro.pool, bonusDice: parkourBonus + sitBonus + tempBonus, malusDice: malus,
+        leiden: be?.leiden ?? 0, extraHtml, chat: true
+      });
+      acrobaticsTotal = acroRes.total;
+    }
+    const aikidoRoll = res.kind === "fall" && hasAikidoRoll;
+    const mitigation = applyFallMitigation({ rawDamage, acrobaticsTotal, aikidoRoll });
+    if (mitigation.remainingDamage <= 0) {
+      await postFallMitigated(actor, damageLabel, mitigation);
+      return { mitigated: true, ...mitigation };
+    }
+    finalAmount = mitigation.remainingDamage;
+  }
+
   let zones;
   if (res.zoneMode === "all") zones = Object.keys(NR.zones);
   else if (res.zoneMode === "random") zones = [(await rollHitZone()).zone];
   else zones = [res.zone];
   if (res.direct) {
     // Fahrzeuge haben keine Körperzonen: einmal direkt auf die Struktur
-    if (actor.type === "vehicle") {
-      await actor.applyDirectDamage(null, res.amount);
-      return postDirectDamage(actor, res.amount, game.i18n.localize("NR.Chat.DirectDamageStructure"));
+    if (isVehicle) {
+      await actor.applyDirectDamage(null, finalAmount);
+      return postDirectDamage(actor, finalAmount, game.i18n.localize("NR.Chat.DirectDamageStructure"));
     }
-    for (const z of zones) await actor.applyDirectDamage(z, res.amount);
-    return postDirectDamage(actor, res.amount, zones.map(z => NR.zones[z].label).join(", "));
+    for (const z of zones) await actor.applyDirectDamage(z, finalAmount);
+    return postDirectDamage(actor, finalAmount, zones.map(z => NR.zones[z].label).join(", "));
   }
   return actor.resistDamage({
-    amount: res.amount, zones, resistMalus: res.resistMalus, skipDialog: false,
-    attack: { damageType: res.damageType, pierce: res.pierce, nonLethal: res.nonLethal, structure: res.structure }
+    amount: finalAmount, zones, resistMalus: res.resistMalus, label: damageLabel, skipDialog: false,
+    continuousMode: res.continuousMode || null,
+    attack: {
+      damageType: res.damageType, pierce: res.pierce, nonLethal: res.nonLethal,
+      structure: res.structure, continuous: res.continuousMode === "continuous"
+    }
   });
 }
 
@@ -838,6 +960,19 @@ function postDirectDamage(actor, amount, zones) {
   const msgData = {
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="nr-card"><p>${game.i18n.format("NR.Chat.DirectDamage", { name: esc(actor.name), amount, zones: esc(zones) })}</p></div>`
+  };
+  applyChatMode(msgData);
+  return ChatMessage.create(msgData);
+}
+
+/** Chatkarte für vollständig abgefangenen Sturz-/Aufprallschaden (S. 100, 183, 186). */
+function postFallMitigated(actor, label, mitigation) {
+  const parts = [];
+  if (mitigation.acrobaticsReduction > 0) parts.push(game.i18n.format("NR.Damage.FallBreakdownAcro", { n: mitigation.acrobaticsReduction }));
+  if (mitigation.aikidoReduction > 0) parts.push(game.i18n.format("NR.Damage.FallBreakdownAikido", { n: mitigation.aikidoReduction }));
+  const msgData = {
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="nr-card"><header class="nr-card-head"><h3>${esc(label || game.i18n.localize("NR.Damage.FallMitigatedTitle"))}</h3></header><p class="nr-result good">${esc(game.i18n.format("NR.Damage.FallMitigatedText", { name: actor.name, raw: mitigation.rawDamage }))}</p>${parts.length ? `<p class="nr-hint">${esc(parts.join(" · ")) }</p>` : ""}</div>`
   };
   applyChatMode(msgData);
   return ChatMessage.create(msgData);
@@ -882,10 +1017,48 @@ export function registerCombatHooks() {
         }
       }
     }
-    // Beim Zurückblättern (direction -1) wird nicht regeneriert
+    // Beim Zurückblättern (direction -1) wird weder regeneriert noch andauernder Schaden ausgelöst
     if (("turn" in changed || "round" in changed) && options?.direction !== -1) {
-      const a = combat.combatant?.actor;
-      if (a && a.type !== "vehicle" && a.system.hasRegeneration && game.settings.get("noreturn", "autoRegeneration")) await a.regenerate();
+      const combatant = combat.combatant;
+      const a = combatant?.actor;
+      if (a && a.type !== "vehicle") {
+        if (a.system.hasRegeneration && game.settings.get("noreturn", "autoRegeneration")) await a.regenerate();
+        if (combat.round > 0 && !combatant.isDefeated && !a.system.lethalDestroyed && game.settings.get("noreturn", "timedDamage")) {
+          for (const effect of [...a.effects]) {
+            const c = effect.getFlag("noreturn", "continuous");
+            if (!c) continue;
+            const check = shouldTriggerContinuousTick({
+              mode: c.mode,
+              ticks: c.ticks,
+              combatId: combat.id,
+              round: combat.round,
+              turn: combat.turn ?? 0,
+              lastTickKey: c.lastTickKey ?? "",
+              startedKey: c.startedKey ?? "",
+              disabled: !!effect.disabled,
+              defeated: !!combatant.isDefeated,
+              dead: !!a.system.lethalDestroyed
+            });
+            if (!check.trigger) continue;
+            await effect.setFlag("noreturn", "continuous", { ...c, ticks: check.nextTicks, lastTickKey: check.tickKey });
+            const tickLabel = game.i18n.format(
+              c.mode === "recurring" ? "NR.Damage.RecurringTickLabel" : "NR.Damage.ContinuousTickLabel",
+              { label: c.label || effect.name, n: check.nextTicks + 1 }
+            );
+            await a.resistDamage({
+              amount: c.amount,
+              zones: Array.isArray(c.zones) && c.zones.length ? c.zones : ["7"],
+              attack: c.attack ?? {},
+              resistMalus: check.resistMalus,
+              label: tickLabel,
+              skipDialog: true,
+              continuousMode: c.mode,
+              isContinuousTick: true
+            });
+            if (a.system.lethalDestroyed) break;
+          }
+        }
+      }
     }
   });
 }

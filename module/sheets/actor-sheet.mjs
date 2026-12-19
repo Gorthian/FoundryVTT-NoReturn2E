@@ -6,8 +6,10 @@ import { downloadMannifest, promptImport } from "../apps/mannifest.mjs";
 import { openCharacterGenerator } from "../apps/character-generator.mjs";
 import { timedEffects, endTimedEffect } from "../timed.mjs";
 import { openCompendiumSync } from "../sync.mjs";
-import { enrichHTML } from "../util.mjs";
+import { esc, enrichHTML } from "../util.mjs";
+import { clampNonNegativeInt } from "../data/training.mjs";
 import { computeSkillPool } from "../data/creature-rules.mjs";
+import { highestZoneDamage } from "../data/damage-rules.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -359,16 +361,61 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onHeal() {
     if (!this.isEditable) return;
+    if (this.actor.system.awakened) return ui.notifications.warn(game.i18n.localize("NR.Awakened.NoHealing"));
+    const mw = highestZoneDamage(this.actor.system.zones);
+    const healerMap = new Map();
+    for (const a of game.actors ?? []) {
+      if (a.type !== "vehicle" && a.isOwner) healerMap.set(a.uuid, a);
+    }
+    for (const t of canvas?.tokens?.controlled ?? []) {
+      const a = t.actor;
+      if (a && a.type !== "vehicle" && a.isOwner) healerMap.set(a.uuid, a);
+    }
+    if (this.actor.type !== "vehicle" && this.actor.isOwner) healerMap.set(this.actor.uuid, this.actor);
+    const healers = [...healerMap.values()];
+    const controlledOther = (canvas?.tokens?.controlled ?? []).map(t => t.actor).find(a => a && a.type !== "vehicle" && a.isOwner && a.uuid !== this.actor.uuid);
+    const defaultHealerUuid = controlledOther?.uuid ?? this.actor.uuid;
+    const healerOptions = healers.map(a => {
+      const pool = a.system.skillList?.medizin?.pool ?? 0;
+      const poolText = game.i18n.format("NR.Heal.MedizinPool", { pool });
+      return `<option value="${esc(a.uuid)}" ${a.uuid === defaultHealerUuid ? "selected" : ""}>${esc(a.name)} (${esc(poolText)})</option>`;
+    }).join("");
+    const readForm = (button, mode) => {
+      const f = button.form.elements;
+      return {
+        mode,
+        days: clampNonNegativeInt(f.days.value),
+        healerUuid: f.healerUuid?.value ?? this.actor.uuid,
+        hasGear: f.hasGear?.checked ?? false,
+        doubled: f.doubled?.checked ?? false
+      };
+    };
     const res = await foundry.applications.api.DialogV2.wait({
       window: { title: game.i18n.localize("NR.Heal.Title"), icon: "fa-solid fa-kit-medical" },
-      content: `<div class="form-group"><label>${game.i18n.localize("NR.Heal.Days")}</label><input type="number" name="days" value="1" min="1"></div>
-        <div class="form-group"><label>${game.i18n.localize("NR.Heal.Medical")}</label><input type="checkbox" name="doubled"></div>
-        <p class="nr-hint">${game.i18n.localize("NR.Heal.Hint")}</p>`,
-      buttons: [{ action: "ok", label: game.i18n.localize("NR.Heal.Apply"), default: true, callback: (e, b) => ({ days: Number(b.form.elements.days.value) || 1, doubled: b.form.elements.doubled.checked }) },
-        { action: "cancel", label: game.i18n.localize("Cancel") }]
+      classes: ["noreturn", "nr-roll-dialog"],
+      content: `<div class="form-group"><label>${esc(game.i18n.localize("NR.Heal.Days"))}</label><input type="number" name="days" value="1" min="1"></div>
+        <p class="nr-hint">${esc(game.i18n.format("NR.Heal.MedicineMw", { mw }))}</p>
+        <div class="form-group"><label>${esc(game.i18n.localize("NR.Heal.Healer"))}</label><select name="healerUuid">${healerOptions}</select></div>
+        <div class="form-group"><label>${esc(game.i18n.localize("NR.Heal.HasGear"))}</label><input type="checkbox" name="hasGear" checked></div>
+        <div class="form-group"><label>${esc(game.i18n.localize("NR.Heal.Medical"))}</label><input type="checkbox" name="doubled"></div>
+        <p class="nr-hint">${esc(game.i18n.localize("NR.Heal.Hint"))}</p>`,
+      buttons: [
+        { action: "roll", label: game.i18n.localize("NR.Heal.RollAndHeal"), icon: "fa-solid fa-dice", callback: (e, b) => readForm(b, "roll") },
+        { action: "ok", label: game.i18n.localize("NR.Heal.Apply"), icon: "fa-solid fa-kit-medical", default: true, callback: (e, b) => readForm(b, "ok") },
+        { action: "cancel", label: game.i18n.localize("Cancel") }
+      ]
     }).catch(() => null);
-    if (!res || res === "cancel") return;
-    return this.actor.healNatural(res);
+    if (!res || res === "cancel" || res.days < 1) return null;
+    if (res.mode === "roll") {
+      if (mw <= 0) return ui.notifications.info(game.i18n.localize("NR.Heal.NoZoneDamage"));
+      if (!res.hasGear) return ui.notifications.warn(game.i18n.localize("NR.Heal.NeedsGear"));
+      const healer = healers.find(a => a.uuid === res.healerUuid) ?? this.actor;
+      if (!healer?.isOwner) return ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
+      const check = await healer.rollSkill("medizin", { mw });
+      if (!check) return null;
+      return this.actor.healNatural({ days: res.days, doubled: !!check.success });
+    }
+    return this.actor.healNatural({ days: res.days, doubled: res.doubled });
   }
 
   static async #onEndTimed(event, target) {
