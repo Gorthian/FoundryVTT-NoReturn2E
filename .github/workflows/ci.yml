@@ -44,5 +44,8 @@ jobs:
       - name: Compendium-Quellen gegen die DataModels prüfen
         run: npm run validate:packs
 
+      - name: Unit-Tests (node:test)
+        run: npm run test
+
       - name: Compendium-Quellen bauen
         run: npm run build:packs

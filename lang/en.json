@@ -267,6 +267,7 @@
       "BlockPerfect": "Perfect block (≥ 20 over): no damage.",
       "RangeFail": "Range target number missed – the attack fails automatically.",
       "ExplosiveNear": "Near miss – target is inside the blast radius!",
+      "AreaTargets": "Further targets in the area of effect (pp. 96–97, 241–242)",
       "OutOfRange": "Out of range",
       "DefenseGone": "The chosen defense no longer exists.",
       "NoAmmo": "{name}: not enough ammunition!",

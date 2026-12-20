@@ -12,6 +12,7 @@ import {
   shouldTriggerContinuousTick, computeFallImpactDamage, fallAcrobaticsBonusDice,
   applyFallMitigation, areaEscapeMw, evaluateAreaEscape
 } from "./data/damage-rules.mjs";
+import { parseRadius, isInRadius, sprayCone, spraySphere, raisePierceCategory } from "./data/area-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 const { DialogV2 } = foundry.applications.api;
@@ -34,6 +35,31 @@ function tokenDistance(a, b) {
   } catch (e) {
     return null;
   }
+}
+
+/**
+ * Ziele im Wirkbereich einer Sprüh-/Radiuswaffe aus den Szenen-Tokens (S. 96–97, 241–242; Issue #27 Teil 1).
+ * Sprühen: Kegel (Länge `spray.range`) ab dem Angreifer und Kugel (Ø `spray.diameter`) um das erste Ziel;
+ * Radius: Abstand zum ersten Ziel. Bereits anvisierte, versteckte und akteurlose Tokens sowie der Angreifer entfallen.
+ * Rein informativ (keine MeasuredTemplates, keine Winkelprüfung des Kegels).
+ */
+function areaTargetsFor(source, targets, { spray, radius }) {
+  const sprayRange = Number(spray?.range) > 0, sprayDia = Number(spray?.diameter) > 0;
+  const radiusM = parseRadius(radius);
+  if (!source || (!sprayRange && !sprayDia && !radiusM)) return [];
+  const center = targets[0]?.token ?? null;
+  const known = new Set(targets.map(t => t.token?.id).filter(Boolean));
+  const found = [];
+  for (const tok of canvas?.tokens?.placeables ?? []) {
+    if (!tok.actor || tok.document?.hidden || tok.id === source.id || known.has(tok.id)) continue;
+    const fromSource = tokenDistance(source, tok);
+    const fromCenter = center ? tokenDistance(center, tok) : null;
+    const hit = (sprayRange && sprayCone(fromSource, spray) === "in")
+      || (sprayDia && spraySphere(fromCenter, spray) === "in")
+      || (radiusM && center && isInRadius(fromCenter, radiusM));
+    if (hit) found.push({ uuid: tok.document.uuid, name: tok.name, distance: fromSource });
+  }
+  return found;
 }
 
 /** Ermittle Reichweitenband (S. 94). */
@@ -285,7 +311,8 @@ export async function attackWithWeapon(actor, weapon) {
     strength: sys.damage.strength,
     points: sys.damage.points + (ammoSys?.damageBonus ?? 0) + (mode?.damagePoints ?? 0) - strengthMalusPoints + (aim === "exact" && !softSpotsHardened(targets) ? 10 : 0),
     formula: sys.damage.formula || ammoSys?.damage || "",
-    pierce: pierceMax(sys.damage.pierce, ammoSys?.pierce, mode?.pierce),
+    // Gatling (GM, S. 97): panzerbrechende Munition wirkt eine Kategorie besser
+    pierce: pierceMax(sys.damage.pierce, opts.mode === "GM" && ammoSys?.pierce ? raisePierceCategory(ammoSys.pierce, { order: Object.keys(NR.armorPiercing) }) : ammoSys?.pierce, mode?.pierce),
     damageType: sys.damageType,
     nonLethal: sys.damage.nonLethal || !!ammoSys?.nonLethal,
     continuous: sys.damage.continuous || !!ammoSys?.continuous,
@@ -296,6 +323,7 @@ export async function attackWithWeapon(actor, weapon) {
 
   const area = sys.damage.area || !!ammoSys?.radius;
   const zonesMode = area ? "all" : (mode?.zones ?? (sys.category === "spruehwaffe" ? "all" : "single"));
+  const areaTargets = areaTargetsFor(source, targets, { spray: sys.spray, radius: ammoSys?.radius || sys.radius });
   const attackData = {
     kind: "attack",
     actorUuid: actor.uuid,
@@ -339,7 +367,7 @@ export async function attackWithWeapon(actor, weapon) {
     zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
     halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
     ammoLeft: ammoNext, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
-    distance, targets: attackData.targets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
+    distance, targets: attackData.targets, areaTargets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
   });
 
   result.options.extraHtml = extra + (rangeFail ? `<p class="nr-bad">${game.i18n.localize(explosiveNear ? "NR.Combat.ExplosiveNear" : "NR.Combat.RangeFail")}</p>` : "");
