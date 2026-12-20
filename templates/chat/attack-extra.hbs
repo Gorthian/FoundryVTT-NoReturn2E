@@ -13,9 +13,11 @@
     {{#if (gt attackData.multi 1)}}<span class="nr-chip">{{localize "NR.Combat.MultiAttack"}} ×{{attackData.multi}}</span>{{/if}}
     {{#each styleNotes as |n|}}<span class="nr-chip good"><i class="fa-solid fa-star"></i> {{n}}</span>{{/each}}
   </div>
+  {{#unless attackData.rangeFail}}
   {{#if areaTargets.length}}
   <p class="nr-hint"><i class="fa-solid fa-burst"></i> {{localize "NR.Combat.AreaTargets"}}: {{#each areaTargets as |a|}}{{a.name}}{{#if a.distance}} ({{a.distance}} m){{/if}}{{#unless @last}}, {{/unless}}{{/each}}</p>
   {{/if}}
+  {{/unless}}
   {{#if targets.length}}
   <div class="nr-targets">
     {{#each targets as |t|}}
