@@ -15,7 +15,7 @@
   </div>
   {{#unless attackData.rangeFail}}
   {{#if areaTargets.length}}
-  <p class="nr-hint"><i class="fa-solid fa-burst"></i> {{localize "NR.Combat.AreaTargets"}}: {{#each areaTargets as |a|}}{{a.name}}{{#if a.distance}} ({{a.distance}} m){{/if}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+  <p class="nr-hint"><i class="fa-solid fa-burst"></i> {{localize "NR.Combat.AreaTargets"}}: {{#each areaTargets as |a|}}{{a.name}}{{#if a.distance}} ({{a.distance}} m){{/if}}{{#unless @last}}, {{/unless}}{{/each}}{{#if sprayCone}} <em>({{localize "NR.Combat.AreaConeApprox"}})</em>{{/if}}</p>
   {{/if}}
   {{/unless}}
   {{#if targets.length}}

@@ -367,7 +367,7 @@ export async function attackWithWeapon(actor, weapon) {
     zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,
     halfLabel: aim === "half" ? opts.half : null, styleNotes, recoilInfo, recoilMalus, aimMalus, shots: sys.hasAmmo ? shots : 0,
     ammoLeft: ammoNext, ammoName: ammoItem?.name, damageLabel: describeDamage(dmg),
-    distance, targets: attackData.targets, areaTargets, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
+    distance, targets: attackData.targets, areaTargets, sprayCone: Number(sys.spray?.range) > 0, attackIndices: Array.from({ length: opts.multi }, (_, i) => i + 1)
   });
 
   result.options.extraHtml = extra + (rangeFail ? `<p class="nr-bad">${game.i18n.localize(explosiveNear ? "NR.Combat.ExplosiveNear" : "NR.Combat.RangeFail")}</p>` : "");

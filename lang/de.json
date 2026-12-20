@@ -268,6 +268,7 @@
       "RangeFail": "Mindestwurf der Reichweite verfehlt – der Angriff schlägt automatisch fehl.",
       "ExplosiveNear": "Knapp verfehlt – das Ziel befindet sich noch im Explosionsradius!",
       "AreaTargets": "Weitere Ziele im Wirkbereich (S. 96–97, 241–242)",
+      "AreaConeApprox": "Näherung: Sprühkegel nur nach Länge, ohne Winkel",
       "OutOfRange": "Außer Reichweite",
       "DefenseGone": "Die gewählte Verteidigung existiert nicht mehr.",
       "NoAmmo": "{name}: nicht genug Munition!",
