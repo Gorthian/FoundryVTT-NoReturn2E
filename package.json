@@ -7,7 +7,8 @@
     "build:packs": "node tools/build-packs.mjs",
     "validate:packs": "node tools/validate-packs.mjs",
     "check:consistency": "node tools/check-consistency.mjs",
-    "check": "npm run check:consistency && npm run validate:packs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run check:consistency && npm run validate:packs && npm run test",
     "build": "npm run check && npm run build:packs"
   },
   "devDependencies": {
