@@ -40,7 +40,7 @@ function tokenDistance(a, b) {
 /**
  * Ziele im Wirkbereich einer Sprüh-/Radiuswaffe aus den Szenen-Tokens (S. 96–97, 241–242; Issue #27 Teil 1).
  * Sprühen: Kegel (Länge `spray.range`) ab dem Angreifer und Kugel (Ø `spray.diameter`) um das erste Ziel;
- * Radius: Abstand zum ersten Ziel. Bereits anvisierte, versteckte und akteurlose Tokens sowie der Angreifer entfallen.
+ * Radius: Abstand zum ersten Ziel. Bereits anvisierte, versteckte, unsichtbare und akteurlose Tokens sowie der Angreifer entfallen.
  * Rein informativ (keine MeasuredTemplates, keine Winkelprüfung des Kegels).
  */
 function areaTargetsFor(source, targets, { spray, radius }) {
@@ -51,7 +51,7 @@ function areaTargetsFor(source, targets, { spray, radius }) {
   const known = new Set(targets.map(t => t.token?.id).filter(Boolean));
   const found = [];
   for (const tok of canvas?.tokens?.placeables ?? []) {
-    if (!tok.actor || tok.document?.hidden || tok.id === source.id || known.has(tok.id)) continue;
+    if (!tok.actor || tok.document?.hidden || !tok.visible || tok.id === source.id || known.has(tok.id)) continue;
     const fromSource = tokenDistance(source, tok);
     const fromCenter = center ? tokenDistance(center, tok) : null;
     const hit = (sprayRange && sprayCone(fromSource, spray) === "in")
@@ -323,7 +323,6 @@ export async function attackWithWeapon(actor, weapon) {
 
   const area = sys.damage.area || !!ammoSys?.radius;
   const zonesMode = area ? "all" : (mode?.zones ?? (sys.category === "spruehwaffe" ? "all" : "single"));
-  const areaTargets = areaTargetsFor(source, targets, { spray: sys.spray, radius: ammoSys?.radius || sys.radius });
   const attackData = {
     kind: "attack",
     actorUuid: actor.uuid,
@@ -362,6 +361,7 @@ export async function attackWithWeapon(actor, weapon) {
   attackData.explosiveNear = explosiveNear;
 
   // Erst jetzt rendern: Das Template braucht attackData.rangeFail
+  const areaTargets = attackData.rangeFail ? [] : areaTargetsFor(source, targets, { spray: sys.spray, radius: ammoSys?.radius || sys.radius });
   const extra = await renderTemplate("systems/noreturn/templates/chat/attack-extra.hbs", {
     weapon, attackData, mode: mode?.label, aimLabel: NR.aiming[aim]?.label,
     zoneLabel: aim === "zone" || aim === "exact" ? NR.zones[opts.zone]?.label : null,

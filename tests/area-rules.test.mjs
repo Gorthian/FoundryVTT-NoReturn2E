@@ -4,7 +4,7 @@ import {
   toMeters, parseRadius, isInRadius, sprayCone, spraySphere, raisePierceCategory
 } from "../module/data/area-rules.mjs";
 
-const BAD = [NaN, "", undefined, null, -1, "abc", "-3", Infinity];
+const BAD = [NaN, "", "   ", undefined, null, false, true, [], {}, -1, "abc", "-3", Infinity];
 
 test("parseRadius: gültige Formate", () => {
   assert.equal(parseRadius("3"), 3);
@@ -23,6 +23,8 @@ test("parseRadius/toMeters: ungültig → 0", () => {
 test("isInRadius: Grenzfälle", () => {
   assert.equal(isInRadius(3.0, "3 m"), true);
   assert.equal(isInRadius(3.1, "3 m"), false);
+  assert.equal(isInRadius("2", "3"), true);
+  assert.equal(isInRadius(" 3 ", "3"), true);
   assert.equal(isInRadius(0, "abc"), true);
   assert.equal(isInRadius(0.1, "abc"), false);
   for (const d of BAD) assert.equal(isInRadius(d, "3"), false, String(d));

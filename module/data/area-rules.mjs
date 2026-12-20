@@ -26,7 +26,7 @@ export function parseRadius(text) {
 
 /** Liegt das Ziel im Radius? (Abstand ≤ Radius; ungültiger Radius → 0, dann nur Abstand 0.) */
 export function isInRadius(distance, radius) {
-  if (distance === null || distance === undefined || (typeof distance === "string" && distance.trim() === "")) return false;
+  if (typeof distance !== "number" && (typeof distance !== "string" || distance.trim() === "")) return false;
   const d = Number(distance);
   if (!Number.isFinite(d) || d < 0) return false;
   return d <= toMeters(radius);
