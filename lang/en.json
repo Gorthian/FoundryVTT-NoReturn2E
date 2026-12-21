@@ -148,6 +148,8 @@
       "Pool": "Dice pool (attribute + skill, untrained: attribute − 2)",
       "TpBase": "HP per zone",
       "Regenerate": "Regenerate",
+      "MovementZeroG": "Zero-G movement",
+      "ZeroGHint": "(AGI + Zero-G) ÷ 2, m/round",
       "RunHint": "AGI + Running",
       "RunDoubleHint": "(AGI + Running) × 2, Running check × 2",
       "Komfort": "Comfort (armor)",
@@ -221,6 +223,11 @@
       "SideTask": "Additional activity (−2D)",
       "SideTaskHint": "Additional activity during a concentration-intensive action, or a running check plus another action: −2 dice.",
       "SideTaskNote": "Additional activity: −2D",
+      "SkillNote": {
+        "anlauf": "Run-up: +{n} bonus dice (per 10 points, p. 107–112)",
+        "jump": "Jump distance: {n} m (result ÷ 5, p. 107–112)",
+        "inspire": "Inspiration: +{n} bonus dice (scene, per 20 points; one per target, p. 107–112)"
+      },
       "Attribute": "Attribute",
       "Malus": "Penalty",
       "NoMalusResist": "Damage resistance: no penalties",
