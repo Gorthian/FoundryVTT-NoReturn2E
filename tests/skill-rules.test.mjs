@@ -40,6 +40,11 @@ test("Verhandeln: Preisfaktor 1 ∓ 0,01 je Punkt", () => {
   for (const v of [NaN, "", undefined, null, "abc"]) assert.equal(negotiationPriceFactor(v), 1, String(v));
 });
 
+test("Verhandeln: negative Differenz → Faktor > 1 ist gewollt (Aufpreis)", () => {
+  assert.equal(negotiationPriceFactor(-5), 1.05);
+  assert.ok(negotiationPriceFactor(-1) > 1);
+});
+
 test("Inspirieren: +1 Bonuswürfel je 20 Punkte", () => {
   assert.equal(inspirationBonusDice(45), 2);
   assert.equal(inspirationBonusDice(19), 0);
@@ -61,5 +66,9 @@ test("skillRuleNote: Hinweise je Fertigkeit", () => {
   assert.equal(skillRuleNote("inspirieren", 10), null);
   assert.equal(skillRuleNote("schiessen", 50), null);
   assert.equal(skillRuleNote(undefined, NaN), null);
+  // pool.mjs übergibt das Endergebnis (nach Multiplikator/Leiden-Halbierung), nicht den Rohwert:
+  assert.equal(skillRuleNote("springen", Math.floor(46 / 2)).value, 4);
+  // Unterstützende Aktion erzeugt keinen Hinweis (nur ±Wert):
+  assert.equal(skillRuleNote("unterstuetzen", 50), null);
   assert.deepEqual(skillRuleNote("springen", NaN), { key: "jump", value: 0 });
 });

@@ -144,6 +144,8 @@ export async function postPoolMessage(result, { template = "systems/noreturn/tem
     multiplier: o.multiplier !== 1 ? o.multiplier : null,
     bonusDice: o.bonusDice,
     malusDice: o.malusDice,
+    // Bewusst result.total (Endergebnis nach Multiplikator/Leiden-Halbierung): das ist das Probenergebnis,
+    // aus dem Anlauf/Sprungweite/Inspiration abgeleitet werden. Unterstützende Aktion: kein Hinweis (nur ±Wert).
     extraHtml: (o.extraHtml ?? "") + skillNoteHtml(o.skillKey, result.total),
     canReroll: !!o.rerollData && actor && (actor.system.adrenalinLeft > 0 || actor.system.meditationLeft > 0),
     reroll: !!o.rerollData
