@@ -5,6 +5,7 @@ import {
   effectiveInstinct, effectiveBaseStubbornness, psiShadowAttributeBase,
   zoneWoundState, computeSkillPool, computeWoundMalus, computeMovement
 } from "./creature-rules.mjs";
+import { zeroGMovement } from "./skill-rules.mjs";
 
 const fields = foundry.data.fields;
 
@@ -320,6 +321,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       modMovement: mods.movement ?? 0,
       runDouble: isNpc && sys.runDouble === true
     });
+    // Zero-G-Bewegung (S. 107–112; abgeleitet, nicht persistiert)
+    sys.movementZeroG = zeroGMovement(sys.attr.be.total, sys.skillList.zeroG?.value);
 
     // Organismus & Psyche (S. 115–116)
     const orgLoss = augments.reduce((acc, a) => acc + (a.system.orgLoss || 0), 0);

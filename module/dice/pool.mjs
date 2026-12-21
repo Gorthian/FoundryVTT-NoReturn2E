@@ -1,4 +1,5 @@
 import { NR } from "../config.mjs";
+import { skillRuleNote } from "../data/skill-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -23,6 +24,7 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @property {object}  [flags]           Zusätzliche Message-Flags
  * @property {string}  [extraHtml]       Zusätzlicher HTML-Inhalt für die Karte
  * @property {boolean} [chat=true]       Chatnachricht erstellen
+ * @property {string}  [skillKey]        Fertigkeitsschlüssel für Regelhinweise (Rennen/Springen/Inspirieren)
  * @property {object}  [rerollData]      Daten für einen Adrenalin-Wiederholungswurf
  */
 
@@ -113,6 +115,14 @@ export function diceSummary(roll) {
   return dice;
 }
 
+/** Hinweis mit berechnetem Wert zu Rennen/Springen/Inspirieren (S. 107–112); leer, wenn nichts zutrifft. */
+function skillNoteHtml(skillKey, total) {
+  const note = skillRuleNote(skillKey, total);
+  if (!note) return "";
+  const text = game.i18n.format(`NR.Roll.SkillNote.${note.key}`, { n: note.value });
+  return `<p class="nr-good"><i class="fa-solid fa-circle-info"></i> ${foundry.utils.escapeHTML(text)}</p>`;
+}
+
 export async function postPoolMessage(result, { template = "systems/noreturn/templates/chat/roll-card.hbs", speakerActor } = {}) {
   const o = result.options;
   const actor = speakerActor ?? o.actor;
@@ -134,7 +144,7 @@ export async function postPoolMessage(result, { template = "systems/noreturn/tem
     multiplier: o.multiplier !== 1 ? o.multiplier : null,
     bonusDice: o.bonusDice,
     malusDice: o.malusDice,
-    extraHtml: o.extraHtml,
+    extraHtml: (o.extraHtml ?? "") + skillNoteHtml(o.skillKey, result.total),
     canReroll: !!o.rerollData && actor && (actor.system.adrenalinLeft > 0 || actor.system.meditationLeft > 0),
     reroll: !!o.rerollData
   };

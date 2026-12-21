@@ -366,8 +366,8 @@ export class NRActor extends foundry.documents.Actor {
       : (skillKey === "rennen" && this.type === "npc" && this.system.runDouble === true ? 2 : 1);
     return rollPool({
       actor: this, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal,
-      points: opts.points, mw: opts.mw, hazard, pass: opts.pass, leiden, multiplier: effMultiplier, flags, extraHtml,
-      rerollData: { actorUuid: this.uuid, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal, points: opts.points, mw: opts.mw, hazard, leiden, multiplier: effMultiplier, flags }
+      points: opts.points, mw: opts.mw, hazard, pass: opts.pass, leiden, multiplier: effMultiplier, flags, extraHtml, skillKey,
+      rerollData: { actorUuid: this.uuid, skillKey, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal, points: opts.points, mw: opts.mw, hazard, leiden, multiplier: effMultiplier, flags }
     });
   }
 

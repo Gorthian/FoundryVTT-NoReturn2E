@@ -148,6 +148,8 @@
       "Pool": "Würfelpool (Attribut + Fertigkeit, ungeübt: Attribut − 2)",
       "TpBase": "TP je Zone",
       "Regenerate": "Regenerieren",
+      "MovementZeroG": "Bewegung Zero-G",
+      "ZeroGHint": "(BE + Zero-G) ÷ 2, m/KR",
       "RunHint": "BE + Rennen, Rennen-Probe = Ergebnis in m",
       "RunDoubleHint": "(BE + Rennen) × 2, Rennen-Probe × 2",
       "Komfort": "Komfort (Rüstung)",
@@ -221,6 +223,11 @@
       "SideTask": "Zusatztätigkeit (−2W)",
       "SideTaskHint": "Zusätzliche Tätigkeit neben einer konzentrationsintensiven Handlung oder Rennen-Probe plus andere Aktion: −2 Würfel.",
       "SideTaskNote": "Zusatztätigkeit: −2W",
+      "SkillNote": {
+        "anlauf": "Anlauf: +{n} Bonuswürfel (je 10 Punkte, S. 107–112)",
+        "jump": "Sprungweite: {n} m (Ergebnis ÷ 5, S. 107–112)",
+        "inspire": "Inspiration: +{n} Bonuswürfel (Szene, je 20 Punkte; nur eine je Ziel, S. 107–112)"
+      },
       "Attribute": "Attribut",
       "Malus": "Malus",
       "NoMalusResist": "Schadenswiderstand: keine Mali",
