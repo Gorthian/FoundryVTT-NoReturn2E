@@ -37,6 +37,8 @@ export function zeroGMovement(be, zeroG) {
 /**
  * Verhandeln: Preisfaktor = 1 − 0,01 je Punkt Differenz (positiv = günstiger für den Verhandler).
  * Keine Kappung außer „nicht negativ“; ungültig → 1.
+ * Negative Differenz ergibt bewusst einen Faktor > 1 (z. B. diff −5 → 1,05 = Aufpreis).
+ * Helper bereit, UI-/Flag-Anbindung folgt in Teil 2 von #31 (noch keine Produktiv-Anbindung).
  */
 export function negotiationPriceFactor(diff) {
   const f = 1 - 0.01 * num(diff);
@@ -48,12 +50,18 @@ export function inspirationBonusDice(result) {
   return floorDiv(result, 20);
 }
 
-/** Nur eine Inspiration je Ziel: erlaubt, solange keine bestehende Inspiration vermerkt ist. */
+/**
+ * Nur eine Inspiration je Ziel: erlaubt, solange keine bestehende Inspiration vermerkt ist.
+ * Helper bereit, UI-/Flag-Anbindung folgt in Teil 2 von #31 (noch keine Produktiv-Anbindung).
+ */
 export function canInspire(existingInspirationFlag) {
   return !(existingInspirationFlag === true || existingInspirationFlag === 1 || existingInspirationFlag === "true");
 }
 
-/** Chat-Hinweis zu einer Fertigkeitsprobe → `{ key, value }` (i18n-Suffix + Wert) oder null. */
+/**
+ * Chat-Hinweis zu einer Fertigkeitsprobe → `{ key, value }` (i18n-Suffix + Wert) oder null.
+ * `total` ist das Endergebnis der Probe. Die unterstützende Aktion erzeugt keinen Hinweis (nur ±Wert).
+ */
 export function skillRuleNote(skillKey, total) {
   switch (skillKey) {
     case "rennen": {
