@@ -160,6 +160,7 @@
       "RegUsed": "Pool used",
       "RegUsedHint": "Part of the regeneration pool already spent (pool left = total − used).",
       "Alcohol": "ALC total",
+      "AlcoholMalus": "Alcohol penalty (active)",
       "Equip": "Equip",
       "Wear": "Wear",
       "DropWeapons": "Drag weapons here.",

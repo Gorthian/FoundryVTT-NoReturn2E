@@ -160,6 +160,7 @@
       "RegUsed": "Pool verbraucht",
       "RegUsedHint": "Bereits verbrauchter Teil des Regenerationspools (Pool übrig = Gesamt − verbraucht).",
       "Alcohol": "ALK-Summe",
+      "AlcoholMalus": "Alkoholmalus (aktiv)",
       "Equip": "Ausrüsten",
       "Wear": "Tragen",
       "DropWeapons": "Waffen aus dem Compendium hierher ziehen.",

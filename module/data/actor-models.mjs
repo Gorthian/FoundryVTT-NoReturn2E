@@ -6,6 +6,7 @@ import {
   zoneWoundState, computeSkillPool, computeWoundMalus, computeMovement
 } from "./creature-rules.mjs";
 import { zeroGMovement } from "./skill-rules.mjs";
+import { alcoholMalusFromEffects } from "./alcohol-rules.mjs";
 
 const fields = foundry.data.fields;
 
@@ -307,6 +308,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
       temp: tempMalus,
       psiCollect: sys.combat.psiCollected,
       hold: holdMalus,
+      /** Anzeige: Alkoholmalus aus aktiven Effekten (bereits in timedMalus/total enthalten, nicht doppelt zählen). */
+      alc: alcoholMalusFromEffects(actor.effects),
       physical: woundMalus + nlMalus + Math.max(0, tempMalus),
       total: Math.max(0, woundMalus + nlMalus + tempMalus + sys.combat.psiCollected + holdMalus)
     };
