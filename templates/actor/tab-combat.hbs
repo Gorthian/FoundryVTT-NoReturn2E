@@ -61,6 +61,7 @@
         <label>{{localize "NR.Sheet.Regeneration"}}</label>{{> "systems/noreturn/templates/actor/parts/regeneration.hbs"}}
         {{/if}}
         <label>{{localize "NR.Sheet.Alcohol"}}</label><span><input type="number" name="system.alcohol" value="{{system.alcohol}}" min="0"></span>
+        {{#if system.malus.alc}}<label>{{localize "NR.Sheet.AlcoholMalus"}}</label><span class="nr-derived nr-bad">−{{system.malus.alc}}W</span>{{/if}}
       </div>
       {{#if timedEffects.length}}
       <h3 class="nr-section-title">{{localize "NR.Timed.Title"}}</h3>
