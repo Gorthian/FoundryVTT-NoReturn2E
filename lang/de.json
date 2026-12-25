@@ -203,6 +203,9 @@
     },
     "Roll": {
       "Hidden": "VERDECKT",
+      "Comfort": "Komfort",
+      "ComfortHint": "Komfort der getragenen Rüstung übersteigt die Konstitution (S. 262): −1W je Punkt auf Bewegungsaktionen",
+      "ComfortNote": "−{n}W Komfort-Malus (Rüstung, S. 262)",
       "Roll": "Würfeln",
       "BonusDice": "Bonuswürfel",
       "MalusDice": "Maluswürfel",
@@ -628,7 +631,24 @@
       "Uses": "Anwendungen",
       "Alk": "ALK-Wert",
       "ToolQuality": "Werkzeugqualität",
-      "Bonus": "Bonus (Text)"
+      "Bonus": "Bonus (Text)",
+      "EmpSchutz": "EMP-Schutz (S. 245)",
+      "EmpDamage": "EMP-Schaden",
+      "EmpDamageHint": "EMP-Schaden auf dieses Gerät anwenden",
+      "Disabled": "Gerät aus"
+    },
+    "Emp": {
+      "Title": "EMP-Schaden: {name}",
+      "Damage": "EMP-Schaden",
+      "Apply": "Anwenden",
+      "NoPermission": "Keine Berechtigung für dieses Gerät.",
+      "InvalidDamage": "Bitte einen EMP-Schaden größer 0 eingeben.",
+      "Result": "EMP-Schaden {damage} gegen EMP-Schutz {protection} (S. 245)",
+      "Outcome": {
+        "unaffected": "Unbeeinträchtigt",
+        "disabled": "Gerät ausgeschaltet",
+        "destroyed": "Gerät zerstört"
+      }
     },
     "Skill": {
       "Category": "Kategorie",

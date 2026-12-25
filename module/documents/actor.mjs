@@ -4,6 +4,7 @@ import { poolDialog } from "../dice/roll-dialog.mjs";
 import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
 import { esc } from "../util.mjs";
+import { totalComfort, comfortMovementPenalty, isMovementSkill } from "../data/armor-rules.mjs";
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
 import { effectiveBaseStubbornness, computeSkillPool } from "../data/creature-rules.mjs";
 import { computeNaturalHealAmount, filterShieldedZones } from "../data/damage-rules.mjs";
@@ -217,6 +218,12 @@ export class NRActor extends foundry.documents.Actor {
     return (["ge", "st", "ko", "be"].includes(attrKey) ? (this.system.mods?.["malus.physical"] ?? 0) : 0) + this.clinchMalus();
   }
 
+  /** Komfort-Malus (S. 262): −1W je Punkt, um den der Komfort getragener Rüstungslagen die KO übersteigt – nur auf Bewegungsfertigkeiten. */
+  comfortMalus(skillKey, { resist = false } = {}) {
+    if (resist || !isMovementSkill(skillKey)) return 0;
+    return comfortMovementPenalty(totalComfort(this.items.filter(i => i.type === "armor")), this.system.attr?.ko?.total);
+  }
+
   /** Ringen: Wer im Clinch gehalten wird, hat Kampfnachteil (−2W auf Proben, Angriff und Verteidigung). */
   clinchMalus() {
     const c = this.getFlag("noreturn", "clinch");
@@ -257,11 +264,12 @@ export class NRActor extends foundry.documents.Actor {
     multiplier = null } = {}) {
 
     const malus = this.getMalus({ resist, psi, boosted: [skillKey, attrKey && `attr.${attrKey}`].filter(Boolean) });
+    const comfortMalus = this.comfortMalus(skillKey, { resist });
     const effects = skillStyleEffects(this, skillKey);
     let opts = { bonusDice: extraBonus, malusDice: 0, points: extraPoints, mw, pass: false, useAdrenalin: false, useMeditation: false, useZeitpool: false, disadvantages: 0, attr: attrKey, support, sideTask: false };
     if (!skipDialog) {
       opts = await poolDialog({
-        title: label, actor: this, dice, woundMalus: malus, mw, allowPass, resist,
+        title: label, actor: this, dice, woundMalus: malus, comfortMalus, mw, allowPass, resist,
         attrKey, altAttr, extraBonus, extraPoints, extraContent: styleDialogContent(effects), support
       });
       if (!opts) return null;
@@ -330,6 +338,7 @@ export class NRActor extends foundry.documents.Actor {
     if (overdrive) extraHtml += `<p class="nr-warn"><i class="fa-solid fa-gears"></i> Overdrive +${overdrive} Stärke</p>`;
     const physMalus = resist ? 0 : this.physicalMalus(attrUsed);
     if (physMalus) styleNotes.push(game.i18n.format("NR.Style.PhysicalMalus", { n: physMalus }));
+    if (comfortMalus) extraHtml += `<p class="nr-warn"><i class="fa-solid fa-vest"></i> ${game.i18n.format("NR.Roll.ComfortNote", { n: comfortMalus })}</p>`;
     // Temporäre Bonuswürfel (Der Doktor, Mixology, Sterne-Küche, Inspirieren) – nicht auf Schadenswiderstand
     if (!resist && (this.system.bonusDice ?? 0) > 0) {
       bonus += this.system.bonusDice;
@@ -341,7 +350,7 @@ export class NRActor extends foundry.documents.Actor {
     if (sideMalus) extraHtml += `<p class="nr-warn"><i class="fa-solid fa-people-carry-box"></i> ${game.i18n.localize("NR.Roll.SideTaskNote")}</p>`;
     // Bei Attributwechsel im Dialog zählt für die Haltungsmalus-Befreiung das tatsächlich verwendete Attribut
     const rollMalus = attrUsed === attrKey ? malus : this.getMalus({ resist, psi, boosted: [skillKey, attrUsed && `attr.${attrUsed}`].filter(Boolean) });
-    const malusTotal = (resist ? 0 : rollMalus) + opts.malusDice + opts.disadvantages * 2 + physMalus + sideMalus;
+    const malusTotal = (resist ? 0 : rollMalus) + opts.malusDice + opts.disadvantages * 2 + physMalus + sideMalus + comfortMalus;
     const leiden = attrUsed ? (this.system.attr[attrUsed]?.leiden ?? 0) : 0;
     const sub = subtitle || (attrUsed ? `${this.system.attr[attrUsed].abbr} ${this.system.attr[attrUsed].total}` : "");
 

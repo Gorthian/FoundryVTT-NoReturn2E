@@ -2,6 +2,7 @@
   <div class="nr-dialog-summary">
     <span class="nr-chip big">{{dice}}W</span>
     {{#if woundMalus}}<span class="nr-chip bad" data-tooltip="{{malusDetail}}">−{{woundMalus}}W {{localize "NR.Roll.Malus"}}</span>{{/if}}
+    {{#if comfortMalus}}<span class="nr-chip bad" data-tooltip="{{localize 'NR.Roll.ComfortHint'}}">−{{comfortMalus}}W {{localize "NR.Roll.Comfort"}}</span>{{/if}}
     {{#if resist}}<span class="nr-chip">{{localize "NR.Roll.NoMalusResist"}}</span>{{/if}}
   </div>
   {{#if attrChoices}}

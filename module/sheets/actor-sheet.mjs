@@ -10,6 +10,7 @@ import { esc, enrichHTML } from "../util.mjs";
 import { clampNonNegativeInt } from "../data/training.mjs";
 import { computeSkillPool } from "../data/creature-rules.mjs";
 import { highestZoneDamage } from "../data/damage-rules.mjs";
+import { totalComfort, comfortMovementPenalty } from "../data/armor-rules.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -120,7 +121,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       category: NR.weaponCategories[i.system.category]?.label, modes: i.system.modes.join(", ")
     }));
     const armor = byType("armor").map(i => ({ item: i, mk: NR.materialCategories[i.system.mk], zones: i.system.zones.join(", ") }));
-    const komfort = byType("armor").filter(i => i.system.equipped).reduce((a, i) => a + i.system.komfort, 0);
+    const komfort = totalComfort(byType("armor"));
 
     // PSI
     const powers = byType("psiPower").map(p => ({
@@ -144,7 +145,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor, system: sys,
       isCharacter: actor.type === "character", isNpc: actor.type === "npc",
       awakened: sys.awakened, upgradeOnly: sys.awakened ? { ge: true, st: true, ko: true, be: true, wa: true } : {},
-      skillGroups, customSkills, weapons, armor, komfort, komfortMalus: Math.max(0, komfort - sys.attr.ko.total),
+      skillGroups, customSkills, weapons, armor, komfort, komfortMalus: comfortMovementPenalty(komfort, sys.attr.ko.total),
       body,
       powers, orphanApps, psiAllowed: sys.speciesItem ? sys.speciesItem.system.psi : true,
       species: byType("species")[0] ?? null,
