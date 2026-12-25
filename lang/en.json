@@ -203,6 +203,9 @@
     },
     "Roll": {
       "Hidden": "HIDDEN",
+      "Comfort": "Comfort",
+      "ComfortHint": "Worn armor comfort exceeds Constitution (p. 262): −1 die per point on movement actions",
+      "ComfortNote": "−{n}D comfort penalty (armor, p. 262)",
       "Roll": "Roll",
       "BonusDice": "Bonus dice",
       "MalusDice": "Penalty dice",
@@ -628,7 +631,24 @@
       "Uses": "Uses",
       "Alk": "ALC value",
       "ToolQuality": "Tool quality",
-      "Bonus": "Bonus (text)"
+      "Bonus": "Bonus (text)",
+      "EmpSchutz": "EMP protection (p. 245)",
+      "EmpDamage": "EMP damage",
+      "EmpDamageHint": "Apply EMP damage to this device",
+      "Disabled": "Device off"
+    },
+    "Emp": {
+      "Title": "EMP damage: {name}",
+      "Damage": "EMP damage",
+      "Apply": "Apply",
+      "NoPermission": "No permission for this device.",
+      "InvalidDamage": "Please enter EMP damage greater than 0.",
+      "Result": "EMP damage {damage} vs. EMP protection {protection} (p. 245)",
+      "Outcome": {
+        "unaffected": "Unaffected",
+        "disabled": "Device switched off",
+        "destroyed": "Device destroyed"
+      }
     },
     "Skill": {
       "Category": "Category",

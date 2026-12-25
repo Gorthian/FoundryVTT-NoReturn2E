@@ -72,6 +72,8 @@
     <label>{{localize "NR.Gear.Alk"}}</label><input type="number" name="system.alk" value="{{system.alk}}">
     <label>{{localize "NR.Gear.ToolQuality"}}</label><select name="system.toolQuality">{{selectOptions options.toolQuality selected=system.toolQuality}}</select>
     <label>{{localize "NR.Gear.Bonus"}}</label><input type="text" name="system.bonus" value="{{system.bonus}}">
+    <label>{{localize "NR.Gear.EmpSchutz"}}</label><span><input type="number" name="system.empSchutz" value="{{system.empSchutz}}" min="0"> <a class="nr-btn tiny" data-action="empDamage" data-tooltip="{{localize 'NR.Gear.EmpDamageHint'}}"><i class="fa-solid fa-bolt"></i> {{localize "NR.Gear.EmpDamage"}}</a></span>
+    <label>{{localize "NR.Gear.Disabled"}}</label><input type="checkbox" name="system.disabled" {{checked system.disabled}}>
   </div>
 {{/if}}
 

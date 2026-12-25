@@ -137,6 +137,10 @@ export class GearData extends NRItemData {
       alk: int(0, { min: 0 }),
       bonus: str(""),
       toolQuality: int(0, { min: -2, max: 3 }),
+      /** EMP-Schutz (S. 245): 0 = ungeschützt. */
+      empSchutz: int(0, { min: 0 }),
+      /** Gerät ausgeschaltet (z. B. nach EMP-Schaden). */
+      disabled: bool(false),
       modifiers: modifiers(),
       description: html()
     };

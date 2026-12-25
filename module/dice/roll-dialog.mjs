@@ -6,7 +6,7 @@ const { renderTemplate } = foundry.applications.handlebars;
  * Dialog für Würfelproben: Bonus-/Maluswürfel, Nachteil, Punkte, Mindestwurf, Adrenalin, Passen.
  * @returns {Promise<object|null>}
  */
-export async function poolDialog({ title, actor, dice, woundMalus = 0, mw = 10, allowPass = true, resist = false,
+export async function poolDialog({ title, actor, dice, woundMalus = 0, comfortMalus = 0, mw = 10, allowPass = true, resist = false,
   attrKey = null, altAttr = null, extraBonus = 0, extraPoints = 0, extraContent = "", support = false }) {
 
   const sys = actor?.system ?? {};
@@ -16,7 +16,7 @@ export async function poolDialog({ title, actor, dice, woundMalus = 0, mw = 10, 
   } : null;
 
   const content = await renderTemplate("systems/noreturn/templates/dialog/roll-dialog.hbs", {
-    dice, woundMalus, resist, mw, difficulties: NR.difficulties, customMw: !(mw in NR.difficulties),
+    dice, woundMalus, comfortMalus, resist, mw, difficulties: NR.difficulties, customMw: !(mw in NR.difficulties),
     adrenalinLeft: sys.adrenalinLeft ?? 0, adrenalinBonus: sys.adrenalinBonus ?? 0,
     meditationLeft: sys.meditationLeft ?? 0, meditationBonus: sys.meditationBonus ?? 0,
     zeitpoolLeft: sys.combat?.zeitpool ?? 0, zeitpoolBonus: sys.zeitpoolBonus ?? 0,

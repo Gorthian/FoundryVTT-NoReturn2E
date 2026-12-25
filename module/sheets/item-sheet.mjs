@@ -1,5 +1,6 @@
 import { NR } from "../config.mjs";
 import { enrichHTML } from "../util.mjs";
+import { empDamageDialog } from "../emp.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -18,7 +19,8 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       removeModifier: NRItemSheet.#onRemoveModifier,
       addLevel: NRItemSheet.#onAddLevel,
       removeLevel: NRItemSheet.#onRemoveLevel,
-      toChat: NRItemSheet.#onToChat
+      toChat: NRItemSheet.#onToChat,
+      empDamage: NRItemSheet.#onEmpDamage
     }
   };
 
@@ -156,6 +158,10 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (!this.isEditable) return;
     const idx = Number(target.dataset.index);
     return this.item.update({ "system.levels": this.item.system.levels.filter((m, i) => i !== idx) });
+  }
+
+  static async #onEmpDamage() {
+    return empDamageDialog(this.item);
   }
 
   static async #onToChat() {
