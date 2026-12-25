@@ -56,3 +56,10 @@ test("EMP-Wirkung: Schutz 0 → zerstört; ungültige Eingaben sicher", () => {
   for (const d of BAD) assert.equal(empDamageOutcome(d, 3), "unaffected", `Schaden ${String(d)}`);
   assert.equal(empDamageOutcome("4", "3"), "disabled");
 });
+
+test("EMP-Wirkung: Schaden wird ganzzahlig (abgerundet) ausgewertet", () => {
+  assert.equal(empDamageOutcome(3.5, 3), "unaffected");
+  assert.equal(empDamageOutcome(3.5, 3), empDamageOutcome(3, 3));
+  assert.equal(empDamageOutcome(4.9, 3), empDamageOutcome(4, 3));
+  assert.equal(empDamageOutcome(0.5, 3), "unaffected");
+});

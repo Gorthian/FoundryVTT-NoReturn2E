@@ -4,7 +4,10 @@
  * Ungültige Eingaben (NaN, "", undefined, null, negativ) → 0.
  */
 
-/** Fertigkeiten, die als Bewegungsaktion gelten (Komfort-Malus, S. 262). Bewusst konservativ. */
+/**
+ * Fertigkeiten, die als Bewegungsaktion gelten (Komfort-Malus, S. 262). Bewusst konservativ.
+ * Eigene Auslegung: „springen“ ist bewusst enthalten (Bewegungsaktion), auch wenn die Fertigkeit defensive:true ist.
+ */
 export const MOVEMENT_SKILLS = Object.freeze(["rennen", "springen", "klettern", "schwimmen", "zeroG"]);
 
 /** Ergebnis-Konstanten für EMP-Schaden. */
@@ -47,10 +50,10 @@ export function comfortMovementPenalty(comfort, ko) {
 /**
  * Wirkung von EMP-Schaden auf ein Gerät mit EMP-Schutz.
  * Schutz ≤ 0 → zerstört; Schaden ≤ Schutz → unbeeinträchtigt; Schaden ≥ 2× Schutz → zerstört; sonst Gerät aus.
- * Schaden ≤ 0/ungültig → unbeeinträchtigt.
+ * Schaden ≤ 0/ungültig → unbeeinträchtigt. Schaden wird ganzzahlig (abgerundet) ausgewertet.
  */
 export function empDamageOutcome(damage, protection) {
-  const d = num(damage);
+  const d = Math.floor(num(damage));
   const p = num(protection);
   if (d <= 0) return EMP_OUTCOME.UNAFFECTED;
   if (p <= 0) return EMP_OUTCOME.DESTROYED;
