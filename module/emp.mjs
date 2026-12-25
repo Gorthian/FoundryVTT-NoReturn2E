@@ -18,7 +18,7 @@ export async function empDamageDialog(item) {
   const result = await DialogV2.prompt({
     window: { title: game.i18n.format("NR.Emp.Title", { name: item.name }), icon: "fa-solid fa-bolt" },
     classes: ["noreturn"],
-    content: `<div class="form-group"><label>${esc(game.i18n.localize("NR.Emp.Damage"))}</label><input type="number" name="damage" value="0" min="0" autofocus></div>`,
+    content: `<div class="form-group"><label>${esc(game.i18n.localize("NR.Emp.Damage"))}</label><input type="number" name="damage" value="1" min="1" step="1" autofocus></div>`,
     ok: {
       label: game.i18n.localize("NR.Emp.Apply"),
       icon: "fa-solid fa-bolt",
@@ -27,7 +27,7 @@ export async function empDamageDialog(item) {
     rejectClose: false
   }).catch(() => null);
   if (result === null || result === undefined) return null;
-  const damage = Number.isFinite(result) ? result : 0;
+  const damage = Number.isFinite(result) ? Math.floor(result) : 0;
   if (damage <= 0) {
     ui.notifications.warn(game.i18n.localize("NR.Emp.InvalidDamage"));
     return null;
@@ -36,8 +36,10 @@ export async function empDamageDialog(item) {
 }
 
 /** Wendet EMP-Schaden an: Ergebnis im Chat; bei „Gerät aus“/„zerstört“ wird das Flag `system.disabled` gesetzt. */
-export async function applyEmpDamage(item, damage) {
+export async function applyEmpDamage(item, rawDamage) {
   if (!(item.isOwner || game.user.isGM)) return null;
+  const damage = Number.isFinite(Number(rawDamage)) ? Math.floor(Number(rawDamage)) : 0;
+  if (damage <= 0) return null;
   const protection = item.system.empSchutz;
   const outcome = empDamageOutcome(damage, protection);
   if (outcome !== EMP_OUTCOME.UNAFFECTED && !item.system.disabled) await item.update({ "system.disabled": true });
