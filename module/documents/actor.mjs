@@ -4,7 +4,7 @@ import { poolDialog } from "../dice/roll-dialog.mjs";
 import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
 import { esc } from "../util.mjs";
-import { totalComfort, comfortMovementPenalty, isMovementSkill } from "../data/armor-rules.mjs";
+import { totalComfort, comfortMovementPenalty, isMovementSkill, skyrunnerBonus } from "../data/armor-rules.mjs";
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
 import { effectiveBaseStubbornness, computeSkillPool } from "../data/creature-rules.mjs";
 import { computeNaturalHealAmount, filterShieldedZones } from "../data/damage-rules.mjs";
@@ -315,6 +315,14 @@ export class NRActor extends foundry.documents.Actor {
       if (sit) {
         bonus += sit;
         extraHtml += `<p class="nr-good"><i class="fa-solid fa-paw"></i> ${game.i18n.format("NR.Chat.SituationalDice", { n: sit })}</p>`;
+      }
+    }
+    // Skyrunner (S. 262): +2W auf Rennen/Springen; Sturz-Hinweis nur als Anzeige, keine Automatik
+    if (!resist) {
+      const sky = skyrunnerBonus(this.items.filter(i => i.type === "gear"), skillKey);
+      if (sky) {
+        bonus += sky;
+        extraHtml += `<p class="nr-good"><i class="fa-solid fa-shoe-prints"></i> ${game.i18n.format("NR.Roll.SkyrunnerNote", { n: sky })}</p>`;
       }
     }
     if (opts.useAdrenalin && await this.spendAdrenalin("adrenalin")) {

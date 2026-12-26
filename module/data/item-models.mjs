@@ -119,13 +119,15 @@ export class ArmorData extends NRItemData {
       stealth: int(0, { min: 0 }),
       coldDice: int(0, { min: 0 }),
       heatDice: int(0, { min: 0 }),
+      /** Rüstung ausgeschaltet (z. B. nach EMP-Schaden): kein Schutz, kein Komfort, keine Boni. */
+      disabled: bool(false),
       modifiers: modifiers(),
       description: html()
     };
   }
 
   get modifiersActive() {
-    return this.equipped;
+    return this.equipped && this.disabled !== true;
   }
 }
 
@@ -141,13 +143,15 @@ export class GearData extends NRItemData {
       empSchutz: int(0, { min: 0 }),
       /** Gerät ausgeschaltet (z. B. nach EMP-Schaden). */
       disabled: bool(false),
+      /** Skyrunner (S. 262): +2W auf Rennen/Springen, solange ausgerüstet und nicht ausgeschaltet. */
+      skyrunner: bool(false),
       modifiers: modifiers(),
       description: html()
     };
   }
 
   get modifiersActive() {
-    return this.equipped;
+    return this.equipped && this.disabled !== true;
   }
 }
 

@@ -163,6 +163,7 @@
       "AlcoholMalus": "Alcohol penalty (active)",
       "Equip": "Equip",
       "Wear": "Wear",
+      "DeviceOff": "Device off",
       "DropWeapons": "Drag weapons here.",
       "DropArmor": "Drag protective gear here.",
       "DropGear": "Drag equipment here.",
@@ -206,6 +207,7 @@
       "Comfort": "Comfort",
       "ComfortHint": "Worn armor comfort exceeds Constitution (p. 262): −1 die per point on movement actions",
       "ComfortNote": "−{n}D comfort penalty (armor, p. 262)",
+      "SkyrunnerNote": "+{n}D Skyrunner (p. 262) – note: fall on a roll below 10, not automated",
       "Roll": "Roll",
       "BonusDice": "Bonus dice",
       "MalusDice": "Penalty dice",
@@ -625,9 +627,11 @@
       "Stealth": "Detectable (TN)",
       "Cold": "Cold protection (d)",
       "Heat": "Heat protection (d)",
-      "Zones": "Protected zones"
+      "Zones": "Protected zones",
+      "Disabled": "Armor off (p. 245)"
     },
     "Gear": {
+      "Skyrunner": "Skyrunner (+2D running/jumping)",
       "Uses": "Uses",
       "Alk": "ALC value",
       "ToolQuality": "Tool quality",
