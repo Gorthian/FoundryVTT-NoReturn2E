@@ -7,6 +7,7 @@ import {
 } from "./creature-rules.mjs";
 import { zeroGMovement } from "./skill-rules.mjs";
 import { alcoholMalusFromEffects } from "./alcohol-rules.mjs";
+import { isItemActive } from "./armor-rules.mjs";
 
 const fields = foundry.data.fields;
 
@@ -120,7 +121,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
     const mods = {};
     for (const item of this.parent.items) {
       const list = item.system.modifiers;
-      if (!Array.isArray(list) || !item.system.modifiersActive) continue;
+      if (!Array.isArray(list) || !item.system.modifiersActive || !isItemActive(item)) continue;
       // Stufen: Bio-Eigenschaften je Level, Ganzkörper-Pakete je Anzahl
       const factor = (item.type === "bioTrait" && item.system.perLevel) ? Math.max(1, item.system.level)
         : (item.type === "augment" && item.system.fullBody) ? Math.max(1, item.system.quantity || 1) : 1;
@@ -247,7 +248,7 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
 
     // Körperzonen: Trefferpunkte, Rüstung, Schwellenwert
     const tpBio = Math.max(1, sys.tpBase + (mods.tp ?? 0));
-    const armors = actor.items.filter(i => i.type === "armor" && i.system.equipped);
+    const armors = actor.items.filter(i => i.type === "armor" && i.system.equipped && isItemActive(i));
     const armorAll = mods.armorAll ?? 0;
     sys.zoneData = {};
     const capacityMax = NR.awakened.capacity + (mods.capacity ?? 0);

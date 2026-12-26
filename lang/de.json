@@ -163,6 +163,7 @@
       "AlcoholMalus": "Alkoholmalus (aktiv)",
       "Equip": "Ausrüsten",
       "Wear": "Tragen",
+      "DeviceOff": "Gerät aus",
       "DropWeapons": "Waffen aus dem Compendium hierher ziehen.",
       "DropArmor": "Schutzkleidung hierher ziehen.",
       "DropGear": "Ausrüstung hierher ziehen.",
@@ -206,6 +207,7 @@
       "Comfort": "Komfort",
       "ComfortHint": "Komfort der getragenen Rüstung übersteigt die Konstitution (S. 262): −1W je Punkt auf Bewegungsaktionen",
       "ComfortNote": "−{n}W Komfort-Malus (Rüstung, S. 262)",
+      "SkyrunnerNote": "+{n}W Skyrunner (S. 262) – Hinweis: Sturz bei Wurf unter 10, keine Automatik",
       "Roll": "Würfeln",
       "BonusDice": "Bonuswürfel",
       "MalusDice": "Maluswürfel",
@@ -625,9 +627,11 @@
       "Stealth": "Erkennbar (MW)",
       "Cold": "Kälteschutz (W)",
       "Heat": "Hitzeschutz (W)",
-      "Zones": "Geschützte Zonen"
+      "Zones": "Geschützte Zonen",
+      "Disabled": "Rüstung aus (S. 245)"
     },
     "Gear": {
+      "Skyrunner": "Skyrunner (+2W Rennen/Springen)",
       "Uses": "Anwendungen",
       "Alk": "ALK-Wert",
       "ToolQuality": "Werkzeugqualität",

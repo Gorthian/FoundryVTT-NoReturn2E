@@ -22,6 +22,36 @@ function num(value) {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/** Bonus des Skyrunners auf Rennen/Springen in Würfeln (S. 262, eigene Kurzfassung). */
+export const SKYRUNNER_BONUS_DICE = 2;
+/** Fertigkeiten, auf die der Skyrunner wirkt. */
+export const SKYRUNNER_SKILLS = Object.freeze(["rennen", "springen"]);
+
+/**
+ * Ob ein Item/Gerät wirkt: nur ein ausdrücklich gesetztes `disabled === true` schaltet es ab (S. 245).
+ * Item ({ system: { disabled } }) oder flaches Objekt ({ disabled }); alles Ungültige (null, undefined, "", NaN, Strings) → aktiv.
+ */
+export function isItemActive(item) {
+  if (item === null || typeof item !== "object") return true;
+  const s = item.system !== null && typeof item.system === "object" ? item.system : item;
+  return s.disabled !== true;
+}
+
+/**
+ * Skyrunner-Bonus (+2W auf Rennen/Springen) für eine Fertigkeit.
+ * Einträge: Items ({ system: { skyrunner, equipped, disabled } }) oder flache Objekte. Zählt nur bei skyrunner === true,
+ * equipped !== false und nicht ausgeschaltet. Mehrere Skyrunner stapeln nicht.
+ */
+export function skyrunnerBonus(items, skillKey) {
+  if (!Array.isArray(items) || typeof skillKey !== "string" || !SKYRUNNER_SKILLS.includes(skillKey)) return 0;
+  const hit = items.some(i => {
+    if (i === null || typeof i !== "object") return false;
+    const s = i.system !== null && typeof i.system === "object" ? i.system : i;
+    return s.skyrunner === true && s.equipped !== false && isItemActive(i);
+  });
+  return hit ? SKYRUNNER_BONUS_DICE : 0;
+}
+
 /** Ob die Fertigkeit eine Bewegungsaktion ist. */
 export function isMovementSkill(skillKey) {
   return typeof skillKey === "string" && MOVEMENT_SKILLS.includes(skillKey);
@@ -29,7 +59,7 @@ export function isMovementSkill(skillKey) {
 
 /**
  * Gesamtkomfort der getragenen (equipped) Rüstungslagen.
- * Einträge: Items ({ system: { komfort, equipped } }) oder flache Objekte ({ komfort, equipped }); `equipped: false` zählt nicht.
+ * Einträge: Items ({ system: { komfort, equipped } }) oder flache Objekte ({ komfort, equipped }); `equipped: false` und `disabled: true` zählen nicht.
  * Kein Array → 0.
  */
 export function totalComfort(armorItems) {
@@ -37,7 +67,7 @@ export function totalComfort(armorItems) {
   return armorItems.reduce((sum, a) => {
     if (a === null || typeof a !== "object") return sum;
     const s = a.system !== null && typeof a.system === "object" ? a.system : a;
-    if (s.equipped === false || s.equipped === undefined || s.equipped === null) return sum;
+    if (s.equipped === false || s.equipped === undefined || s.equipped === null || s.disabled === true) return sum;
     return sum + Math.floor(num(s.komfort));
   }, 0);
 }

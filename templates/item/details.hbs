@@ -61,6 +61,7 @@
     <label>{{localize "NR.Armor.Stealth"}}</label><input type="number" name="system.stealth" value="{{system.stealth}}">
     <label>{{localize "NR.Armor.Cold"}}</label><input type="number" name="system.coldDice" value="{{system.coldDice}}">
     <label>{{localize "NR.Armor.Heat"}}</label><input type="number" name="system.heatDice" value="{{system.heatDice}}">
+    <label>{{localize "NR.Armor.Disabled"}}</label><input type="checkbox" name="system.disabled" {{checked system.disabled}}>
     <label>{{localize "NR.Armor.Zones"}}</label>
     <span class="nr-inline-checks zones">{{#each armorZones as |z|}}<label data-tooltip="{{z.label}}"><input type="checkbox" name="zone.{{z.key}}" {{checked z.checked}}> {{z.key}}</label>{{/each}}</span>
   </div>
@@ -74,6 +75,7 @@
     <label>{{localize "NR.Gear.Bonus"}}</label><input type="text" name="system.bonus" value="{{system.bonus}}">
     <label>{{localize "NR.Gear.EmpSchutz"}}</label><span><input type="number" name="system.empSchutz" value="{{system.empSchutz}}" min="0"> <a class="nr-btn tiny" data-action="empDamage" data-tooltip="{{localize 'NR.Gear.EmpDamageHint'}}"><i class="fa-solid fa-bolt"></i> {{localize "NR.Gear.EmpDamage"}}</a></span>
     <label>{{localize "NR.Gear.Disabled"}}</label><input type="checkbox" name="system.disabled" {{checked system.disabled}}>
+    <label>{{localize "NR.Gear.Skyrunner"}}</label><input type="checkbox" name="system.skyrunner" {{checked system.skyrunner}}>
   </div>
 {{/if}}
 

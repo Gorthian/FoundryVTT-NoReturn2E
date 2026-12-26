@@ -113,6 +113,7 @@
           <div class="nr-item-main">
             <img src="{{a.item.img}}" alt="">
             <a class="nr-item-name" data-action="toggleDescription">{{a.item.name}}</a>
+            {{#if a.item.system.disabled}}<span class="nr-chip bad nr-disabled-badge">{{localize "NR.Sheet.DeviceOff"}}</span>{{/if}}
             <span class="nr-item-stat">{{a.item.system.rw}}p. {{a.mk}}</span>
             <span class="nr-item-stat" data-tooltip="{{localize 'NR.Armor.Zones'}}">Z {{a.zones}}</span>
             <span class="nr-item-stat" data-tooltip="{{localize 'NR.Armor.Komfort'}}">K {{a.item.system.komfort}}</span>
