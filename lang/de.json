@@ -299,6 +299,7 @@
       "BracedHint": "Erhöht die Rückstoßdämpfung",
       "AddonRd": "Add-On-RD (automatisch)",
       "AddonAim": "Add-On Zielen-Malus (automatisch)",
+      "AddonRdNoStack": "zählt nicht zusätzlich zum Dropdown, der höhere Wert gilt",
       "AddonAimNote": "−{n}W Zielen-Malus durch Add-On (S. 242)",
       "MultiAttack": "Mehrfachangriff",
       "MultiHint": "Style-Skills wie Dual Wielding/Akimbo: ein Wurf zählt für mehrere Angriffe, kein Adrenalin erlaubt. Es gilt jeweils der höchste Malus bzw. der niedrigste Wert (Zielen, Deckung je Arm/Waffe); Zeitpool und Blutpunkte sind nicht erlaubt. Jeder Angriff muss einzeln verteidigt werden; Schaden und Widerstand werden je Angriff getrennt gewürfelt.",
@@ -645,7 +646,8 @@
       "Disabled": "Gerät aus",
       "AddonRd": "Add-On: Rückstoßdämpfung (RD, S. 242)",
       "AddonAimReduce": "Add-On: Zielen-Malus −W (S. 242)",
-      "AttachedTo": "Angebracht an Waffe"
+      "AttachedTo": "Angebracht an Waffe",
+      "AttachedToHint": "Add-On muss ausgerüstet sein, sonst wirkt es nicht"
     },
     "Emp": {
       "Title": "EMP-Schaden: {name}",

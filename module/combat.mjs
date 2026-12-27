@@ -143,7 +143,9 @@ export async function attackWithWeapon(actor, weapon) {
   const bestAttr = actor.system.skillList[bestSkill]?.attr;
   const addon = addonBonuses(actor.items.filter(i => i.type === "gear"), weapon.id);
   const content = await renderTemplate("systems/noreturn/templates/dialog/attack-dialog.hbs", {
-    weapon, melee, addonRd: addon.rd, addonAimReduce: addon.aimReduce, skill: actor.system.skillList[skillOptions[0].key], modes: modes.map(m => ({ key: m, label: NR.fireModes[m]?.label ?? m })),
+    weapon, melee, addonRd: addon.rd, addonAimReduce: addon.aimReduce,
+    // Zielen-Reduktion gilt wie Zielen selbst in Fern- und Nahkampf; Hinweis nur, wenn mind. ein Modus Zielen erlaubt (kein noAim)
+    showAddonAim: addon.aimReduce > 0 && (modes.length === 0 || modes.some(m => !NR.fireModes[m]?.noAim)), skill: actor.system.skillList[skillOptions[0].key], modes: modes.map(m => ({ key: m, label: NR.fireModes[m]?.label ?? m })),
     aiming: NR.aiming, zones: NR.zones, targets, distance, band, rangeBands: NR.rangeBands,
     hasRange: !melee && sys.range !== "none", ammoItems, hasAmmo: sys.hasAmmo, ammo: sys.ammo,
     woundMalus: actor.getMalus({ boosted: [bestSkill, bestAttr && `attr.${bestAttr}`].filter(Boolean) }), adrenalinLeft: actor.system.adrenalinLeft, adrenalinBonus: actor.system.adrenalinBonus,

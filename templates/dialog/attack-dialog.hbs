@@ -36,6 +36,7 @@
   </div>
   {{/if}}
 
+  {{#if showAddonAim}}<p class="nr-hint">{{localize "NR.Combat.AddonAim"}}: −{{addonAimReduce}}</p>{{/if}}
   <div class="form-group">
     <label>{{localize "NR.Combat.Aim"}}</label>
     <select name="aim">
@@ -76,8 +77,7 @@
     <label data-tooltip="{{localize 'NR.Combat.BracedHint'}}">{{localize "NR.Combat.Braced"}}</label>
     <select name="braced"><option value="0">–</option><option value="1">{{localize "NR.Combat.BracedUnder"}}</option><option value="2">{{localize "NR.Combat.BracedBipod"}}</option><option value="3">{{localize "NR.Combat.BracedTripod"}}</option></select>
   </div>
-  {{#if addonRd}}<p class="nr-hint">{{localize "NR.Combat.AddonRd"}}: +{{addonRd}}</p>{{/if}}
-  {{#if addonAimReduce}}<p class="nr-hint">{{localize "NR.Combat.AddonAim"}}: −{{addonAimReduce}}</p>{{/if}}
+  {{#if addonRd}}<p class="nr-hint">{{localize "NR.Combat.AddonRd"}}: +{{addonRd}} – {{localize "NR.Combat.AddonRdNoStack"}}</p>{{/if}}
   {{#if triggerFinger}}<div class="form-group"><label>{{localize "NR.Combat.TriggerFinger"}}</label><input type="checkbox" name="triggerFinger"></div>{{/if}}
   {{/unless}}
 

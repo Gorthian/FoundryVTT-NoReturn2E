@@ -43,8 +43,19 @@ test("Rechenbeispiele Rückstoß", () => {
   assert.equal(recoilMalusDice(10, effectiveRd({ ...base, addonRd: addonBonuses([item({ addonRd: 3 })], W).rd })), 6);
   assert.equal(recoilMalusDice(10, effectiveRd({ ...base, addonRd: addonBonuses([item({ addonRd: 3, disabled: true })], W).rd })), 9);
   assert.equal(recoilMalusDice(10, effectiveRd({ ...base, addonRd: addonBonuses([item({ addonRd: 3, attachedTo: "x" })], W).rd })), 9);
-  // manuelle Stütze addiert sich
-  assert.equal(recoilMalusDice(10, effectiveRd({ ...base, braced: 2, addonRd: 3 })), 4);
+  // Stütze: max(braced, addonRd), keine Addition (eigene Auslegung)
+  assert.equal(recoilMalusDice(10, effectiveRd({ ...base, braced: 2, addonRd: 3 })), 6);
+});
+
+test("effectiveRd: Stützen-RD = max(braced, addonRd)", () => {
+  assert.equal(effectiveRd({ braced: 3, addonRd: 3 }), 3);
+  assert.equal(effectiveRd({ braced: 2, addonRd: 3 }), 3);
+  assert.equal(effectiveRd({ braced: 0, addonRd: 2 }), 2);
+  assert.equal(effectiveRd({ braced: 3, addonRd: 1 }), 3);
+  assert.equal(effectiveRd({ weaponRd: 1, braced: 2, addonRd: 3, stBonus: 2, styleBonus: 2 }), 8);
+  // mehrere Add-Ons summieren sich, dann max mit braced
+  const rd = addonBonuses([item({ addonRd: 1 }), item({ addonRd: 2 })], W).rd;
+  assert.equal(effectiveRd({ braced: 2, addonRd: rd }), 3);
 });
 
 test("reducedAimMalus: nie unter 0", () => {
