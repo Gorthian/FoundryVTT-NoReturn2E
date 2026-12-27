@@ -78,7 +78,7 @@
     <label>{{localize "NR.Gear.Skyrunner"}}</label><input type="checkbox" name="system.skyrunner" {{checked system.skyrunner}}>
     <label>{{localize "NR.Gear.AddonRd"}}</label><input type="number" name="system.addonRd" value="{{system.addonRd}}" min="0">
     <label>{{localize "NR.Gear.AddonAimReduce"}}</label><input type="number" name="system.addonAimReduce" value="{{system.addonAimReduce}}" min="0">
-    <label>{{localize "NR.Gear.AttachedTo"}}</label><select name="system.attachedTo">{{selectOptions options.actorWeapons selected=system.attachedTo}}</select>
+    <label data-tooltip="{{localize 'NR.Gear.AttachedToHint'}}">{{localize "NR.Gear.AttachedTo"}}</label><select name="system.attachedTo">{{selectOptions options.actorWeapons selected=system.attachedTo}}</select>
   </div>
 {{/if}}
 

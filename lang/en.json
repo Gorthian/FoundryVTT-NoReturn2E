@@ -299,6 +299,7 @@
       "BracedHint": "Increases recoil dampening",
       "AddonRd": "Add-on RD (automatic)",
       "AddonAim": "Add-on aiming penalty (automatic)",
+      "AddonRdNoStack": "not added to the dropdown, the higher value applies",
       "AddonAimNote": "−{n}D aiming penalty from add-on (p. 242)",
       "MultiAttack": "Multi-attack",
       "MultiHint": "One roll counts for several attacks, no adrenaline.",
@@ -645,7 +646,8 @@
       "Disabled": "Device off",
       "AddonRd": "Add-on: recoil dampening (RD, p. 242)",
       "AddonAimReduce": "Add-on: aiming penalty −D (p. 242)",
-      "AttachedTo": "Attached to weapon"
+      "AttachedTo": "Attached to weapon",
+      "AttachedToHint": "Add-on must be equipped, otherwise it has no effect"
     },
     "Emp": {
       "Title": "EMP damage: {name}",

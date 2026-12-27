@@ -35,9 +35,14 @@ export function addonBonuses(items, weaponId) {
   return out;
 }
 
-/** Effektive Rückstoßdämpfung: Waffen-RD + manuelle Stütze + Add-On-RD + ST/5 + Stil-Bonus (je ≥ 0). */
+/**
+ * Effektive Rückstoßdämpfung: Waffen-RD + Stützen-RD + ST/5 + Stil-Bonus (je ≥ 0).
+ * Stützen-RD = max(manuelles Dropdown „braced“, Add-On-RD). Eigene Auslegung (Stakeholder-Entscheidung):
+ * Dropdown (Auflage/Zweibein/Dreibein) und Add-On-RD beschreiben dieselbe physische Stütze und werden NICHT addiert;
+ * der höhere Wert gilt. Mehrere Add-Ons summieren sich vorher untereinander (addonBonuses().rd).
+ */
 export function effectiveRd({ weaponRd = 0, braced = 0, addonRd = 0, stBonus = 0, styleBonus = 0 } = {}) {
-  return nonNegInt(weaponRd) + nonNegInt(braced) + nonNegInt(addonRd) + nonNegInt(stBonus) + nonNegInt(styleBonus);
+  return nonNegInt(weaponRd) + Math.max(nonNegInt(braced), nonNegInt(addonRd)) + nonNegInt(stBonus) + nonNegInt(styleBonus);
 }
 
 /** Rückstoß-Malus in Würfeln (nie negativ). */
