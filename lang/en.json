@@ -297,6 +297,9 @@
       "StandardAmmo": "Standard ammunition",
       "Braced": "Support",
       "BracedHint": "Increases recoil dampening",
+      "AddonRd": "Add-on RD (automatic)",
+      "AddonAim": "Add-on aiming penalty (automatic)",
+      "AddonAimNote": "−{n}D aiming penalty from add-on (p. 242)",
       "MultiAttack": "Multi-attack",
       "MultiHint": "One roll counts for several attacks, no adrenaline.",
       "NoTargets": "No targets – damage can still be rolled.",
@@ -639,7 +642,10 @@
       "EmpSchutz": "EMP protection (p. 245)",
       "EmpDamage": "EMP damage",
       "EmpDamageHint": "Apply EMP damage to this device",
-      "Disabled": "Device off"
+      "Disabled": "Device off",
+      "AddonRd": "Add-on: recoil dampening (RD, p. 242)",
+      "AddonAimReduce": "Add-on: aiming penalty −D (p. 242)",
+      "AttachedTo": "Attached to weapon"
     },
     "Emp": {
       "Title": "EMP damage: {name}",

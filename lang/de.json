@@ -297,6 +297,9 @@
       "StandardAmmo": "Standardmunition",
       "Braced": "Auflage/Stütze",
       "BracedHint": "Erhöht die Rückstoßdämpfung",
+      "AddonRd": "Add-On-RD (automatisch)",
+      "AddonAim": "Add-On Zielen-Malus (automatisch)",
+      "AddonAimNote": "−{n}W Zielen-Malus durch Add-On (S. 242)",
       "MultiAttack": "Mehrfachangriff",
       "MultiHint": "Style-Skills wie Dual Wielding/Akimbo: ein Wurf zählt für mehrere Angriffe, kein Adrenalin erlaubt. Es gilt jeweils der höchste Malus bzw. der niedrigste Wert (Zielen, Deckung je Arm/Waffe); Zeitpool und Blutpunkte sind nicht erlaubt. Jeder Angriff muss einzeln verteidigt werden; Schaden und Widerstand werden je Angriff getrennt gewürfelt.",
       "NoTargets": "Kein Ziel markiert – Schaden kann trotzdem gewürfelt werden.",
@@ -639,7 +642,10 @@
       "EmpSchutz": "EMP-Schutz (S. 245)",
       "EmpDamage": "EMP-Schaden",
       "EmpDamageHint": "EMP-Schaden auf dieses Gerät anwenden",
-      "Disabled": "Gerät aus"
+      "Disabled": "Gerät aus",
+      "AddonRd": "Add-On: Rückstoßdämpfung (RD, S. 242)",
+      "AddonAimReduce": "Add-On: Zielen-Malus −W (S. 242)",
+      "AttachedTo": "Angebracht an Waffe"
     },
     "Emp": {
       "Title": "EMP-Schaden: {name}",
