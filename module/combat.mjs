@@ -12,6 +12,7 @@ import {
   shouldTriggerContinuousTick, computeFallImpactDamage, fallAcrobaticsBonusDice,
   applyFallMitigation, areaEscapeMw, evaluateAreaEscape
 } from "./data/damage-rules.mjs";
+import { addonBonuses, effectiveRd, recoilMalusDice, reducedAimMalus } from "./data/addon-rules.mjs";
 import { parseRadius, isInRadius, sprayCone, spraySphere, raisePierceCategory } from "./data/area-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
@@ -140,8 +141,9 @@ export async function attackWithWeapon(actor, weapon) {
 
   const bestSkill = skillOptions.reduce((b, o) => actor.system.skillList[o.key].pool > actor.system.skillList[b.key].pool ? o : b, skillOptions[0]).key;
   const bestAttr = actor.system.skillList[bestSkill]?.attr;
+  const addon = addonBonuses(actor.items.filter(i => i.type === "gear"), weapon.id);
   const content = await renderTemplate("systems/noreturn/templates/dialog/attack-dialog.hbs", {
-    weapon, melee, skill: actor.system.skillList[skillOptions[0].key], modes: modes.map(m => ({ key: m, label: NR.fireModes[m]?.label ?? m })),
+    weapon, melee, addonRd: addon.rd, addonAimReduce: addon.aimReduce, skill: actor.system.skillList[skillOptions[0].key], modes: modes.map(m => ({ key: m, label: NR.fireModes[m]?.label ?? m })),
     aiming: NR.aiming, zones: NR.zones, targets, distance, band, rangeBands: NR.rangeBands,
     hasRange: !melee && sys.range !== "none", ammoItems, hasAmmo: sys.hasAmmo, ammo: sys.ammo,
     woundMalus: actor.getMalus({ boosted: [bestSkill, bestAttr && `attr.${bestAttr}`].filter(Boolean) }), adrenalinLeft: actor.system.adrenalinLeft, adrenalinBonus: actor.system.adrenalinBonus,
@@ -270,12 +272,19 @@ export async function attackWithWeapon(actor, weapon) {
     } else aimMalus = 2;
   }
 
+  // Waffen-Add-Ons (S. 242): Zielen-Malus um addonAimReduce senken, nie unter 0.
+  const addonNow = addonBonuses(actor.items.filter(i => i.type === "gear"), weapon.id);
+  if (addonNow.aimReduce && aimMalus > 0) {
+    aimMalus = reducedAimMalus(aimMalus, addonNow.aimReduce);
+    styleNotes.push(game.i18n.format("NR.Combat.AddonAimNote", { n: addonNow.aimReduce }));
+  }
+
   let recoilMalus = 0;
   let recoilInfo = "";
   if (!melee && mode) {
     let recoil = mode.recoil + (ammoSys?.recoil ?? 0) + (opts.triggerFinger && opts.mode === "HM" ? 2 : 0);
-    const rd = (opts.braced ? sys.rd + opts.braced : sys.rd) + Math.floor(actor.system.attr.st.total / 5) + (actor.styleLevel("recoilMastery") ? 2 : 0);
-    recoilMalus = Math.max(0, recoil - rd);
+    const rd = effectiveRd({ weaponRd: sys.rd, braced: opts.braced, addonRd: addonNow.rd, stBonus: Math.floor(actor.system.attr.st.total / 5), styleBonus: actor.styleLevel("recoilMastery") ? 2 : 0 });
+    recoilMalus = recoilMalusDice(recoil, rd);
     recoilInfo = `Rückstoß ${recoil} − RD ${rd}`;
   }
 

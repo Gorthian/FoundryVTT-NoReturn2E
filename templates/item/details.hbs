@@ -76,6 +76,9 @@
     <label>{{localize "NR.Gear.EmpSchutz"}}</label><span><input type="number" name="system.empSchutz" value="{{system.empSchutz}}" min="0"> <a class="nr-btn tiny" data-action="empDamage" data-tooltip="{{localize 'NR.Gear.EmpDamageHint'}}"><i class="fa-solid fa-bolt"></i> {{localize "NR.Gear.EmpDamage"}}</a></span>
     <label>{{localize "NR.Gear.Disabled"}}</label><input type="checkbox" name="system.disabled" {{checked system.disabled}}>
     <label>{{localize "NR.Gear.Skyrunner"}}</label><input type="checkbox" name="system.skyrunner" {{checked system.skyrunner}}>
+    <label>{{localize "NR.Gear.AddonRd"}}</label><input type="number" name="system.addonRd" value="{{system.addonRd}}" min="0">
+    <label>{{localize "NR.Gear.AddonAimReduce"}}</label><input type="number" name="system.addonAimReduce" value="{{system.addonAimReduce}}" min="0">
+    <label>{{localize "NR.Gear.AttachedTo"}}</label><select name="system.attachedTo">{{selectOptions options.actorWeapons selected=system.attachedTo}}</select>
   </div>
 {{/if}}
 

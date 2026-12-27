@@ -101,7 +101,8 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         zones: { "": "–", ...Object.fromEntries(Object.entries(NR.zones).map(([k, v]) => [k, `${k}: ${v.label}`])) },
         modifierTargets: { "": L("PickTarget"), ...NR.modifierTargets, ...Object.fromEntries(Object.entries(NR.zones).map(([k, v]) => [`armor.${k}`, game.i18n.format("NR.Txt.Opt.BodyArmor", { zone: v.label })])) },
         ammoTypes: { patrone: L("AmmoCartridge"), projektil: L("AmmoProjectile"), granate: L("AmmoGrenade"), rakete: L("AmmoRocket"), sprengstoff: L("AmmoExplosive"), liquid: L("AmmoLiquid") },
-        toolQuality: NR.toolQuality
+        toolQuality: NR.toolQuality,
+        actorWeapons: { "": "–", ...Object.fromEntries((item.actor?.items ?? []).filter(i => i.type === "weapon").map(i => [i.id, i.name])) }
       },
       fireModes: Object.entries(NR.fireModes).map(([k, v]) => ({ key: k, label: v.label, checked: s.modes?.includes(k) })),
       armorZones: Object.entries(NR.zones).map(([k, v]) => ({ key: k, label: v.label, checked: s.zones?.includes(Number(k)) })),

@@ -145,6 +145,12 @@ export class GearData extends NRItemData {
       disabled: bool(false),
       /** Skyrunner (S. 262): +2W auf Rennen/Springen, solange ausgerüstet und nicht ausgeschaltet. */
       skyrunner: bool(false),
+      /** Waffen-Add-On (S. 242): Rückstoßdämpfung (RD) auf die verbundene Waffe. */
+      addonRd: int(0, { min: 0 }),
+      /** Waffen-Add-On (S. 242): Reduktion des Zielen-Malus in Würfeln. */
+      addonAimReduce: int(0, { min: 0 }),
+      /** ID der Waffe (Item am selben Actor), an der das Add-On angebracht ist. */
+      attachedTo: str(""),
       modifiers: modifiers(),
       description: html()
     };
