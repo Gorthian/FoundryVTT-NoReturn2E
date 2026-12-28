@@ -24,6 +24,14 @@
         <input type="checkbox" name="system.herd.active" {{checked system.herd.active}}> {{localize "NR.Detail.herdActive"}}
       </label>
       {{/if}}
+      <label data-tooltip="{{localize 'NR.Detail.smallTargetHint'}}">{{localize "NR.Detail.smallTarget"}}
+        <select name="system.smallTargetTier">
+          <option value="" {{#if (eq system.smallTargetTier "")}}selected{{/if}}>{{localize "NR.Detail.smallTargetNone"}}</option>
+          <option value="half" {{#if (eq system.smallTargetTier "half")}}selected{{/if}}>{{localize "NR.Detail.smallTargetHalf"}}</option>
+          <option value="zone" {{#if (eq system.smallTargetTier "zone")}}selected{{/if}}>{{localize "NR.Detail.smallTargetZone"}}</option>
+          <option value="flat" {{#if (eq system.smallTargetTier "flat")}}selected{{/if}}>{{localize "NR.Detail.smallTargetFlat"}}</option>
+        </select>
+      </label>
       <label data-tooltip="{{localize 'NR.Detail.instinctHint'}}">{{localize "NR.Detail.instinct"}}
         <input type="number" name="system.instinct" value="{{system.instinct}}" min="0">
         {{#if (and system.herd.active (ne system.effectiveInstinct system.instinct))}}<span class="nr-chip">→ {{system.effectiveInstinct}}</span>{{/if}}

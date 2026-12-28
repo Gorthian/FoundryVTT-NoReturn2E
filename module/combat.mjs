@@ -12,6 +12,7 @@ import {
   shouldTriggerContinuousTick, computeFallImpactDamage, fallAcrobaticsBonusDice,
   applyFallMitigation, areaEscapeMw, evaluateAreaEscape
 } from "./data/damage-rules.mjs";
+import { resolveAim } from "./data/creature-rules.mjs";
 import { addonBonuses, effectiveRd, recoilMalusDice, reducedAimMalus } from "./data/addon-rules.mjs";
 import { parseRadius, isInRadius, sprayCone, spraySphere, raisePierceCategory } from "./data/area-rules.mjs";
 
@@ -119,6 +120,12 @@ function targetList() {
 /*  Angriff                                      */
 /* -------------------------------------------- */
 
+/** Dialog-Hinweis für Ziele mit „Kleiner Zielfläche“ (half/zone); sonst leer. */
+function smallTargetHintText(tier) {
+  if (tier !== "half" && tier !== "zone") return "";
+  return game.i18n.format("NR.Combat.SmallTargetHint", { aim: NR.aiming[tier].label });
+}
+
 /**
  * Führe einen Angriff mit einer Waffe durch (S. 92).
  * @param {Actor} actor
@@ -154,6 +161,7 @@ export async function attackWithWeapon(actor, weapon) {
     skillChoice: skillOptions.length > 1, bestSkill,
     limbs: unarmed ? Object.entries(NR.strikeLimbs).map(([key, l]) => ({ key, label: l.label, selected: key === defaultLimb(weapon) })) : null,
     zpcAvailable, sollbruchAvailable: actor.styleLevel("sollbruchstelle") > 0 && targets.some(t => t.token?.actor?.type === "vehicle"),
+    smallTargetHint: smallTargetHintText(targets[0]?.token?.actor?.system?.smallTargetTier),
     maxMulti: maxMultiAttacks(actor, weapon, { gunFuMelee: skillOptions.some(o => o.gunFu) }),
     styleHints: styleAttackHints(actor, weapon)
   });
@@ -248,12 +256,12 @@ export async function attackWithWeapon(actor, weapon) {
   if (opts.useZeitpool && opts.multi === 1) bonus += await actor.spendZeitpool();
 
   // Kleine Zielfläche (eigene Auslegung, S. 24–39 Wildlife – Trait-Text; Korrekturrunde 1 von #128/PR #223):
-  // „half“/„zone“ heben `random` mindestens auf die Stufe der Kreatur an; `zone`/`exact` bleiben unverändert (bereits ≥ Stufe).
+  // „half“/„zone“: effektive Zielhilfe = max(manuell, Kreatur-Stufe), keine Summe (random < half < zone < exact).
   // „flat“ (Knochenspinne, Trait-Text pauschal „−1 Würfel“): eigenständiger, von `aim`/Nah-Fern unabhängiger Malus.
   const targetActor = targets[0]?.token?.actor ?? null;
   const smallTargetTier = targetActor?.system?.smallTargetTier || "";
-  let effectiveAim = opts.aim;
-  if ((smallTargetTier === "half" || smallTargetTier === "zone") && effectiveAim === "random") effectiveAim = smallTargetTier;
+  const effectiveAim = resolveAim(opts.aim, smallTargetTier);
+  if (effectiveAim !== opts.aim && !mode?.noAim) styleNotes.push(game.i18n.format("NR.Combat.SmallTargetAim", { aim: NR.aiming[effectiveAim].label }));
   const smallTargetMalus = smallTargetTier === "flat" ? 1 : 0;
   if (smallTargetMalus) styleNotes.push(game.i18n.localize("NR.Combat.SmallTargetFlat"));
   let aimMalus = 0;

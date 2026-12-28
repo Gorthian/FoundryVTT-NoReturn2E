@@ -87,3 +87,16 @@ export function computeMovement({ be, rennen, modMovement = 0, runDouble = false
   const mod = Number.isFinite(m) ? m : 0;
   return Math.max(0, (b + r) * (runDouble === true ? 2 : 1) + mod);
 }
+
+const AIM_RANK = { random: 0, half: 1, zone: 2, exact: 3 };
+
+/**
+ * Effektive Zielhilfe gegen Kreaturen mit „Kleiner Zielfläche“ (Stufe `half`/`zone`):
+ * max(manuell gewählt, Kreatur-Vorgabe) – keine Summe. Unbekannte Werte gelten als `random`;
+ * `flat`, `""` und unbekannte Stufen lassen die Wahl unverändert (flat wirkt separat als fester −1W).
+ */
+export function resolveAim(manualAim, smallTargetTier) {
+  const manual = Object.hasOwn(AIM_RANK, manualAim) ? manualAim : "random";
+  if (smallTargetTier !== "half" && smallTargetTier !== "zone") return manual;
+  return AIM_RANK[smallTargetTier] > AIM_RANK[manual] ? smallTargetTier : manual;
+}
