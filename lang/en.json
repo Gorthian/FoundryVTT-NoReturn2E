@@ -646,6 +646,7 @@
       "Consume": "Consume",
       "ConsumeHint": "Take one dose (quantity −1, timed effect)",
       "Consumed": "Dose taken, {n} left.",
+      "DurationUnknown": "Duration per Corebook pp. 254–261; the GM ends the effect by hand.",
       "SideEffect": "Side effect",
       "Overdose": "Overdose",
       "Section": "Pharmaceutical (p. 254–261)",

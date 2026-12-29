@@ -73,7 +73,7 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const L = key => game.i18n.localize(`NR.Txt.Opt.${key}`);
     const opts = obj => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, typeof v === "string" ? v : v.label]));
     Object.assign(context, {
-      item, system: s,
+      item, system: s, isEditable: this.isEditable,
       fields: s.schema.fields, isType: Object.fromEntries([[item.type, true]]),
       typeLabel: game.i18n.localize(`TYPES.Item.${item.type}`),
       boostsText: (s.boosts ?? []).join(", "),
@@ -168,6 +168,7 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   static async #onConsumeDrug() {
+    if (!this.isEditable) return;
     return this.item.consume();
   }
 

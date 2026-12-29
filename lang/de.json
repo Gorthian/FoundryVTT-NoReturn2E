@@ -646,6 +646,7 @@
       "Consume": "Konsumieren",
       "ConsumeHint": "Eine Dosis konsumieren (Menge −1, Wirkung mit Dauer)",
       "Consumed": "Dosis konsumiert, Restmenge {n}.",
+      "DurationUnknown": "Dauer laut Corebook S. 254–261, Spielleitung beendet den Effekt von Hand.",
       "SideEffect": "Nebenwirkung",
       "Overdose": "Überdosis",
       "Section": "Präparat (S. 254–261)",
