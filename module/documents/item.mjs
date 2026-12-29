@@ -3,7 +3,9 @@ import { attackWithWeapon } from "../combat.mjs";
 import { castPsiApp } from "../psi.mjs";
 import { infect } from "../disease.mjs";
 import { useDoctor, useCraftedBuff, useHover, usePowerNap, useSplit } from "../style-actions.mjs";
-import { enrichHTML } from "../util.mjs";
+import { enrichHTML, esc } from "../util.mjs";
+import { addTimedEffect, durationText } from "../timed.mjs";
+import { planConsumption } from "../data/drug-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -118,6 +120,48 @@ export class NRItem extends foundry.documents.Item {
       usesText = game.i18n.format("NR.Style.UsesLeft", { n: next, max: s.uses.max, per: s.uses.per });
     }
     return this.toChat({ hint: s.hint, usesText });
+  }
+
+  /**
+   * Präparat konsumieren (Issue #30): Menge −1, zeitlich begrenzten Effekt anlegen, knappe Chat-Notiz mit Hinweisen.
+   * Alle Guards (Besitzer-Recht, Menge, gültige Wirkung/Dauer) laufen vor jeder Änderung; bei Abbruch passiert nichts.
+   * @returns {Promise<{effect: ActiveEffect|null, quantity: number}|null>}
+   */
+  async consume() {
+    const actor = this.actor;
+    if (this.type !== "gear" || !actor) return null;
+    if (!this.isOwner || !actor.isOwner) {
+      ui.notifications.warn(game.i18n.localize("NR.Notify.NotOwner"));
+      return null;
+    }
+    const plan = planConsumption({
+      name: this.name, img: this.img, quantity: this.system.quantity, drug: this.system.drug,
+      allowedTargets: Object.keys(NR.modifierTargets)
+    });
+    if (!plan.ok) {
+      ui.notifications.warn(game.i18n.format(`NR.Drug.Blocked.${plan.reason}`, { name: this.name }));
+      return null;
+    }
+    const spec = plan.spec && { ...plan.spec, description: `<p>${esc(this.name)}</p>` };
+    const effect = spec ? await addTimedEffect(actor, spec) : null;
+    try {
+      await this.update({ "system.quantity": plan.nextQuantity });
+    } catch (err) {
+      // Dosis nicht verbraucht: Effekt wieder entfernen, keine halbe Aktion
+      if (effect) await effect.delete();
+      throw err;
+    }
+    const i18n = game.i18n;
+    const lines = [`<p><strong>${esc(this.name)}</strong>: ${esc(i18n.format("NR.Drug.Consumed", { n: plan.nextQuantity }))}</p>`];
+    if (spec) lines.push(`<p>${esc(durationText(spec.value, spec.unit))}</p>`);
+    if (plan.notes.note) lines.push(`<p>${esc(plan.notes.note)}</p>`);
+    if (plan.notes.sideEffect) lines.push(`<p class="nr-bad"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(i18n.localize("NR.Drug.SideEffect"))}: ${esc(plan.notes.sideEffect)}</p>`);
+    if (plan.notes.overdose) lines.push(`<p class="nr-bad"><i class="fa-solid fa-skull"></i> ${esc(i18n.localize("NR.Drug.Overdose"))}: ${esc(plan.notes.overdose)}</p>`);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="nr-card"><h3><i class="fa-solid fa-pills"></i> ${esc(i18n.localize("NR.Drug.Consume"))}</h3>${lines.join("")}</div>`
+    });
+    return { effect, quantity: plan.nextQuantity };
   }
 
   /** Beschreibung als Chatkarte. */

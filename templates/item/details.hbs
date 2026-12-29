@@ -80,6 +80,24 @@
     <label>{{localize "NR.Gear.AddonAimReduce"}}</label><input type="number" name="system.addonAimReduce" value="{{system.addonAimReduce}}" min="0">
     <label data-tooltip="{{localize 'NR.Gear.AttachedToHint'}}">{{localize "NR.Gear.AttachedTo"}}</label><select name="system.attachedTo">{{selectOptions options.actorWeapons selected=system.attachedTo}}</select>
   </div>
+  <h4 class="nr-section-title">{{localize "NR.Drug.Section"}}{{#if item.actor}} <a class="nr-btn tiny" data-action="consumeDrug" data-tooltip="{{localize 'NR.Drug.ConsumeHint'}}"><i class="fa-solid fa-pills"></i> {{localize "NR.Drug.Consume"}}</a>{{/if}}</h4>
+  <ol class="nr-list nr-modifiers">
+    {{#each system.drug.effects as |m i|}}
+    <li class="nr-modifier">
+      <select name="system.drug.effects.{{i}}.target">{{selectOptions @root.options.modifierTargets selected=m.target}}</select>
+      <input type="number" name="system.drug.effects.{{i}}.value" value="{{m.value}}" step="any" min="0">
+      <a data-action="removeDrugEffect" data-index="{{i}}"><i class="fa-solid fa-trash"></i></a>
+    </li>
+    {{else}}<li class="nr-empty">{{localize "NR.Modifier.None"}}</li>{{/each}}
+  </ol>
+  <a class="nr-btn tiny" data-action="addDrugEffect"><i class="fa-solid fa-plus"></i> {{localize "NR.Drug.AddEffect"}}</a>
+  <div class="nr-form-grid">
+    <label>{{localize "NR.Drug.Duration"}}</label>
+    <span><input type="number" name="system.drug.duration.value" value="{{system.drug.duration.value}}" min="0"> <select name="system.drug.duration.unit">{{selectOptions options.drugUnits selected=system.drug.duration.unit}}</select></span>
+    <label>{{localize "NR.Drug.SideEffect"}}</label><input type="text" name="system.drug.sideEffect" value="{{system.drug.sideEffect}}">
+    <label>{{localize "NR.Drug.Overdose"}}</label><input type="text" name="system.drug.overdose" value="{{system.drug.overdose}}">
+    <label>{{localize "NR.Drug.Note"}}</label><input type="text" name="system.drug.note" value="{{system.drug.note}}">
+  </div>
 {{/if}}
 
 {{#if isType.skill}}

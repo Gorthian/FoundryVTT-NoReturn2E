@@ -127,6 +127,7 @@ def main():
         "munition": lambda: item_docs("munition", arsenal.ammunition()),
         "ruestungen": lambda: item_docs("ruestungen", arsenal.armors()),
         "ausruestung": lambda: item_docs("ausruestung", arsenal.gear()),
+        "pharmazeutika": lambda: item_docs("pharmazeutika", arsenal.pharmaceuticals()),
         "augmentierung": lambda: item_docs("augmentierung", arsenal.augments()),
         "psi-kraefte": lambda: item_docs("psi-kraefte", psi.powers()),
         "psi-apps": lambda: item_docs("psi-apps", psi_apps),

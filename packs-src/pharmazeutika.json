@@ -1,0 +1,283 @@
+[
+ {
+  "_id": "g41UvoDbJZLWM2vI",
+  "_key": "!items!g41UvoDbJZLWM2vI",
+  "name": "Awesome",
+  "type": "gear",
+  "img": "icons/svg/heal.svg",
+  "system": {
+   "ts": 0,
+   "price": 0,
+   "weight": 0.0,
+   "quantity": 1,
+   "description": "<p>Steigert die Adrenalin-Stufe um 3. <em class=\"nr-ref\">(NoReturn 2E, S. 254–261)</em></p>",
+   "drug": {
+    "effects": [
+     {
+      "target": "adrenalin",
+      "value": 3
+     }
+    ],
+    "duration": {
+     "value": 0,
+     "unit": "hour"
+    },
+    "sideEffect": "",
+    "overdose": "",
+    "note": "Dauer, Preis und weitere Angaben: siehe Corebook S. 254–261."
+   }
+  },
+  "effects": [],
+  "folder": null,
+  "sort": 1000,
+  "ownership": {
+   "default": 0
+  },
+  "flags": {},
+  "_stats": {
+   "coreVersion": "14.368",
+   "systemId": "noreturn",
+   "systemVersion": "0.3.0",
+   "createdTime": 1798578590813,
+   "modifiedTime": 1798578590813,
+   "lastModifiedBy": null,
+   "compendiumSource": null,
+   "duplicateSource": null,
+   "exportSource": null
+  }
+ },
+ {
+  "_id": "R6SgZEXRaLuUFYZl",
+  "_key": "!items!R6SgZEXRaLuUFYZl",
+  "name": "Killerinstinkt",
+  "type": "gear",
+  "img": "icons/svg/heal.svg",
+  "system": {
+   "ts": 0,
+   "price": 0,
+   "weight": 0.0,
+   "quantity": 1,
+   "description": "<p>Gibt +3W auf Nahkampf. <em class=\"nr-ref\">(NoReturn 2E, S. 254–261)</em></p>",
+   "drug": {
+    "effects": [
+     {
+      "target": "skills.nahkampf",
+      "value": 3
+     }
+    ],
+    "duration": {
+     "value": 0,
+     "unit": "hour"
+    },
+    "sideEffect": "",
+    "overdose": "",
+    "note": "Dauer, Preis und weitere Angaben: siehe Corebook S. 254–261."
+   }
+  },
+  "effects": [],
+  "folder": null,
+  "sort": 2000,
+  "ownership": {
+   "default": 0
+  },
+  "flags": {},
+  "_stats": {
+   "coreVersion": "14.368",
+   "systemId": "noreturn",
+   "systemVersion": "0.3.0",
+   "createdTime": 1798578590813,
+   "modifiedTime": 1798578590813,
+   "lastModifiedBy": null,
+   "compendiumSource": null,
+   "duplicateSource": null,
+   "exportSource": null
+  }
+ },
+ {
+  "_id": "DqDSnqhKXcZXp3Ay",
+  "_key": "!items!DqDSnqhKXcZXp3Ay",
+  "name": "Leader",
+  "type": "gear",
+  "img": "icons/svg/heal.svg",
+  "system": {
+   "ts": 0,
+   "price": 0,
+   "weight": 0.0,
+   "quantity": 1,
+   "description": "<p>Gibt +3W auf Inspirieren; Nebenwirkung: 4 Schaden. <em class=\"nr-ref\">(NoReturn 2E, S. 254–261)</em></p>",
+   "drug": {
+    "effects": [
+     {
+      "target": "skills.inspirieren",
+      "value": 3
+     }
+    ],
+    "duration": {
+     "value": 0,
+     "unit": "hour"
+    },
+    "sideEffect": "4 Schaden",
+    "overdose": "",
+    "note": "Dauer, Preis und weitere Angaben: siehe Corebook S. 254–261."
+   }
+  },
+  "effects": [],
+  "folder": null,
+  "sort": 3000,
+  "ownership": {
+   "default": 0
+  },
+  "flags": {},
+  "_stats": {
+   "coreVersion": "14.368",
+   "systemId": "noreturn",
+   "systemVersion": "0.3.0",
+   "createdTime": 1798578590813,
+   "modifiedTime": 1798578590813,
+   "lastModifiedBy": null,
+   "compendiumSource": null,
+   "duplicateSource": null,
+   "exportSource": null
+  }
+ },
+ {
+  "_id": "SWNDCoQfX1tAZv5A",
+  "_key": "!items!SWNDCoQfX1tAZv5A",
+  "name": "Luhaven",
+  "type": "gear",
+  "img": "icons/svg/heal.svg",
+  "system": {
+   "ts": 0,
+   "price": 0,
+   "weight": 0.0,
+   "quantity": 1,
+   "description": "<p>Schmerztoleranz +2 und Charisma +2. <em class=\"nr-ref\">(NoReturn 2E, S. 254–261)</em></p>",
+   "drug": {
+    "effects": [
+     {
+      "target": "schmerztoleranz",
+      "value": 2
+     },
+     {
+      "target": "attributes.ch",
+      "value": 2
+     }
+    ],
+    "duration": {
+     "value": 0,
+     "unit": "hour"
+    },
+    "sideEffect": "",
+    "overdose": "",
+    "note": "Dauer, Preis und weitere Angaben: siehe Corebook S. 254–261."
+   }
+  },
+  "effects": [],
+  "folder": null,
+  "sort": 4000,
+  "ownership": {
+   "default": 0
+  },
+  "flags": {},
+  "_stats": {
+   "coreVersion": "14.368",
+   "systemId": "noreturn",
+   "systemVersion": "0.3.0",
+   "createdTime": 1798578590813,
+   "modifiedTime": 1798578590813,
+   "lastModifiedBy": null,
+   "compendiumSource": null,
+   "duplicateSource": null,
+   "exportSource": null
+  }
+ },
+ {
+  "_id": "8VRW50SvyjAmlbqc",
+  "_key": "!items!8VRW50SvyjAmlbqc",
+  "name": "Painkiller",
+  "type": "gear",
+  "img": "icons/svg/heal.svg",
+  "system": {
+   "ts": 0,
+   "price": 0,
+   "weight": 0.0,
+   "quantity": 1,
+   "description": "<p>Mali durch Schmerz und Wunden werden 20 Stunden lang ignoriert (nicht automatisiert, nur Dauer und Hinweis). <em class=\"nr-ref\">(NoReturn 2E, S. 254–261)</em></p>",
+   "drug": {
+    "effects": [],
+    "duration": {
+     "value": 20,
+     "unit": "hour"
+    },
+    "sideEffect": "",
+    "overdose": "",
+    "note": "Mali durch Schmerz/Wunden 20 h ignorieren (manuell anwenden)."
+   }
+  },
+  "effects": [],
+  "folder": null,
+  "sort": 5000,
+  "ownership": {
+   "default": 0
+  },
+  "flags": {},
+  "_stats": {
+   "coreVersion": "14.368",
+   "systemId": "noreturn",
+   "systemVersion": "0.3.0",
+   "createdTime": 1798578590813,
+   "modifiedTime": 1798578590813,
+   "lastModifiedBy": null,
+   "compendiumSource": null,
+   "duplicateSource": null,
+   "exportSource": null
+  }
+ },
+ {
+  "_id": "QkQGFD0rEeSIDoq0",
+  "_key": "!items!QkQGFD0rEeSIDoq0",
+  "name": "Vitalaiser",
+  "type": "gear",
+  "img": "icons/svg/heal.svg",
+  "system": {
+   "ts": 0,
+   "price": 0,
+   "weight": 0.0,
+   "quantity": 1,
+   "description": "<p>Infektionsresistenz +2. <em class=\"nr-ref\">(NoReturn 2E, S. 254–261)</em></p>",
+   "drug": {
+    "effects": [
+     {
+      "target": "irPoints",
+      "value": 2
+     }
+    ],
+    "duration": {
+     "value": 0,
+     "unit": "hour"
+    },
+    "sideEffect": "",
+    "overdose": "",
+    "note": "Dauer, Preis und weitere Angaben: siehe Corebook S. 254–261."
+   }
+  },
+  "effects": [],
+  "folder": null,
+  "sort": 6000,
+  "ownership": {
+   "default": 0
+  },
+  "flags": {},
+  "_stats": {
+   "coreVersion": "14.368",
+   "systemId": "noreturn",
+   "systemVersion": "0.3.0",
+   "createdTime": 1798578590813,
+   "modifiedTime": 1798578590813,
+   "lastModifiedBy": null,
+   "compendiumSource": null,
+   "duplicateSource": null,
+   "exportSource": null
+  }
+ }
+]

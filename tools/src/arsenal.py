@@ -414,3 +414,27 @@ def augments():
     A.append(augment("Werkzeug- oder Laborantenset (implantiert)", "implantat", ts=4, price=0, page=223,
                      desc="Implantiertes Äquivalent zur Werkzeug- bzw. Laborantenkiste; Qualität wie Werkzeuge (−2W bis +3W)."))
     return A
+
+
+def drug_item(name, desc, *, effects=(), dur=0, unit="hour", side="", overdose="", note="", page="254–261"):
+    """Präparat (Gear mit Feld `drug`). Nur Werte, die im Issue #30 belegt sind; Preis/ALK bleiben leer (0).
+    `dur` = 0 bedeutet: Dauer nicht hinterlegt (am Item nachtragen, siehe Corebook)."""
+    return {"name": name, "type": "gear", "img": "icons/svg/heal.svg",
+            "system": {"ts": 0, "price": 0, "weight": 0.0, "quantity": 1, "description": p(desc, page),
+                       "drug": {"effects": [{"target": t, "value": v} for t, v in effects],
+                                "duration": {"value": dur, "unit": unit}, "sideEffect": side, "overdose": overdose, "note": note}}}
+
+
+def pharmaceuticals():
+    """Pharmazeutika (Kap. 7, S. 254–261) – Teil 1: nur Präparate mit Spielwerten aus Issue #30."""
+    see = "Dauer, Preis und weitere Angaben: siehe Corebook S. 254–261."
+    return [
+        drug_item("Awesome", "Steigert die Adrenalin-Stufe um 3.", effects=[("adrenalin", 3)], note=see),
+        drug_item("Killerinstinkt", "Gibt +3W auf Nahkampf.", effects=[("skills.nahkampf", 3)], note=see),
+        drug_item("Leader", "Gibt +3W auf Inspirieren; Nebenwirkung: 4 Schaden.", effects=[("skills.inspirieren", 3)],
+                  side="4 Schaden", note=see),
+        drug_item("Luhaven", "Schmerztoleranz +2 und Charisma +2.", effects=[("schmerztoleranz", 2), ("attributes.ch", 2)], note=see),
+        drug_item("Painkiller", "Mali durch Schmerz und Wunden werden 20 Stunden lang ignoriert (nicht automatisiert, nur Dauer und Hinweis).",
+                  dur=20, unit="hour", note="Mali durch Schmerz/Wunden 20 h ignorieren (manuell anwenden)."),
+        drug_item("Vitalaiser", "Infektionsresistenz +2.", effects=[("irPoints", 2)], note=see),
+    ]
