@@ -94,20 +94,27 @@ export function planConsumption({ name, img, quantity, drug, allowedTargets = nu
   if (rawEffects.length && !effects.length) return { ok: false, reason: "invalidEffects" };
 
   const d = parseDuration(drug.duration);
-  // „Nicht angegeben“ sind nur null/undefined/""/0; alles andere (auch NaN, negativ) gilt als angegeben
+  // „Dauer unbekannt“ sind nur null/undefined/0/"0" (Corebook nennt keine Dauer); alles andere
+  // (NaN, "", negativ, Text, unbekannte Einheit bei Wert > 0) gilt als angegeben und muss gültig sein.
   const raw = drug.duration?.value;
-  const durationSet = !(raw == null || (typeof raw === "string" && (raw.trim() === "" || Number(raw.trim()) === 0)) || raw === 0);
-  // Dauer angegeben, aber ungültig (z. B. unbekannte Einheit) → abbrechen
-  if (durationSet && !d) return { ok: false, reason: "invalidDuration" };
-  // Wirkungen ohne Dauer würden unbegrenzt laufen → abbrechen, bis die Dauer am Item eingetragen ist
-  if (effects.length && !d) return { ok: false, reason: "invalidDuration" };
+  const durationUnknown = raw == null || raw === 0
+    || (typeof raw === "string" && raw.trim() !== "" && Number(raw.trim().replace(",", ".")) === 0);
+  if (!durationUnknown && !d) return { ok: false, reason: "invalidDuration" };
 
   let spec = null;
+  let durationNote = false;
   if (d && (effects.length || notes.note || notes.sideEffect)) {
     spec = {
       name: text(name) || "Präparat", img: img || undefined, value: d.value, unit: d.unit, source: text(name) || undefined,
       changes: [], flags: { [DRUG_MODS_FLAG]: effects, drug: true }
     };
+  } else if (durationUnknown && effects.length) {
+    // Wirkung ohne bekannte Dauer: Effekt ohne Ablauf (value null), die Spielleitung beendet ihn von Hand. Keine erfundene Dauer.
+    spec = {
+      name: text(name) || "Präparat", img: img || undefined, value: null, unit: "hour", source: text(name) || undefined,
+      changes: [], flags: { [DRUG_MODS_FLAG]: effects, drug: true }
+    };
+    durationNote = true;
   }
-  return { ok: true, nextQuantity: qty - 1, spec, notes };
+  return { ok: true, nextQuantity: qty - 1, spec, notes, durationNote };
 }

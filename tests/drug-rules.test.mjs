@@ -65,10 +65,17 @@ test("Ungültige Dauer/Wirkung → Abbruch ohne halbe Aktion", () => {
     assert.deepEqual(planConsumption(withDuration({ value: v, unit: "hour" })), { ok: false, reason: "invalidDuration" }, String(v));
   }
   assert.equal(planConsumption(withDuration({ value: 5, unit: "round" })).reason, "invalidDuration");
-  // Dauer nicht hinterlegt (0, "", null, undefined) bei vorhandenen Wirkungen: unbegrenzter Effekt wäre falsch
-  for (const v of [0, "", null, undefined, "0"]) {
-    assert.equal(planConsumption(withDuration({ value: v, unit: "hour" })).reason, "invalidDuration", String(v));
+  // "" ist ein ungültiger Wert (kein „unbekannt“)
+  assert.equal(planConsumption(withDuration({ value: "", unit: "hour" })).reason, "invalidDuration");
+  // Dauer unbekannt (0, "0", null, undefined) bei Wirkungen: Effekt ohne Ablauf (value null), Hinweis, kein Block
+  for (const v of [0, "0", null, undefined]) {
+    const plan = planConsumption(withDuration({ value: v, unit: "hour" }));
+    assert.equal(plan.ok, true, String(v));
+    assert.equal(plan.spec.value, null, String(v));
+    assert.equal(plan.durationNote, true, String(v));
+    assert.deepEqual(plan.spec.flags.timedMods.length, 2);
   }
+  assert.equal(planConsumption(luhaven()).durationNote, false);
   const withEffects = effects => luhaven({ drug: { ...luhaven().drug, effects } });
   assert.equal(planConsumption(withEffects([{ target: "attributes.ch", value: -2 }])).reason, "invalidEffects");
   assert.equal(planConsumption(withEffects([{ target: "", value: 2 }])).reason, "invalidEffects");
@@ -119,6 +126,19 @@ test("Schema: Altformat (Gear ohne drug) und Pack-Quelle sind gültig", async ()
   const painkiller = docs.find(d => d.name === "Painkiller");
   assert.deepEqual(painkiller.system.drug.duration, { value: 20, unit: "hour" });
   for (const d of docs) for (const e of d.system.drug.effects) assert.ok(TARGETS.includes(e.target), e.target);
+  // Jedes Pack-Item ist konsumierbar (keine Blockade durch unbekannte Dauer)
+  for (const d of docs) {
+    const plan = planConsumption({ name: d.name, quantity: 1, drug: d.system.drug, allowedTargets: TARGETS });
+    assert.equal(plan.ok, true, d.name);
+    assert.equal(plan.nextQuantity, 0, d.name);
+    if (d.name === "Luhaven") {
+      assert.deepEqual(plan.spec.flags.timedMods, [{ target: "schmerztoleranz", value: 2 }, { target: "attributes.ch", value: 2 }]);
+      assert.equal(plan.spec.value, null);
+      assert.equal(plan.durationNote, true);
+    } else if (d.name === "Painkiller") {
+      assert.deepEqual([plan.spec.value, plan.spec.unit], [20, "hour"]);
+    }
+  }
   // Altformat: bestehende Ausrüstung ohne drug bleibt gültig (Defaults greifen, keine Migration nötig)
   const old = JSON.parse(fs.readFileSync(new URL("../packs-src/ausruestung.json", import.meta.url), "utf8"));
   assert.ok(old.length > 0 && old.every(d => !("drug" in d.system)));

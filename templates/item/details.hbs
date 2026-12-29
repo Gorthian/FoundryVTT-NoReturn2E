@@ -80,7 +80,7 @@
     <label>{{localize "NR.Gear.AddonAimReduce"}}</label><input type="number" name="system.addonAimReduce" value="{{system.addonAimReduce}}" min="0">
     <label data-tooltip="{{localize 'NR.Gear.AttachedToHint'}}">{{localize "NR.Gear.AttachedTo"}}</label><select name="system.attachedTo">{{selectOptions options.actorWeapons selected=system.attachedTo}}</select>
   </div>
-  <h4 class="nr-section-title">{{localize "NR.Drug.Section"}}{{#if item.actor}} <a class="nr-btn tiny" data-action="consumeDrug" data-tooltip="{{localize 'NR.Drug.ConsumeHint'}}"><i class="fa-solid fa-pills"></i> {{localize "NR.Drug.Consume"}}</a>{{/if}}</h4>
+  <h4 class="nr-section-title">{{localize "NR.Drug.Section"}}{{#if item.actor}}{{#if isEditable}} <a class="nr-btn tiny" data-action="consumeDrug" data-tooltip="{{localize 'NR.Drug.ConsumeHint'}}"><i class="fa-solid fa-pills"></i> {{localize "NR.Drug.Consume"}}</a>{{/if}}{{/if}}</h4>
   <ol class="nr-list nr-modifiers">
     {{#each system.drug.effects as |m i|}}
     <li class="nr-modifier">

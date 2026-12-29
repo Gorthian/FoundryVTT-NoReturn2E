@@ -9,6 +9,9 @@ import { planConsumption } from "../data/drug-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
+/** UUIDs von Items, deren Konsum-Aktion gerade läuft (Doppelklick-Sperre, Issue #30). */
+const CONSUMING = new Set();
+
 export class NRItem extends foundry.documents.Item {
 
   /** Standard-Icons je Typ. */
@@ -142,18 +145,38 @@ export class NRItem extends foundry.documents.Item {
       ui.notifications.warn(game.i18n.format(`NR.Drug.Blocked.${plan.reason}`, { name: this.name }));
       return null;
     }
-    const spec = plan.spec && { ...plan.spec, description: `<p>${esc(this.name)}</p>` };
-    const effect = spec ? await addTimedEffect(actor, spec) : null;
+    // Doppelklick-Sperre: pro Item läuft nur eine Konsum-Aktion
+    if (CONSUMING.has(this.uuid)) return null;
+    CONSUMING.add(this.uuid);
     try {
-      await this.update({ "system.quantity": plan.nextQuantity });
+      return await this.#consumeLocked(plan);
+    } finally {
+      CONSUMING.delete(this.uuid);
+    }
+  }
+
+  async #consumeLocked(plan) {
+    const actor = this.actor;
+    const prevQuantity = plan.nextQuantity + 1;
+    // Re-Check direkt vor der Änderung: Menge darf sich seit der Planung nicht verändert haben
+    if (Number(this.system.quantity) !== prevQuantity) {
+      ui.notifications.warn(game.i18n.format("NR.Drug.Blocked.noStock", { name: this.name }));
+      return null;
+    }
+    // Zuerst Menge reduzieren, dann Effekt anlegen; bei Fehler Menge zurücksetzen
+    await this.update({ "system.quantity": plan.nextQuantity });
+    const spec = plan.spec && { ...plan.spec, description: `<p>${esc(this.name)}</p>` };
+    let effect = null;
+    try {
+      effect = spec ? await addTimedEffect(actor, spec) : null;
     } catch (err) {
-      // Dosis nicht verbraucht: Effekt wieder entfernen, keine halbe Aktion
-      if (effect) await effect.delete();
+      await this.update({ "system.quantity": prevQuantity });
       throw err;
     }
     const i18n = game.i18n;
     const lines = [`<p><strong>${esc(this.name)}</strong>: ${esc(i18n.format("NR.Drug.Consumed", { n: plan.nextQuantity }))}</p>`];
-    if (spec) lines.push(`<p>${esc(durationText(spec.value, spec.unit))}</p>`);
+    if (spec && spec.value != null) lines.push(`<p>${esc(durationText(spec.value, spec.unit))}</p>`);
+    if (plan.durationNote) lines.push(`<p class="nr-bad"><i class="fa-solid fa-hourglass-half"></i> ${esc(i18n.localize("NR.Drug.DurationUnknown"))}</p>`);
     if (plan.notes.note) lines.push(`<p>${esc(plan.notes.note)}</p>`);
     if (plan.notes.sideEffect) lines.push(`<p class="nr-bad"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(i18n.localize("NR.Drug.SideEffect"))}: ${esc(plan.notes.sideEffect)}</p>`);
     if (plan.notes.overdose) lines.push(`<p class="nr-bad"><i class="fa-solid fa-skull"></i> ${esc(i18n.localize("NR.Drug.Overdose"))}: ${esc(plan.notes.overdose)}</p>`);
