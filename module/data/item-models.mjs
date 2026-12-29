@@ -1,5 +1,6 @@
 import { NR } from "../config.mjs";
 import { int, num, str, bool, html } from "./fields.mjs";
+import { DRUG_UNITS } from "./drug-rules.mjs";
 
 const fields = foundry.data.fields;
 
@@ -151,6 +152,17 @@ export class GearData extends NRItemData {
       addonAimReduce: int(0, { min: 0 }),
       /** ID der Waffe (Item am selben Actor), an der das Add-On angebracht ist. */
       attachedTo: str(""),
+      /** Präparat (S. 254–261): zeitlich begrenzte Wirkung beim Konsumieren; wirkt NICHT als dauerhafter Modifikator. */
+      drug: new fields.SchemaField({
+        effects: new fields.ArrayField(new fields.SchemaField({ target: str(""), value: num(0) })),
+        duration: new fields.SchemaField({
+          value: int(0, { min: 0 }),
+          unit: str("hour", { choices: DRUG_UNITS })
+        }),
+        sideEffect: str(""),
+        overdose: str(""),
+        note: str("")
+      }),
       modifiers: modifiers(),
       description: html()
     };
@@ -158,6 +170,12 @@ export class GearData extends NRItemData {
 
   get modifiersActive() {
     return this.equipped && this.disabled !== true;
+  }
+
+  /** Ob dieses Gerät/Verbrauchsgut ein konsumierbares Präparat ist (Wirkung, Dauer oder Hinweis hinterlegt). */
+  get isDrug() {
+    const d = this.drug;
+    return !!d && (d.effects.length > 0 || d.duration.value > 0 || !!d.sideEffect || !!d.note);
   }
 }
 

@@ -34,6 +34,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollSkill: NRActorSheet.#onRollSkill,
       trainCreature: NRActorSheet.#onTrainCreature,
       useItem: NRActorSheet.#onUseItem,
+      consumeItem: NRActorSheet.#onConsumeItem,
       editItem: NRActorSheet.#onEditItem,
       deleteItem: NRActorSheet.#onDeleteItem,
       createItem: NRActorSheet.#onCreateItem,
@@ -260,6 +261,10 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onUseItem(event, target) {
     return this._getItem(target)?.use();
+  }
+
+  static async #onConsumeItem(event, target) {
+    return this._getItem(target)?.consume();
   }
 
   static async #onDiseaseAdvance(event, target) {

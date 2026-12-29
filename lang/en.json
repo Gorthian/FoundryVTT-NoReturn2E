@@ -642,6 +642,29 @@
       "Zones": "Protected zones",
       "Disabled": "Armor off (p. 245)"
     },
+    "Drug": {
+      "Consume": "Consume",
+      "ConsumeHint": "Take one dose (quantity −1, timed effect)",
+      "Consumed": "Dose taken, {n} left.",
+      "SideEffect": "Side effect",
+      "Overdose": "Overdose",
+      "Section": "Pharmaceutical (p. 254–261)",
+      "Effects": "Effects (modifier, value > 0)",
+      "AddEffect": "Add effect",
+      "Duration": "Duration",
+      "Note": "Note (own short summary)",
+      "Units": {
+        "minute": "Minutes",
+        "hour": "Hours",
+        "day": "Days"
+      },
+      "Blocked": {
+        "noStock": "{name}: no dose left.",
+        "noDrug": "{name} is not a pharmaceutical.",
+        "invalidDuration": "{name}: duration is missing or invalid – please enter it on the item.",
+        "invalidEffects": "{name}: the entered effects are invalid (target and value > 0 required)."
+      }
+    },
     "Gear": {
       "Skyrunner": "Skyrunner (+2D running/jumping)",
       "Uses": "Uses",

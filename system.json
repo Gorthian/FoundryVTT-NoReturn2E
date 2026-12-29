@@ -193,6 +193,17 @@
       }
     },
     {
+      "name": "pharmazeutika",
+      "label": "Pharmazeutika",
+      "path": "packs/pharmazeutika",
+      "type": "Item",
+      "system": "noreturn",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
       "name": "augmentierung",
       "label": "Augmentierung",
       "path": "packs/augmentierung",
@@ -390,6 +401,7 @@
             "munition",
             "ruestungen",
             "ausruestung",
+            "pharmazeutika",
             "augmentierung"
           ]
         },

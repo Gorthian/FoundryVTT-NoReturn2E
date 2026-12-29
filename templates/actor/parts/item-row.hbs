@@ -11,6 +11,7 @@
     </span>
     {{/if}}
     {{#if equip}}<a data-action="toggleEquip" data-tooltip="{{localize 'NR.Sheet.Equip'}}"><i class="fa-solid fa-hand {{#unless item.system.equipped}}nr-dim{{/unless}}"></i></a>{{/if}}
+    {{#if item.system.isDrug}}<a data-action="consumeItem" data-tooltip="{{localize 'NR.Drug.ConsumeHint'}}"><i class="fa-solid fa-pills"></i></a>{{/if}}
     <a data-action="useItem" data-tooltip="{{localize 'NR.Sheet.ToChat'}}"><i class="fa-solid fa-comment"></i></a>
     <a data-action="editItem"><i class="fa-solid fa-pen"></i></a>
     <a data-action="deleteItem"><i class="fa-solid fa-trash"></i></a>

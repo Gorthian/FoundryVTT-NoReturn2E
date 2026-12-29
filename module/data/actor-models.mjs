@@ -8,6 +8,7 @@ import {
 import { zeroGMovement } from "./skill-rules.mjs";
 import { alcoholMalusFromEffects } from "./alcohol-rules.mjs";
 import { isItemActive } from "./armor-rules.mjs";
+import { drugModifiers } from "./drug-rules.mjs";
 
 const fields = foundry.data.fields;
 
@@ -132,6 +133,8 @@ export class CreatureData extends foundry.abstract.TypeDataModel {
         mods[m.target] = (mods[m.target] ?? 0) + (Number(m.value) || 0) * factor;
       }
     }
+    // Zeitlich begrenzte Präparat-Wirkungen (Effekte mit Flag noreturn.timedMods, Issue #30)
+    for (const [target, value] of Object.entries(drugModifiers(this.parent.effects))) mods[target] = (mods[target] ?? 0) + value;
     return mods;
   }
 

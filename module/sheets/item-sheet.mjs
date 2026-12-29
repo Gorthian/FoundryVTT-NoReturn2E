@@ -1,6 +1,7 @@
 import { NR } from "../config.mjs";
 import { enrichHTML } from "../util.mjs";
 import { empDamageDialog } from "../emp.mjs";
+import { DRUG_UNITS } from "../data/drug-rules.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -20,7 +21,10 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addLevel: NRItemSheet.#onAddLevel,
       removeLevel: NRItemSheet.#onRemoveLevel,
       toChat: NRItemSheet.#onToChat,
-      empDamage: NRItemSheet.#onEmpDamage
+      empDamage: NRItemSheet.#onEmpDamage,
+      addDrugEffect: NRItemSheet.#onAddDrugEffect,
+      removeDrugEffect: NRItemSheet.#onRemoveDrugEffect,
+      consumeDrug: NRItemSheet.#onConsumeDrug
     }
   };
 
@@ -102,6 +106,7 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         modifierTargets: { "": L("PickTarget"), ...NR.modifierTargets, ...Object.fromEntries(Object.entries(NR.zones).map(([k, v]) => [`armor.${k}`, game.i18n.format("NR.Txt.Opt.BodyArmor", { zone: v.label })])) },
         ammoTypes: { patrone: L("AmmoCartridge"), projektil: L("AmmoProjectile"), granate: L("AmmoGrenade"), rakete: L("AmmoRocket"), sprengstoff: L("AmmoExplosive"), liquid: L("AmmoLiquid") },
         toolQuality: NR.toolQuality,
+        drugUnits: Object.fromEntries(DRUG_UNITS.map(k => [k, game.i18n.localize(`NR.Drug.Units.${k}`)])),
         actorWeapons: { "": "–", ...Object.fromEntries((item.actor?.items ?? []).filter(i => i.type === "weapon").map(i => [i.id, i.name])) }
       },
       fireModes: Object.entries(NR.fireModes).map(([k, v]) => ({ key: k, label: v.label, checked: s.modes?.includes(k) })),
@@ -147,6 +152,23 @@ export class NRItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const idx = Number(target.dataset.index);
     const mods = this.item.system.modifiers.filter((m, i) => i !== idx);
     return this.item.update({ "system.modifiers": mods });
+  }
+
+  static async #onAddDrugEffect() {
+    if (!this.isEditable) return;
+    const effects = [...(this.item.system.drug?.effects ?? []).map(e => ({ target: e.target, value: e.value })), { target: "", value: 1 }];
+    return this.item.update({ "system.drug.effects": effects });
+  }
+
+  static async #onRemoveDrugEffect(event, target) {
+    if (!this.isEditable) return;
+    const idx = Number(target.dataset.index);
+    const effects = this.item.system.drug.effects.filter((e, i) => i !== idx).map(e => ({ target: e.target, value: e.value }));
+    return this.item.update({ "system.drug.effects": effects });
+  }
+
+  static async #onConsumeDrug() {
+    return this.item.consume();
   }
 
   static async #onAddLevel() {

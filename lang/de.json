@@ -642,6 +642,29 @@
       "Zones": "Geschützte Zonen",
       "Disabled": "Rüstung aus (S. 245)"
     },
+    "Drug": {
+      "Consume": "Konsumieren",
+      "ConsumeHint": "Eine Dosis konsumieren (Menge −1, Wirkung mit Dauer)",
+      "Consumed": "Dosis konsumiert, Restmenge {n}.",
+      "SideEffect": "Nebenwirkung",
+      "Overdose": "Überdosis",
+      "Section": "Präparat (S. 254–261)",
+      "Effects": "Wirkungen (Modifikator, Wert > 0)",
+      "AddEffect": "Wirkung hinzufügen",
+      "Duration": "Wirkdauer",
+      "Note": "Hinweis (eigene Kurzfassung)",
+      "Units": {
+        "minute": "Minuten",
+        "hour": "Stunden",
+        "day": "Tage"
+      },
+      "Blocked": {
+        "noStock": "{name}: keine Dosis mehr vorhanden.",
+        "noDrug": "{name} ist kein Präparat.",
+        "invalidDuration": "{name}: Wirkdauer fehlt oder ist ungültig – bitte am Gegenstand eintragen.",
+        "invalidEffects": "{name}: Die eingetragenen Wirkungen sind ungültig (Ziel und Wert > 0 nötig)."
+      }
+    },
     "Gear": {
       "Skyrunner": "Skyrunner (+2W Rennen/Springen)",
       "Uses": "Anwendungen",
