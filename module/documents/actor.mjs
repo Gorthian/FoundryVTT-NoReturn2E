@@ -8,6 +8,7 @@ import { totalComfort, comfortMovementPenalty, isMovementSkill, skyrunnerBonus }
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
 import { effectiveBaseStubbornness, computeSkillPool } from "../data/creature-rules.mjs";
 import { computeNaturalHealAmount, filterShieldedZones } from "../data/damage-rules.mjs";
+import { observationCost, hasObservationEffect, traitLimitCheck, buyTrait as buyTraitRule, TRAIT_COST } from "../data/progress-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -849,7 +850,7 @@ export class NRActor extends foundry.documents.Actor {
    * EP-Kosten für die nächste Stufe.
    * @param {"attribute"|"special"|"skill"|"custom"|"psi"} type
    */
-  advancementCost(type, currentValue, { skillKey = null, item = null } = {}) {
+  advancementCost(type, currentValue, { skillKey = null, item = null, observed = false } = {}) {
     const next = currentValue + 1;
     let factor = NR.xpCosts[type] ?? 2;
     if (type === "custom" && item) factor = NR.xpCosts[item.system.category] ?? NR.xpCosts.skill;
@@ -866,7 +867,34 @@ export class NRActor extends foundry.documents.Actor {
       if (skillKey && sets.some(b => NR.butterflyEffects[b]?.skills.includes(skillKey))) cost = Math.ceil(cost / 2);
       if (p.pns) cost = Math.max(1, cost - 2);
     }
+    // Copy Cat / Skill Master (nur nach Beobachtung/Unterricht, vom Spieler bestätigt) – zuletzt (eigene Auslegung der Reihenfolge)
+    if (this.type === "character" && observed) cost = observationCost(cost, { observed: true, effects: [this.system.progress.butterfly, this.system.progress.butterfly2] });
     return cost;
+  }
+
+  /** Hat der Charakter Copy Cat oder Skill Master (Butterfly Effect, S. 130)? */
+  get hasObservationEffect() {
+    const p = this.system?.progress;
+    return this.type === "character" && hasObservationEffect(p?.butterfly, p?.butterfly2);
+  }
+
+  /** „Merkmal kaufen“: 15 aktuelle JP bzw. CP → aktuelle sinken, Gesamtpunkte steigen (S. 117–128). */
+  async buyTrait(pool) {
+    if (this.type !== "character" || !this.isOwner || !["jp", "cp"].includes(pool)) return;
+    const { value, total } = this.system.progress[pool];
+    const res = buyTraitRule({ current: value, total });
+    if (!res.ok) return ui.notifications.warn(game.i18n.format("NR.Progress.BuyTraitNotEnough", { cost: TRAIT_COST }));
+    const traits = this.items.filter(i => i.type === "trait").length;
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: game.i18n.localize("NR.Progress.BuyTrait") },
+      content: `<p>${game.i18n.format("NR.Progress.BuyTraitPrompt", { pool: pool.toUpperCase(), cost: TRAIT_COST, value, left: res.newCurrent })}</p>${traitLimitCheck(traits + 1).ok ? "" : `<p class="nr-bad">${game.i18n.localize("NR.Trait.LimitWarn")}</p>`}`
+    });
+    if (!ok) return;
+    // Nach dem Dialog neu lesen, damit zwischenzeitliche Änderungen nicht überschrieben werden
+    const fresh = buyTraitRule({ current: this.system.progress[pool].value, total: this.system.progress[pool].total });
+    if (!fresh.ok) return ui.notifications.warn(game.i18n.format("NR.Progress.BuyTraitNotEnough", { cost: TRAIT_COST }));
+    await this.update({ [`system.progress.${pool}.value`]: fresh.newCurrent, [`system.progress.${pool}.total`]: fresh.newTotal });
+    ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), whisper: ChatMessage.getWhisperRecipients("GM"), content: `<div class="nr-card"><p>${game.i18n.format("NR.Progress.BuyTraitDone", { name: esc(this.name), pool: pool.toUpperCase(), cost: TRAIT_COST })}</p></div>` });
   }
 
   /** Steigere einen Wert gegen EP. */
@@ -882,13 +910,31 @@ export class NRActor extends foundry.documents.Actor {
     if (type === "attribute" && this.system.awakened && (key in NR.awakened.physical || key === "wa")) {
       return ui.notifications.warn(game.i18n.localize("NR.Awakened.UpgradeOnly"));
     }
-    const cost = this.advancementCost(type, current, { skillKey: type === "attribute" || type === "skill" ? key : null, item });
+    const costOpts = { skillKey: type === "attribute" || type === "skill" ? key : null, item };
+    let cost = this.advancementCost(type, current, costOpts);
     const xp = this.system.progress.xp.value;
-    const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: game.i18n.localize("NR.Advance.Title") },
-      content: `<p>${game.i18n.format("NR.Advance.Prompt", { label, from: current, to: current + 1, cost, xp })}</p>${cost > xp ? `<p class="nr-bad">${game.i18n.localize("NR.Advance.NotEnough")}</p>` : ""}`
-    });
-    if (!ok) return;
+    const prompt = `<p>${game.i18n.format("NR.Advance.Prompt", { label, from: current, to: current + 1, cost, xp })}</p>${cost > xp ? `<p class="nr-bad">${game.i18n.localize("NR.Advance.NotEnough")}</p>` : ""}`;
+    if (this.hasObservationEffect) {
+      // Copy Cat / Skill Master: Rabatt nur auf ausdrückliche Bestätigung (Default aus)
+      const observedCost = this.advancementCost(type, current, { ...costOpts, observed: true });
+      const res = await foundry.applications.api.DialogV2.wait({
+        window: { title: game.i18n.localize("NR.Advance.Title") },
+        content: `${prompt}<div class="form-group"><label><input type="checkbox" name="observed"> ${game.i18n.localize("NR.Advance.Observed")} (${game.i18n.format("NR.Advance.ObservedCost", { cost: observedCost })})</label></div><p class="nr-hint">${game.i18n.localize("NR.Advance.ObservedHint")}</p>`,
+        buttons: [
+          { action: "yes", label: game.i18n.localize("Yes"), icon: "fa-solid fa-check", default: true, callback: (ev, button) => ({ observed: !!button.form?.elements?.observed?.checked }) },
+          { action: "no", label: game.i18n.localize("No"), icon: "fa-solid fa-xmark" }
+        ],
+        rejectClose: false
+      });
+      if (!res || typeof res !== "object") return;
+      if (res.observed) cost = observedCost;
+    } else {
+      const ok = await foundry.applications.api.DialogV2.confirm({
+        window: { title: game.i18n.localize("NR.Advance.Title") },
+        content: prompt
+      });
+      if (!ok) return;
+    }
     if (item) await item.update({ [path]: current + 1 });
     else await this.update({ [path]: current + 1 });
     await this.update({ "system.progress.xp.value": xp - cost });

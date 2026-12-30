@@ -55,6 +55,7 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       diseaseCure: NRActorSheet.#onDiseaseCure,
       degeneration: NRActorSheet.#onDegeneration,
       advance: NRActorSheet.#onAdvance,
+      buyTrait: NRActorSheet.#onBuyTrait,
       reload: NRActorSheet.#onReload,
       resetDefenses: NRActorSheet.#onResetDefenses,
       hitZone: NRActorSheet.#onHitZone,
@@ -447,6 +448,11 @@ export class NRActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onAdvance(event, target) {
     if (!this.isEditable) return;
     return this.actor.advance(target.dataset.type, target.dataset.key ?? this._getItem(target)?.id);
+  }
+
+  static async #onBuyTrait(event, target) {
+    if (!this.isEditable || !this.actor.isOwner) return;
+    return this.actor.buyTrait(target.dataset.pool);
   }
 
   static async #onReload(event, target) {

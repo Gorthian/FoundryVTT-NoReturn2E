@@ -24,6 +24,12 @@
         <input type="number" name="system.progress.cp.total" value="{{system.progress.cp.total}}">
       </div>
       {{#if (or (gte system.progress.jp.value 30) (gte system.progress.cp.value 30))}}<p class="nr-alert">{{localize "NR.Progress.MustInvest"}}</p>{{/if}}
+      {{#if editable}}
+      <p>
+        <button type="button" data-action="buyTrait" data-pool="jp"><i class="fa-solid fa-scale-balanced"></i> {{localize "NR.Progress.BuyTraitJP"}}</button>
+        <button type="button" data-action="buyTrait" data-pool="cp"><i class="fa-solid fa-skull"></i> {{localize "NR.Progress.BuyTraitCP"}}</button>
+      </p>
+      {{/if}}
       <div class="nr-grid-2">
         <label>{{localize "NR.Progress.Reputation"}}</label>
         <select name="system.progress.reputation">{{selectOptions reputationOptions selected=system.progress.reputation}}</select>
