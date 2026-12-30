@@ -569,6 +569,9 @@
       "Prompt": "<strong>{label}</strong> von {from} auf {to} steigern für <strong>{cost} EP</strong>? (verfügbar: {xp})",
       "NotEnough": "Nicht genug Erfahrungspunkte!",
       "Max": "Dieser Wert ist bereits auf dem Maximum.",
+      "Observed": "Beobachtet/gelehrt (Copy Cat/Skill Master)",
+      "ObservedCost": "Kosten: {cost} EP",
+      "ObservedHint": "Rabatt nur nach Beobachtung bzw. Unterricht. Der Schüler-Rabatt des Skill Masters ist Absprache am Tisch und wird nicht automatisch berechnet. Siehe Corebook 2E, S. 130.",
       "Done": "{name} steigert {label} auf {to} ({cost} EP)."
     },
     "Progress": {
@@ -581,7 +584,13 @@
       "Reputation": "Bekanntheit (Steckbrief)",
       "Butterfly": "Butterfly Effect",
       "Butterfly2": "2. Butterfly Effect (Extrem talentiert)",
-      "Pns": "PNS-Implantat (−2 EP je Fertigkeitssteigerung)"
+      "Pns": "PNS-Implantat (−2 EP je Fertigkeitssteigerung)",
+      "BuyTrait": "Merkmal kaufen",
+      "BuyTraitJP": "Merkmal kaufen (15 JP)",
+      "BuyTraitCP": "Merkmal kaufen (15 CP)",
+      "BuyTraitPrompt": "Merkmal für {cost} {pool} kaufen? (aktuell: {value}, danach: {left}) Das Merkmal selbst legst du anschließend als Item an. Siehe Corebook 2E, S. 117–128.",
+      "BuyTraitNotEnough": "Nicht genug Punkte (nötig: {cost}).",
+      "BuyTraitDone": "{name} kauft ein Merkmal ({cost} {pool})."
     },
     "Creation": {
       "PowerLevel": "Powerniveau",
@@ -844,7 +853,9 @@
       "Kind": "Art",
       "PsycheRange": "Psyche-Bereich",
       "Bonus": "Bonus",
-      "Hint": "Merkmal kostet 15 JP/CP. Max. 6 Merkmale. Ausgespieltes Merkmal: +1 EP."
+      "Hint": "Merkmal kostet 15 JP/CP. Max. 6 Merkmale. Ausgespieltes Merkmal: +1 EP.",
+      "LimitExceeded": "Mehr als {max} Merkmale: Ein 7. Merkmal ersetzt ein altes – bitte ein bisheriges Merkmal entfernen.",
+      "LimitWarn": "Du hast bereits die maximale Anzahl Merkmale; ein weiteres ersetzt ein altes."
     },
     "Augment": {
       "Kind": "Art",

@@ -6,6 +6,7 @@ import { useDoctor, useCraftedBuff, useHover, usePowerNap, useSplit } from "../s
 import { enrichHTML, esc } from "../util.mjs";
 import { addTimedEffect, durationText } from "../timed.mjs";
 import { planConsumption } from "../data/drug-rules.mjs";
+import { traitLimitCheck, MAX_TRAITS } from "../data/progress-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -38,6 +39,11 @@ export class NRItem extends foundry.documents.Item {
   async _preCreate(data, options, user) {
     if ((await super._preCreate(data, options, user)) === false) return false;
     if (!data.img || data.img === Item.DEFAULT_ICON) this.updateSource({ img: NRItem.DEFAULT_ICONS[this.type] ?? Item.DEFAULT_ICON });
+    // Merkmal-Obergrenze (S. 117–128): nur Warnung, kein Blockieren – das 7. Merkmal ersetzt ein altes
+    if (this.type === "trait" && this.parent?.documentName === "Actor" && this.parent.type === "character") {
+      const count = this.parent.items.filter(i => i.type === "trait").length + 1;
+      if (!traitLimitCheck(count).ok) ui.notifications.warn(game.i18n.format("NR.Trait.LimitExceeded", { max: MAX_TRAITS }));
+    }
   }
 
   /** @override – Spezies überträgt Startwerte auf den Charakter (S. 134). */

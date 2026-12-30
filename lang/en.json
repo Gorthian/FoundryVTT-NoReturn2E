@@ -569,6 +569,9 @@
       "Prompt": "Raise <strong>{label}</strong> from {from} to {to} for <strong>{cost} XP</strong>? (available: {xp})",
       "NotEnough": "Not enough XP!",
       "Max": "This value is already at its maximum.",
+      "Observed": "Observed/taught (Copy Cat/Skill Master)",
+      "ObservedCost": "Cost: {cost} XP",
+      "ObservedHint": "Discount only after observation or teaching. The Skill Master student discount is agreed at the table and not calculated automatically. See Corebook 2E, p. 130.",
       "Done": "{name} raises {label} to {to} ({cost} XP)."
     },
     "Progress": {
@@ -581,7 +584,13 @@
       "Reputation": "Reputation",
       "Butterfly": "Butterfly effect",
       "Butterfly2": "2nd butterfly effect",
-      "Pns": "PNS implant (−2 XP per skill advance)"
+      "Pns": "PNS implant (−2 XP per skill advance)",
+      "BuyTrait": "Buy trait",
+      "BuyTraitJP": "Buy trait (15 JP)",
+      "BuyTraitCP": "Buy trait (15 CP)",
+      "BuyTraitPrompt": "Buy a trait for {cost} {pool}? (current: {value}, afterwards: {left}) Add the trait itself as an item afterwards. See Corebook 2E, p. 117–128.",
+      "BuyTraitNotEnough": "Not enough points (needed: {cost}).",
+      "BuyTraitDone": "{name} buys a trait ({cost} {pool})."
     },
     "Creation": {
       "PowerLevel": "Power level",
@@ -844,7 +853,9 @@
       "Kind": "Kind",
       "PsycheRange": "Psyche range",
       "Bonus": "Bonus",
-      "Hint": "A trait costs 15 JP/CP. Max. 6 traits."
+      "Hint": "A trait costs 15 JP/CP. Max. 6 traits.",
+      "LimitExceeded": "More than {max} traits: a 7th trait replaces an old one – please remove an existing trait.",
+      "LimitWarn": "You already have the maximum number of traits; another one replaces an old one."
     },
     "Augment": {
       "Kind": "Kind",
