@@ -118,6 +118,8 @@ async function rerollWithAdrenalin(message) {
   if (!data) return;
   const actor = await fromUuid(data.actorUuid);
   if (!actor?.isOwner) return;
+  // Guard vor jedem Verbrauch/Wurf: Crafting-Proben (S. 112–114) dürfen nicht per Adrenalin/Meditation wiederholt werden
+  if (data.crafting) return ui.notifications.warn(game.i18n.localize("NR.Notify.CraftingNoReroll"));
   let kind = "adrenalin";
   if (actor.system.adrenalinLeft <= 0) {
     if (actor.system.meditationLeft > 0) kind = "meditation";
@@ -128,6 +130,6 @@ async function rerollWithAdrenalin(message) {
     actor, label: `${data.label} (${kind === "adrenalin" ? "Adrenalin" : "Meditation"}: Wiederholung)`,
     subtitle: data.subtitle, dice: data.dice, bonusDice: data.bonusDice, malusDice: data.malusDice,
     points: data.points, mw: data.mw, hazard: data.hazard, leiden: data.leiden,
-    multiplier: data.multiplier ?? 1, flags: data.flags, skillKey: data.skillKey
+    multiplier: data.multiplier ?? 1, flags: data.flags, skillKey: data.skillKey, crafting: !!data.crafting
   });
 }

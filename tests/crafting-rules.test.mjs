@@ -1,8 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  craftingMwOrientation, craftingRegularMw, craftingExcessBonus, toolQualityDice
+  craftingMwOrientation, craftingRegularMw, craftingExcessBonus, toolQualityDice, canRerollPool
 } from "../module/data/crafting-rules.mjs";
+
+test("canRerollPool: Crafting nie, sonst nur mit Reroll-Daten und Adrenalin/Meditation", () => {
+  assert.equal(canRerollPool({ hasRerollData: true, crafting: true, adrenalinLeft: 3, meditationLeft: 3 }), false);
+  assert.equal(canRerollPool({ hasRerollData: true, adrenalinLeft: 1 }), true);
+  assert.equal(canRerollPool({ hasRerollData: true, meditationLeft: 2 }), true);
+  assert.equal(canRerollPool({ hasRerollData: true, adrenalinLeft: 0, meditationLeft: 0 }), false);
+  assert.equal(canRerollPool({ hasRerollData: false, adrenalinLeft: 2 }), false);
+  assert.equal(canRerollPool(), false);
+});
 
 const BAD = [NaN, "", "  ", undefined, null, Infinity, "abc", {}, []];
 
