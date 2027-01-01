@@ -1,6 +1,6 @@
 import { NR } from "../config.mjs";
 import { skillRuleNote } from "../data/skill-rules.mjs";
-import { craftingExcessBonus } from "../data/crafting-rules.mjs";
+import { craftingExcessBonus, canRerollPool } from "../data/crafting-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -126,6 +126,7 @@ function skillNoteHtml(skillKey, total) {
 
 /** Crafting-Überschuss-Bonus (S. 112–114) bei Erfolg; leer, wenn keine Stufe erreicht wurde. */
 function craftingNoteHtml(crafting, success, excess) {
+  // Bewusst ungedeckelt: Überschuss-Würfel/-Bonus wachsen je 10 Punkte; die Regel kennt nur das Dauer-Minimum (10 %).
   if (!crafting || !success) return "";
   const b = craftingExcessBonus(excess);
   if (!b.steps) return "";
@@ -159,7 +160,7 @@ export async function postPoolMessage(result, { template = "systems/noreturn/tem
     // Bewusst result.total (Endergebnis nach Multiplikator/Leiden-Halbierung): das ist das Probenergebnis,
     // aus dem Anlauf/Sprungweite/Inspiration abgeleitet werden. Unterstützende Aktion: kein Hinweis (nur ±Wert).
     extraHtml: (o.extraHtml ?? "") + skillNoteHtml(o.skillKey, result.total) + craftingNoteHtml(o.crafting, result.success, result.excess),
-    canReroll: !!o.rerollData && actor && (actor.system.adrenalinLeft > 0 || actor.system.meditationLeft > 0),
+    canReroll: !!actor && canRerollPool({ hasRerollData: !!o.rerollData, crafting: !!(o.crafting || o.rerollData?.crafting), adrenalinLeft: actor.system.adrenalinLeft, meditationLeft: actor.system.meditationLeft }),
     reroll: !!o.rerollData
   };
   const content = await renderTemplate(template, data);

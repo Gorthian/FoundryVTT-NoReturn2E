@@ -7,7 +7,7 @@ const { renderTemplate } = foundry.applications.handlebars;
  * @returns {Promise<object|null>}
  */
 export async function poolDialog({ title, actor, dice, woundMalus = 0, comfortMalus = 0, mw = 10, allowPass = true, resist = false,
-  attrKey = null, altAttr = null, extraBonus = 0, extraPoints = 0, extraContent = "", support = false }) {
+  attrKey = null, altAttr = null, extraBonus = 0, extraPoints = 0, extraContent = "", support = false, crafting = false }) {
 
   const sys = actor?.system ?? {};
   const attrChoices = (attrKey && altAttr) ? {
@@ -20,7 +20,7 @@ export async function poolDialog({ title, actor, dice, woundMalus = 0, comfortMa
     adrenalinLeft: sys.adrenalinLeft ?? 0, adrenalinBonus: sys.adrenalinBonus ?? 0,
     meditationLeft: sys.meditationLeft ?? 0, meditationBonus: sys.meditationBonus ?? 0,
     zeitpoolLeft: sys.combat?.zeitpool ?? 0, zeitpoolBonus: sys.zeitpoolBonus ?? 0,
-    allowPass, attrChoices, attrKey, extraBonus, extraPoints, extraContent, support,
+    allowPass, attrChoices, attrKey, extraBonus, extraPoints, extraContent, support, crafting,
     malusDetail: sys.malus ? buildMalusDetail(sys.malus) : ""
   });
 

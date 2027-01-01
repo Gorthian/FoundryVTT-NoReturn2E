@@ -164,10 +164,10 @@ export function styleDialogContent(effects) {
   for (const f of effects.fields) {
     if (f.type === "select") {
       const opts = Object.entries(f.options ?? {}).map(([k, v]) => `<option value="${esc(k)}"${Number(k) === Number(f.value) ? " selected" : ""}>${esc(v)}</option>`).join("");
-      html += `<div class="form-group"><label>${esc(f.label)}</label><select name="${f.name}" data-style-field>${opts}</select></div>`;
+      html += `<div class="form-group"><label>${esc(f.label)}</label><select name="${esc(f.name)}" data-style-field>${opts}</select></div>`;
       continue;
     }
-    html += `<div class="form-group"><label>${esc(f.label)}</label><input type="number" name="${f.name}" data-style-field value="${f.value}" min="${f.min}" max="${f.max}"></div>`;
+    html += `<div class="form-group"><label>${esc(f.label)}</label><input type="number" name="${esc(f.name)}" data-style-field value="${f.value}" min="${f.min}" max="${f.max}"></div>`;
   }
   return html;
 }

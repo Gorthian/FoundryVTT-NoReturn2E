@@ -930,6 +930,7 @@
       "NoTargetsForDamage": "No token targeted or selected.",
       "ResistFirstTarget": "Several tokens targeted: resistance is rolled for the first one. Use \"Apply damage to targeted tokens\" for all at once.",
       "NoAdrenalin": "No adrenaline left.",
+      "CraftingNoReroll": "Crafting checks cannot be rerolled with adrenaline or meditation (p. 112–114).",
       "MacroOwned": "Only owned items can become macros.",
       "ItemMissing": "Item \"{name}\" not found."
     },

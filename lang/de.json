@@ -930,6 +930,7 @@
       "NoTargetsForDamage": "Kein Token markiert oder ausgewählt.",
       "ResistFirstTarget": "Mehrere Tokens markiert: Widerstand wird für das erste gewürfelt. Für alle gemeinsam „Schaden auf markierte Ziele anwenden“ nutzen.",
       "NoAdrenalin": "Kein Adrenalin mehr übrig.",
+      "CraftingNoReroll": "Crafting-Proben können nicht mit Adrenalin oder Meditation wiederholt werden (S. 112–114).",
       "MacroOwned": "Nur Items eines Charakters können als Makro abgelegt werden.",
       "ItemMissing": "Item „{name}“ nicht gefunden."
     },

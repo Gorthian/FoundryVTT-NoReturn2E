@@ -43,6 +43,15 @@ export function craftingExcessBonus(excess) {
   };
 }
 
+/**
+ * Darf eine Probe per Adrenalin/Meditation wiederholt werden (S. 83)?
+ * Crafting-Proben (S. 112–114) nie – Adrenalin/Meditation zählen dort nicht.
+ */
+export function canRerollPool({ hasRerollData = false, crafting = false, adrenalinLeft = 0, meditationLeft = 0 } = {}) {
+  if (!hasRerollData || crafting) return false;
+  return num(adrenalinLeft) > 0 || num(meditationLeft) > 0;
+}
+
 /** Werkzeugqualität −2…+3 → Bonus-/Malus-Würfel (Klemmen auf den Bereich, ungültig → 0). */
 export function toolQualityDice(q) {
   return Math.min(TOOL_QUALITY_MAX, Math.max(TOOL_QUALITY_MIN, Math.trunc(num(q))));
