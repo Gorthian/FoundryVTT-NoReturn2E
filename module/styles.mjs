@@ -140,6 +140,8 @@ export function skillStyleEffects(actor, skillKey) {
     if (L("petPal")) out.hints.push(t("petPal"));
   }
   if (crafting) {
+    out.hints.push(t("craftingNoBoost"));
+    out.fields.push({ name: "toolQuality", label: game.i18n.localize("NR.Gear.ToolQuality"), value: 0, type: "select", options: NR.toolQuality });
     if (L("crapGyver")) out.hints.push(t("crapGyver"));
     if (L("trustyEngineer")) out.fields.push({ name: "trusty", label: t("trustyLabel"), value: 1, min: 0, max: 2 });
   }
@@ -160,6 +162,11 @@ export function styleDialogContent(effects) {
   let html = "";
   for (const h of effects.hints) html += `<p class="nr-hint"><i class="fa-solid fa-star"></i> ${esc(h)}</p>`;
   for (const f of effects.fields) {
+    if (f.type === "select") {
+      const opts = Object.entries(f.options ?? {}).map(([k, v]) => `<option value="${esc(k)}"${Number(k) === Number(f.value) ? " selected" : ""}>${esc(v)}</option>`).join("");
+      html += `<div class="form-group"><label>${esc(f.label)}</label><select name="${f.name}" data-style-field>${opts}</select></div>`;
+      continue;
+    }
     html += `<div class="form-group"><label>${esc(f.label)}</label><input type="number" name="${f.name}" data-style-field value="${f.value}" min="${f.min}" max="${f.max}"></div>`;
   }
   return html;

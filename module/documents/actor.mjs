@@ -4,6 +4,7 @@ import { poolDialog } from "../dice/roll-dialog.mjs";
 import { addTimedEffect } from "../timed.mjs";
 import { skillStyleEffects, styleDialogContent, LEG_ZONES } from "../styles.mjs";
 import { esc } from "../util.mjs";
+import { toolQualityDice } from "../data/crafting-rules.mjs";
 import { totalComfort, comfortMovementPenalty, isMovementSkill, skyrunnerBonus } from "../data/armor-rules.mjs";
 import { clampNonNegativeInt, nextStubbornProgress } from "../data/training.mjs";
 import { effectiveBaseStubbornness, computeSkillPool } from "../data/creature-rules.mjs";
@@ -277,6 +278,15 @@ export class NRActor extends foundry.documents.Actor {
     }
     const styleFields = opts.styleFields ?? {};
     const styleNotes = [...effects.hints];
+    // Crafting (Attribut HA): Adrenalin, Meditation und Zeitpool zählen nicht – Guard vor dem Wurf; Werkzeugqualität als Bonus-/Malus-Würfel
+    const isCrafting = !resist && !!skillKey && NR.skills[skillKey]?.attr === "ha";
+    if (isCrafting) {
+      opts.useAdrenalin = false; opts.useMeditation = false; opts.useZeitpool = false;
+      const tq = toolQualityDice(styleFields.toolQuality);
+      if (tq > 0) opts.bonusDice += tq;
+      else if (tq < 0) opts.malusDice += -tq;
+      if (tq) styleNotes.push(game.i18n.format("NR.Roll.Crafting.toolApplied", { n: (tq > 0 ? "+" : "−") + Math.abs(tq) }));
+    }
     // Fast Talk: +2W je vorbereitender Aktion (bis zu dreimal); Trusty Engineer: Crafting-MW −5 je Engineer
     if (styleFields.fastTalk) {
       opts.bonusDice += 2 * styleFields.fastTalk;
@@ -384,7 +394,7 @@ export class NRActor extends foundry.documents.Actor {
       : (skillKey === "rennen" && this.type === "npc" && this.system.runDouble === true ? 2 : 1);
     return rollPool({
       actor: this, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal,
-      points: opts.points, mw: opts.mw, hazard, pass: opts.pass, leiden, multiplier: effMultiplier, flags, extraHtml, skillKey,
+      points: opts.points, mw: opts.mw, hazard, pass: opts.pass, leiden, multiplier: effMultiplier, flags, extraHtml, skillKey, crafting: isCrafting,
       rerollData: { actorUuid: this.uuid, skillKey, label, subtitle: sub, dice: baseDice, bonusDice: bonus, malusDice: malusTotal, points: opts.points, mw: opts.mw, hazard, leiden, multiplier: effMultiplier, flags }
     });
   }

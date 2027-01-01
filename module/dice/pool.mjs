@@ -1,5 +1,6 @@
 import { NR } from "../config.mjs";
 import { skillRuleNote } from "../data/skill-rules.mjs";
+import { craftingExcessBonus } from "../data/crafting-rules.mjs";
 
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -123,6 +124,17 @@ function skillNoteHtml(skillKey, total) {
   return `<p class="nr-good"><i class="fa-solid fa-circle-info"></i> ${foundry.utils.escapeHTML(text)}</p>`;
 }
 
+/** Crafting-Überschuss-Bonus (S. 112–114) bei Erfolg; leer, wenn keine Stufe erreicht wurde. */
+function craftingNoteHtml(crafting, success, excess) {
+  if (!crafting || !success) return "";
+  const b = craftingExcessBonus(excess);
+  if (!b.steps) return "";
+  const text = game.i18n.format("NR.Roll.Crafting.excessNote", {
+    steps: b.steps, dice: b.bonusDice, bonus: b.bonusDamageOrStability, pct: b.durationReductionPct
+  });
+  return `<p class="nr-good"><i class="fa-solid fa-screwdriver-wrench"></i> ${foundry.utils.escapeHTML(text)}</p>`;
+}
+
 export async function postPoolMessage(result, { template = "systems/noreturn/templates/chat/roll-card.hbs", speakerActor } = {}) {
   const o = result.options;
   const actor = speakerActor ?? o.actor;
@@ -146,7 +158,7 @@ export async function postPoolMessage(result, { template = "systems/noreturn/tem
     malusDice: o.malusDice,
     // Bewusst result.total (Endergebnis nach Multiplikator/Leiden-Halbierung): das ist das Probenergebnis,
     // aus dem Anlauf/Sprungweite/Inspiration abgeleitet werden. Unterstützende Aktion: kein Hinweis (nur ±Wert).
-    extraHtml: (o.extraHtml ?? "") + skillNoteHtml(o.skillKey, result.total),
+    extraHtml: (o.extraHtml ?? "") + skillNoteHtml(o.skillKey, result.total) + craftingNoteHtml(o.crafting, result.success, result.excess),
     canReroll: !!o.rerollData && actor && (actor.system.adrenalinLeft > 0 || actor.system.meditationLeft > 0),
     reroll: !!o.rerollData
   };

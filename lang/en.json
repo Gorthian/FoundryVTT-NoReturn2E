@@ -235,6 +235,10 @@
       "SideTask": "Additional activity (−2D)",
       "SideTaskHint": "Additional activity during a concentration-intensive action, or a running check plus another action: −2 dice.",
       "SideTaskNote": "Additional activity: −2D",
+      "Crafting": {
+        "toolApplied": "Tool quality: {n}D",
+        "excessNote": "Excess bonus: {steps} step(s) → +{dice}D, +{bonus} damage/stability, duration −{pct} % (p. 112–114)"
+      },
       "SkillNote": {
         "anlauf": "Run-up: +{n} bonus dice (per 10 points, p. 107–112)",
         "jump": "Jump distance: {n} m (result ÷ 5, p. 107–112)",
@@ -754,6 +758,7 @@
         "beastmaster": "Beastmaster: creatures regard you as a friend and attack you last; two fewer Training checks are needed; uncontrolled creatures react positively.",
         "petPal": "Pet Pal: you understand animal speech within limits (agree with the GM).",
         "crapGyver": "CrapGyver: crafting duration is reduced by 50% (except Computer).",
+        "craftingNoBoost": "Crafting: adrenaline, meditation, blood points and time pool do not count (p. 112–114).",
         "trustyLabel": "Trusty Engineers (target number −5 each, max 2)",
         "trustyApplied": "Trusty Engineer: target number −{n}",
         "fastTalkLabel": "Fast Talk: preparatory actions (+2D each, max 3)",

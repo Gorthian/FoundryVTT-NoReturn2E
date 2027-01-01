@@ -235,6 +235,10 @@
       "SideTask": "Zusatztätigkeit (−2W)",
       "SideTaskHint": "Zusätzliche Tätigkeit neben einer konzentrationsintensiven Handlung oder Rennen-Probe plus andere Aktion: −2 Würfel.",
       "SideTaskNote": "Zusatztätigkeit: −2W",
+      "Crafting": {
+        "toolApplied": "Werkzeugqualität: {n}W",
+        "excessNote": "Überschuss-Bonus: {steps} Stufe(n) → +{dice}W, +{bonus} Schaden/Stabilität, Dauer −{pct} % (S. 112–114)"
+      },
       "SkillNote": {
         "anlauf": "Anlauf: +{n} Bonuswürfel (je 10 Punkte, S. 107–112)",
         "jump": "Sprungweite: {n} m (Ergebnis ÷ 5, S. 107–112)",
@@ -754,6 +758,7 @@
         "beastmaster": "Beastmaster: Kreaturen sehen dich als Freund und greifen zuletzt an; zwei Dressieren-Proben weniger nötig; unkontrollierte Kreaturen reagieren positiv.",
         "petPal": "Pet Pal: Du verstehst die Sprache von Tieren in Grenzen (Absprache mit der SL).",
         "crapGyver": "CrapGyver: Die Crafting-Dauer sinkt um 50 % (außer bei Computer).",
+        "craftingNoBoost": "Crafting: Adrenalin, Meditation, Blutpunkte und Zeitpool zählen nicht (S. 112–114).",
         "trustyLabel": "Trusty Engineers (MW −5 je Person, max. 2)",
         "trustyApplied": "Trusty Engineer: Mindestwurf −{n}",
         "fastTalkLabel": "Fast Talk: vorbereitende Aktionen (+2W je Aktion, max. 3)",
